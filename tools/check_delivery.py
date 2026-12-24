@@ -76,8 +76,18 @@ def app_files(archive):
     }
 
 
+# Re-review the Weft payment template and artwork when their contents change.
+REVIEWED_ASSETS = {
+    "weft_mpesa/public/images/weft-icon.png": "f0287ddcd30657e7f306e2b826802bc80bc878784723935c45644d9cf4dda854",
+    "weft_mpesa/public/images/weft-w-64.png": "f7eea327bdd50993098aa38975cf9c0c9f0215c3fbfa5e957d524d6f17f98b07",
+    "weft_mpesa/public/images/weft-w.svg": "42ddd3266611037dae01ada3f6ff326ed59877bfc6d69a026034c024b584ffaa",
+    "weft_mpesa/public/images/weft.png": "c86a2a55ff68e2af104e81016112939693c8e0fef1d7cd397aba490d38c78f9a",
+    "weft_mpesa/www/weft_pay.html": "0fd4dcf36d2ab25d834c6ff133997848d1f023522c221c8857fc32c2c89c16fa",
+}
+
+
 def asset_inventory(archive, revision):
-    """Only authored Desk JS is covered by the current asset review."""
+    """Include authored scripts and the reviewed payment page and brand files."""
     assets = {}
     for name in sorted(app_files(archive)):
         if name.endswith((".py", ".json")) or name in (
@@ -85,13 +95,14 @@ def asset_inventory(archive, revision):
             "weft_mpesa/patches.txt",
         ):
             continue
-        if not name.endswith(".js"):
+        checksum = hashlib.sha256(archive.read(name)).hexdigest()
+        if not name.endswith(".js") and REVIEWED_ASSETS.get(name) != checksum:
             raise SystemExit(f"Review new asset type and license for {name}")
         assets[name] = dict(
             revision=revision,
             license="GPL-3.0-only",
             notice="LICENSE",
-            sha256=hashlib.sha256(archive.read(name)).hexdigest(),
+            sha256=checksum,
         )
     return assets
 

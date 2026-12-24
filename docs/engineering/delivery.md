@@ -11,7 +11,7 @@ python -m unittest discover -s tests -p test_delivery.py
 python tools/check_delivery.py .local/handoff-01
 ```
 
-The tool compares the app files and license in the offline wheel and source archive. It records the revision, file hashes and Desk script licenses. Investigate new asset types or missing notices before continuing.
+The tool compares the app files and license in the offline wheel and source archive. It records the revision, file hashes and licenses for Desk scripts, the Weft payment page and Weft artwork. The payment page and brand files are pinned by digest in `tools/check_delivery.py`. Review changes before updating the pins. Investigate new asset types or missing notices before continuing.
 
 ## Before sending the build
 

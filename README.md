@@ -6,7 +6,7 @@
 
 Built by [Garatropic](https://garatropic.com) · Self-hosted ERPNext **v15 & v16** · Python **>= 3.11** · Kenyan shillings (KES) · [GPL-3.0-only](LICENSE)
 
-> **V1 development build.** New sites and upgrades default to sandbox. [Payment links, reports and production setup](docs/engineering/v1.md) require separate configuration. Provider and finance acceptance are still outstanding.
+> **Beta 2.** New sites and upgrades default to sandbox. [Payment links, reports and production setup](docs/engineering/v1.md) require separate configuration. Provider and finance acceptance are still outstanding.
 
 [Why Weft?](#why-weft) · [Capabilities](#what-it-covers-in-erpnext) · [Configurable Rules](#configurable-payment-rules) · [API & Extensions](#integrate-with-your-checkout-or-companion-app) · [Try It](#try-it-in-minutes-without-safaricom-credentials) · [Install](#installation) · [Guides](docs/README.md)
 
@@ -78,13 +78,13 @@ Choose a tag from [GitHub Releases](https://github.com/garatropic/weft-mpesa-for
 Start in a Bench with matching Frappe and ERPNext major versions. Replace `weft.localhost` with your test site. For an existing installation, follow the [upgrade and recovery guide](docs/engineering/operations.md).
 
 ```sh
-bench get-app --branch v1.0.0-beta.1 https://github.com/garatropic/weft-mpesa-for-erpnext.git
+bench get-app --branch v1.0.0-beta.2 https://github.com/garatropic/weft-mpesa-for-erpnext.git
 bench --site weft.localhost install-app weft_mpesa
 bench --site weft.localhost migrate
 bench --site weft.localhost list-apps
 ```
 
-Confirm `erpnext` and `weft_mpesa 1.0.0b1` appear in the output. For local development, run `bench start` and open your site on port 8000. Next, [import a sample statement](docs/engineering/reconciliation.md#try-a-statement-import) or [connect a Safaricom sandbox account](docs/product/paybill-setup.md).
+Confirm `erpnext` and `weft_mpesa 1.0.0b2` appear in the output. For local development, run `bench start` and open your site on port 8000. Next, [import a sample statement](docs/engineering/reconciliation.md#try-a-statement-import) or [connect a Safaricom sandbox account](docs/product/paybill-setup.md).
 
 ## Contributing
 

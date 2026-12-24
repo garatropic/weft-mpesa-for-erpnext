@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from tools.check_delivery import asset_inventory, inventory
+from tools.check_delivery import REVIEWED_ASSETS, asset_inventory, inventory
 
 
 class TestDelivery(unittest.TestCase):
@@ -19,6 +19,16 @@ class TestDelivery(unittest.TestCase):
             self.assertEqual(entry["revision"], "example")
             self.assertEqual(entry["license"], "GPL-3.0-only")
             archive.writestr("weft_mpesa/desk.woff", b"unreviewed")
+            with self.assertRaises(SystemExit):
+                asset_inventory(archive, "example")
+
+    def test_reviewed_assets_match_the_shipped_bytes(self):
+        with ZipFile(BytesIO(), "w") as archive:
+            for name in REVIEWED_ASSETS:
+                archive.write(name)
+            self.assertEqual(set(asset_inventory(archive, "example")), set(REVIEWED_ASSETS))
+        with ZipFile(BytesIO(), "w") as archive:
+            archive.writestr("weft_mpesa/public/images/weft.png", b"changed")
             with self.assertRaises(SystemExit):
                 asset_inventory(archive, "example")
 

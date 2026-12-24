@@ -56,6 +56,6 @@ if __name__ == "__main__":
         if action == "seed":
             seed()
         else:
-            verify({"verify": "1.0.0b1", "rollback": Path("/tmp/base-version").read_text()}[action])
+            verify({"verify": "1.0.0b2", "rollback": Path("/tmp/base-version").read_text()}[action])
     finally:
         frappe.destroy()

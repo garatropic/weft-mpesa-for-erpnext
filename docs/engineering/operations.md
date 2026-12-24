@@ -9,8 +9,8 @@ Use a disposable ERPNext v15 or v16 site. The Bench administrator owns backups a
 3. Select a published tag. Check for local changes first. Stop if the working tree is dirty or another site on the Bench cannot upgrade. From the Bench directory run the following for the beta once published.
 
 ```sh
-git -C apps/weft_mpesa fetch origin tag v1.0.0-beta.1
-git -C apps/weft_mpesa switch --detach v1.0.0-beta.1
+git -C apps/weft_mpesa fetch origin tag v1.0.0-beta.2
+git -C apps/weft_mpesa switch --detach v1.0.0-beta.2
 bench setup requirements --python
 bench build --app weft_mpesa
 bench --site weft.localhost migrate
@@ -18,7 +18,7 @@ bench restart
 bench --site weft.localhost list-apps
 ```
 
-4. Expect `weft_mpesa 1.0.0b1`. Compare the tag and commit to the release. Check approval roles, callback routes, credentials, pending receipts and balances against the backup. Review [sandbox evidence](sandbox.md), validation rules and timeouts with finance before resuming test requests.
+4. Expect `weft_mpesa 1.0.0b2`. Compare the tag and commit to the release. Check approval roles, callback routes, credentials, pending receipts and balances against the backup. Review [sandbox evidence](sandbox.md), validation rules and timeouts with finance before resuming test requests.
 
 ## Resolve a payment incident
 
