@@ -1,0 +1,319 @@
+{
+  "doctype": "DocType",
+  "module": "Weft M-Pesa",
+  "name": "Weft Refund Request",
+  "fields": [
+    {
+      "fieldname": "company",
+      "label": "Company",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Company",
+      "search_index": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "account",
+      "label": "Account",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Weft M-Pesa Account",
+      "search_index": 1
+    },
+    {
+      "fieldname": "receipt",
+      "label": "Receipt",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Weft Verified Receipt",
+      "search_index": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "source_entry",
+      "label": "Source entry",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Payment Entry",
+      "search_index": 1
+    },
+    {
+      "fieldname": "customer",
+      "label": "Customer",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Customer"
+    },
+    {
+      "fieldname": "amount_kes",
+      "label": "Amount (KES)",
+      "fieldtype": "Currency",
+      "read_only": 1,
+      "options": "KES",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "reason",
+      "label": "Reason",
+      "fieldtype": "Small Text",
+      "read_only": 1
+    },
+    {
+      "fieldname": "status",
+      "label": "Status",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "search_index": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "workflow_state",
+      "label": "Workflow state",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "proposed_by",
+      "label": "Proposed by",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "User"
+    },
+    {
+      "fieldname": "requested_by",
+      "label": "Requested by",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "User"
+    },
+    {
+      "fieldname": "policy_snapshot",
+      "label": "Policy snapshot",
+      "fieldtype": "Long Text",
+      "read_only": 1,
+      "hidden": 1
+    },
+    {
+      "fieldname": "history",
+      "label": "History",
+      "fieldtype": "Long Text",
+      "read_only": 1
+    },
+    {
+      "fieldname": "baseline",
+      "label": "Baseline",
+      "fieldtype": "Long Text",
+      "read_only": 1,
+      "hidden": 1
+    },
+    {
+      "fieldname": "revision",
+      "label": "Revision",
+      "fieldtype": "Int",
+      "read_only": 1
+    },
+    {
+      "fieldname": "outcome",
+      "label": "Outcome",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Payment Entry"
+    },
+    {
+      "fieldname": "detail",
+      "label": "Detail",
+      "fieldtype": "Small Text",
+      "read_only": 1
+    },
+    {
+      "fieldname": "attempts",
+      "label": "Attempts",
+      "fieldtype": "Int",
+      "read_only": 1
+    },
+    {
+      "fieldname": "retry_at",
+      "label": "Retry at",
+      "fieldtype": "Datetime",
+      "read_only": 1,
+      "search_index": 1
+    },
+    {
+      "fieldname": "provider_code",
+      "label": "Provider code",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "search_index": 1
+    },
+    {
+      "fieldname": "event_date",
+      "label": "Event date",
+      "fieldtype": "Date",
+      "read_only": 1
+    },
+    {
+      "fieldname": "event_key",
+      "label": "Event key",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "hidden": 1,
+      "unique": 1
+    },
+    {
+      "fieldname": "reported_by",
+      "label": "Reported by",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "User"
+    },
+    {
+      "fieldname": "verified_by",
+      "label": "Verified by",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "User"
+    },
+    {
+      "fieldname": "verified_at",
+      "label": "Verified at",
+      "fieldtype": "Datetime",
+      "read_only": 1
+    },
+    {
+      "fieldname": "proof_log",
+      "label": "Proof log",
+      "fieldtype": "Long Text",
+      "read_only": 1,
+      "hidden": 1
+    },
+    {
+      "fieldname": "verification",
+      "label": "Verification",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "conflict",
+      "label": "Conflict",
+      "fieldtype": "Check",
+      "read_only": 1
+    },
+    {
+      "fieldname": "credit_note",
+      "label": "Credit note",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Sales Invoice",
+      "search_index": 1
+    },
+    {
+      "fieldname": "reserved",
+      "label": "Reserved",
+      "fieldtype": "Check",
+      "read_only": 1,
+      "hidden": 1
+    },
+    {
+      "fieldname": "destination_key",
+      "label": "Destination key",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "hidden": 1
+    },
+    {
+      "fieldname": "recipient_hint",
+      "label": "Recipient hint",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "alternate",
+      "label": "Alternate",
+      "fieldtype": "Check",
+      "read_only": 1
+    },
+    {
+      "fieldname": "evidence",
+      "label": "Evidence",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "File"
+    },
+    {
+      "fieldname": "operator",
+      "label": "Operator",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "User"
+    },
+    {
+      "fieldname": "recipient_confirmed_by",
+      "fieldtype": "Link",
+      "label": "Recipient confirmed by",
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "recipient_proof",
+      "fieldtype": "Link",
+      "label": "Recipient proof",
+      "options": "File",
+      "read_only": 1
+    },
+    {
+      "fieldname": "verification_file",
+      "fieldtype": "Link",
+      "label": "Verification file",
+      "options": "File",
+      "read_only": 1
+    }
+  ],
+  "field_order": [
+    "company",
+    "account",
+    "receipt",
+    "source_entry",
+    "customer",
+    "amount_kes",
+    "reason",
+    "status",
+    "workflow_state",
+    "proposed_by",
+    "requested_by",
+    "policy_snapshot",
+    "history",
+    "baseline",
+    "revision",
+    "outcome",
+    "detail",
+    "attempts",
+    "retry_at",
+    "provider_code",
+    "event_date",
+    "event_key",
+    "reported_by",
+    "verified_by",
+    "verified_at",
+    "proof_log",
+    "verification",
+    "conflict",
+    "credit_note",
+    "reserved",
+    "destination_key",
+    "recipient_hint",
+    "alternate",
+    "evidence",
+    "operator",
+    "recipient_confirmed_by",
+    "recipient_proof",
+    "verification_file"
+  ],
+  "permissions": [
+    {
+      "role": "Accounts Manager",
+      "read": 1
+    }
+  ],
+  "allow_import": 0,
+  "allow_rename": 0
+}

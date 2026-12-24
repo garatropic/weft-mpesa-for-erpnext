@@ -1,0 +1,2169 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Weft payments",
+    "version": "1.0.0",
+    "description": "Authenticated methods on your ERPNext site. Amounts are KES. Use only synthetic data in sandbox."
+  },
+  "security": [
+    {
+      "FrappeToken": []
+    },
+    {
+      "Session": []
+    },
+    {
+      "OAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "FrappeToken": {
+        "type": "apiKey",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Server only. token key:secret"
+      },
+      "Session": {
+        "type": "apiKey",
+        "name": "sid",
+        "in": "cookie",
+        "description": "Use the Frappe session with a CSRF header for writes."
+      },
+      "OAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "FinanceStatus": {
+        "type": "object",
+        "required": [
+          "operation",
+          "request_id",
+          "status",
+          "revision",
+          "next_action"
+        ],
+        "properties": {
+          "operation": {
+            "type": "string",
+            "nullable": false
+          },
+          "request_id": {
+            "type": "string",
+            "nullable": false
+          },
+          "status": {
+            "type": "string",
+            "nullable": false
+          },
+          "amount": {
+            "type": "string",
+            "nullable": false
+          },
+          "revision": {
+            "type": "string",
+            "nullable": false
+          },
+          "next_action": {
+            "type": "string",
+            "nullable": false
+          },
+          "verification": {
+            "type": "string",
+            "nullable": true
+          },
+          "outcome": {
+            "type": "string",
+            "nullable": false
+          },
+          "suspended": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/method/weft_mpesa.api.v1.accounts.list_available": {
+      "get": {
+        "operationId": "accounts_list_available",
+        "tags": [
+          "accounts"
+        ],
+        "responses": {
+          "200": {
+            "description": "Frappe success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "account": {
+                            "type": "string"
+                          },
+                          "maximum": {
+                            "type": "integer"
+                          },
+                          "unbilled": {
+                            "type": "string"
+                          },
+                          "posted": {
+                            "type": "string"
+                          },
+                          "reserved": {
+                            "type": "string"
+                          },
+                          "partial": {
+                            "type": "boolean"
+                          },
+                          "can_prompt": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "417": {
+            "description": "Validation failed or state changed"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        },
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "POS Invoice",
+              "enum": [
+                "Sales Invoice",
+                "POS Invoice",
+                "Sales Order"
+              ]
+            },
+            "in": "query"
+          },
+          {
+            "name": "sale",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "TEST-SALE"
+            },
+            "in": "query"
+          }
+        ],
+        "description": "For Sales Order, return permitted accounts with the current whole KES maximum, unbilled amount, posted advances and verified reservations. An empty list cannot authorize a prompt."
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.approvals.get": {
+      "get": {
+        "operationId": "approvals_get",
+        "tags": [
+          "approvals"
+        ],
+        "responses": {
+          "200": {
+            "description": "Frappe success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "417": {
+            "description": "Validation failed or state changed"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        },
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "Weft Checkout Claim"
+            },
+            "in": "query"
+          },
+          {
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "TEST-RECEIPT"
+            },
+            "in": "query"
+          }
+        ]
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.approvals.submit": {
+      "post": {
+        "operationId": "approvals_submit",
+        "tags": [
+          "approvals"
+        ],
+        "responses": {
+          "200": {
+            "description": "Frappe success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "417": {
+            "description": "Validation failed or state changed"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "example": "Weft Checkout Claim"
+                  },
+                  "name": {
+                    "type": "string",
+                    "example": "TEST-RECEIPT"
+                  },
+                  "action": {
+                    "type": "string",
+                    "example": "Approve"
+                  },
+                  "revision": {
+                    "type": "string",
+                    "example": "2026-01-01 12:00:00"
+                  },
+                  "idempotency_key": {
+                    "type": "string",
+                    "example": "synthetic-approvals.submit"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "name",
+                  "action",
+                  "revision",
+                  "idempotency_key"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.approvals.transition": {
+      "post": {
+        "operationId": "approvals_transition",
+        "tags": [
+          "approvals"
+        ],
+        "responses": {
+          "200": {
+            "description": "Frappe success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "417": {
+            "description": "Validation failed or state changed"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "example": "Weft Checkout Claim"
+                  },
+                  "name": {
+                    "type": "string",
+                    "example": "TEST-RECEIPT"
+                  },
+                  "action": {
+                    "type": "string",
+                    "example": "Approve"
+                  },
+                  "revision": {
+                    "type": "string",
+                    "example": "2026-01-01 12:00:00"
+                  },
+                  "idempotency_key": {
+                    "type": "string",
+                    "example": "synthetic-approvals.transition"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "name",
+                  "action",
+                  "revision",
+                  "idempotency_key"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.payments.search": {
+      "get": {
+        "operationId": "payments_search",
+        "tags": [
+          "payments"
+        ],
+        "responses": {
+          "200": {
+            "description": "Frappe success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "417": {
+            "description": "Validation failed or state changed"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        },
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "POS Invoice"
+            },
+            "in": "query"
+          },
+          {
+            "name": "sale",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "TEST-SALE"
+            },
+            "in": "query"
+          },
+          {
+            "name": "account",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "TEST-ACCOUNT"
+            },
+            "in": "query"
+          },
+          {
+            "name": "code",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "TESTCODE12"
+            },
+            "in": "query"
+          },
+          {
+            "name": "start",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "example": 0
+            },
+            "in": "query"
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "example": 20
+            },
+            "in": "query"
+          }
+        ]
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.payments.get_receipt": {
+      "get": {
+        "operationId": "payments_get_receipt",
+        "tags": [
+          "payments"
+        ],
+        "responses": {
+          "200": {
+            "description": "Frappe success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "417": {
+            "description": "Validation failed or state changed"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        },
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "POS Invoice"
+            },
+            "in": "query"
+          },
+          {
+            "name": "sale",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "TEST-SALE"
+            },
+            "in": "query"
+          },
+          {
+            "name": "account",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "TEST-ACCOUNT"
+            },
+            "in": "query"
+          },
+          {
+            "name": "receipt",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "TEST-RECEIPT"
+            },
+            "in": "query"
+          }
+        ]
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.payments.reserve": {
+      "post": {
+        "operationId": "payments_reserve",
+        "tags": [
+          "payments"
+        ],
+        "responses": {
+          "200": {
+            "description": "Frappe success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "417": {
+            "description": "Validation failed or state changed"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "example": "POS Invoice"
+                  },
+                  "sale": {
+                    "type": "string",
+                    "example": "TEST-SALE"
+                  },
+                  "account": {
+                    "type": "string",
+                    "example": "TEST-ACCOUNT"
+                  },
+                  "receipt": {
+                    "type": "string",
+                    "example": "TEST-RECEIPT"
+                  },
+                  "code": {
+                    "type": "string",
+                    "example": "TESTCODE12"
+                  },
+                  "idempotency_key": {
+                    "type": "string",
+                    "example": "synthetic-payments.reserve"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "sale",
+                  "account",
+                  "receipt",
+                  "code",
+                  "idempotency_key"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.payments.alternative": {
+      "post": {
+        "operationId": "payments_alternative",
+        "tags": [
+          "payments"
+        ],
+        "responses": {
+          "200": {
+            "description": "Frappe success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "417": {
+            "description": "Validation failed or state changed"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "example": "POS Invoice"
+                  },
+                  "sale": {
+                    "type": "string",
+                    "example": "TEST-SALE"
+                  },
+                  "account": {
+                    "type": "string",
+                    "example": "TEST-ACCOUNT"
+                  },
+                  "request_id": {
+                    "type": "string",
+                    "example": "TEST-REQUEST"
+                  },
+                  "idempotency_key": {
+                    "type": "string",
+                    "example": "synthetic-payments.alternative"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "sale",
+                  "account",
+                  "request_id",
+                  "idempotency_key"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.payments.match": {
+      "post": {
+        "operationId": "payments_match",
+        "tags": [
+          "payments"
+        ],
+        "responses": {
+          "200": {
+            "description": "Frappe success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "417": {
+            "description": "Validation failed or state changed"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "example": "POS Invoice"
+                  },
+                  "sale": {
+                    "type": "string",
+                    "example": "TEST-SALE"
+                  },
+                  "account": {
+                    "type": "string",
+                    "example": "TEST-ACCOUNT"
+                  },
+                  "reservation": {
+                    "type": "string",
+                    "example": "TEST-RECEIPT"
+                  },
+                  "generation": {
+                    "type": "string",
+                    "example": "TEST-GENERATION"
+                  },
+                  "idempotency_key": {
+                    "type": "string",
+                    "example": "synthetic-payments.match"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "sale",
+                  "account",
+                  "reservation",
+                  "generation",
+                  "idempotency_key"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.payments.renew": {
+      "post": {
+        "operationId": "payments_renew",
+        "tags": [
+          "payments"
+        ],
+        "responses": {
+          "200": {
+            "description": "Frappe success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "417": {
+            "description": "Validation failed or state changed"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "example": "POS Invoice"
+                  },
+                  "sale": {
+                    "type": "string",
+                    "example": "TEST-SALE"
+                  },
+                  "account": {
+                    "type": "string",
+                    "example": "TEST-ACCOUNT"
+                  },
+                  "reservation": {
+                    "type": "string",
+                    "example": "TEST-RECEIPT"
+                  },
+                  "generation": {
+                    "type": "string",
+                    "example": "TEST-GENERATION"
+                  },
+                  "idempotency_key": {
+                    "type": "string",
+                    "example": "synthetic-payments.renew"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "sale",
+                  "account",
+                  "reservation",
+                  "generation",
+                  "idempotency_key"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.payments.release": {
+      "post": {
+        "operationId": "payments_release",
+        "tags": [
+          "payments"
+        ],
+        "responses": {
+          "200": {
+            "description": "Frappe success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "417": {
+            "description": "Validation failed or state changed"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "example": "POS Invoice"
+                  },
+                  "sale": {
+                    "type": "string",
+                    "example": "TEST-SALE"
+                  },
+                  "account": {
+                    "type": "string",
+                    "example": "TEST-ACCOUNT"
+                  },
+                  "reservation": {
+                    "type": "string",
+                    "example": "TEST-RECEIPT"
+                  },
+                  "generation": {
+                    "type": "string",
+                    "example": "TEST-GENERATION"
+                  },
+                  "idempotency_key": {
+                    "type": "string",
+                    "example": "synthetic-payments.release"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "sale",
+                  "account",
+                  "reservation",
+                  "generation",
+                  "idempotency_key"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.payments.checkout_state": {
+      "get": {
+        "operationId": "payments_checkout_state",
+        "description": "Returns account reservations, latest request and mode_applied, the decimal KES total ready for the native payment mode across this checkout.",
+        "tags": [
+          "payments"
+        ],
+        "responses": {
+          "200": {
+            "description": "Frappe success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "417": {
+            "description": "Validation failed or state changed"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        },
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "POS Invoice"
+            },
+            "in": "query"
+          },
+          {
+            "name": "sale",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "TEST-SALE"
+            },
+            "in": "query"
+          },
+          {
+            "name": "account",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "TEST-ACCOUNT"
+            },
+            "in": "query"
+          }
+        ]
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.stk.request": {
+      "post": {
+        "operationId": "stk_request",
+        "tags": [
+          "stk"
+        ],
+        "responses": {
+          "200": {
+            "description": "Frappe success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "object",
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "417": {
+            "description": "Validation failed or state changed"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "example": "Sales Order",
+                    "enum": [
+                      "Sales Invoice",
+                      "POS Invoice",
+                      "Sales Order"
+                    ]
+                  },
+                  "sale": {
+                    "type": "string",
+                    "example": "TEST-SALE"
+                  },
+                  "account": {
+                    "type": "string",
+                    "example": "TEST-ACCOUNT"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "example": "0700000000"
+                  },
+                  "amount": {
+                    "type": "integer",
+                    "example": 2450
+                  },
+                  "idempotency_key": {
+                    "type": "string",
+                    "example": "synthetic-stk.request"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "sale",
+                  "account",
+                  "phone",
+                  "amount",
+                  "idempotency_key"
+                ]
+              }
+            }
+          }
+        },
+        "description": "Use the same idempotency key for retries. A returned request ID does not establish receipt or posting."
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.stk.status": {
+      "get": {
+        "operationId": "stk_status",
+        "tags": [
+          "stk"
+        ],
+        "responses": {
+          "200": {
+            "description": "Frappe success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "object",
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "sales_order": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "status": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "receipt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "posting_status": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "posting": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "payment_entry": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "allocated": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "credit": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "417": {
+            "description": "Validation failed or state changed"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        },
+        "parameters": [
+          {
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "TEST-REQUEST"
+            },
+            "in": "query"
+          }
+        ]
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.stk.check_status": {
+      "post": {
+        "operationId": "stk_check_status",
+        "tags": [
+          "stk"
+        ],
+        "responses": {
+          "200": {
+            "description": "Frappe success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "417": {
+            "description": "Validation failed or state changed"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "example": "TEST-REQUEST"
+                  },
+                  "idempotency_key": {
+                    "type": "string",
+                    "example": "synthetic-stk.check_status"
+                  }
+                },
+                "required": [
+                  "request_id",
+                  "idempotency_key"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.finance.propose_match": {
+      "post": {
+        "summary": "Finance · propose match",
+        "operationId": "finance_propose_match",
+        "responses": {
+          "200": {
+            "description": "Current request state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "$ref": "#/components/schemas/FinanceStatus"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "receipt",
+                  "entry",
+                  "reason",
+                  "key"
+                ],
+                "properties": {
+                  "receipt": {
+                    "type": "string"
+                  },
+                  "entry": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 120
+                  }
+                }
+              },
+              "example": {
+                "receipt": "TEST-RECEIPT",
+                "entry": "TEST-PAYMENT",
+                "reason": "Already posted",
+                "key": "synthetic-finance-propose_match"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.finance.request_reallocation": {
+      "post": {
+        "summary": "Finance · request reallocation",
+        "operationId": "finance_request_reallocation",
+        "responses": {
+          "200": {
+            "description": "Current request state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "$ref": "#/components/schemas/FinanceStatus"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "receipt",
+                  "revision",
+                  "targets",
+                  "reason",
+                  "key"
+                ],
+                "properties": {
+                  "receipt": {
+                    "type": "string"
+                  },
+                  "revision": {
+                    "type": "string"
+                  },
+                  "targets": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 120
+                  }
+                }
+              },
+              "example": {
+                "receipt": "TEST-RECEIPT",
+                "revision": "2026-01-01 12:00:00",
+                "targets": {
+                  "TEST-INVOICE": "350.00"
+                },
+                "reason": "Leave credit",
+                "key": "synthetic-finance-request_reallocation"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.finance.request_refund": {
+      "post": {
+        "summary": "Finance · request refund",
+        "operationId": "finance_request_refund",
+        "responses": {
+          "200": {
+            "description": "Current request state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "$ref": "#/components/schemas/FinanceStatus"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "receipt",
+                  "amount",
+                  "destination",
+                  "evidence",
+                  "reason",
+                  "key"
+                ],
+                "properties": {
+                  "receipt": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "string"
+                  },
+                  "destination": {
+                    "type": "string"
+                  },
+                  "evidence": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 120
+                  },
+                  "credit_note": {
+                    "type": "string"
+                  },
+                  "alternate": {
+                    "type": "integer",
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "receipt": "TEST-RECEIPT",
+                "amount": "120.00",
+                "destination": "254700000001",
+                "evidence": "TEST-PRIVATE-FILE",
+                "reason": "Return excess credit",
+                "key": "synthetic-finance-request_refund"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.finance.report_reversal": {
+      "post": {
+        "summary": "Finance · report reversal",
+        "operationId": "finance_report_reversal",
+        "responses": {
+          "200": {
+            "description": "Current request state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "$ref": "#/components/schemas/FinanceStatus"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "account",
+                  "original",
+                  "code",
+                  "amount",
+                  "event_date",
+                  "reason",
+                  "key"
+                ],
+                "properties": {
+                  "account": {
+                    "type": "string"
+                  },
+                  "original": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "string"
+                  },
+                  "event_date": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 120
+                  }
+                }
+              },
+              "example": {
+                "account": "TEST-ACCOUNT",
+                "original": "FINPAY1",
+                "code": "REV1",
+                "amount": "700.00",
+                "event_date": "2026-01-01",
+                "reason": "External reversal",
+                "key": "synthetic-finance-report_reversal"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.finance.status": {
+      "get": {
+        "summary": "Finance · status",
+        "operationId": "finance_status",
+        "responses": {
+          "200": {
+            "description": "Current request state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "$ref": "#/components/schemas/FinanceStatus"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "operation",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "refund"
+          },
+          {
+            "in": "query",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "TEST-REQUEST"
+          }
+        ]
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.reconciliation.daily": {
+      "get": {
+        "summary": "Daily reconciliation · daily",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "object",
+                      "properties": {
+                        "day": {
+                          "type": "string"
+                        },
+                        "account": {
+                          "type": "string"
+                        },
+                        "company": {
+                          "type": "string"
+                        },
+                        "shortcode": {
+                          "type": "string"
+                        },
+                        "revision": {
+                          "type": "string"
+                        },
+                        "counts": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "integer"
+                          }
+                        },
+                        "totals": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "balance": {
+                          "type": "string"
+                        },
+                        "signoff": {
+                          "type": "string"
+                        },
+                        "exceptions": {
+                          "type": "integer"
+                        },
+                        "provisional": {
+                          "type": "integer"
+                        },
+                        "banks": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "expense": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "center": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "account",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "day",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          }
+        ]
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.reconciliation.discrepancies": {
+      "get": {
+        "summary": "Daily reconciliation · discrepancies",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string"
+                              },
+                              "code": {
+                                "type": "string"
+                              },
+                              "day": {
+                                "type": "string"
+                              },
+                              "amount": {
+                                "type": "string"
+                              },
+                              "action": {
+                                "type": "string"
+                              },
+                              "category": {
+                                "type": "string"
+                              },
+                              "eligible": {
+                                "type": "boolean"
+                              },
+                              "provisional": {
+                                "type": "boolean"
+                              },
+                              "claimed": {
+                                "type": "boolean"
+                              }
+                            }
+                          }
+                        },
+                        "next_cursor": {
+                          "type": "integer",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "account",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "day",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "in": "query"
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query"
+          }
+        ]
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.reconciliation.candidates": {
+      "get": {
+        "summary": "Daily reconciliation · candidates",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string"
+                              },
+                              "code": {
+                                "type": "string"
+                              },
+                              "day": {
+                                "type": "string"
+                              },
+                              "amount": {
+                                "type": "string"
+                              },
+                              "action": {
+                                "type": "string"
+                              },
+                              "category": {
+                                "type": "string"
+                              },
+                              "eligible": {
+                                "type": "boolean"
+                              },
+                              "provisional": {
+                                "type": "boolean"
+                              },
+                              "claimed": {
+                                "type": "boolean"
+                              }
+                            }
+                          }
+                        },
+                        "next_cursor": {
+                          "type": "integer",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "account",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "day",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "in": "query"
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query"
+          }
+        ]
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.reconciliation.propose_fees": {
+      "post": {
+        "summary": "Daily reconciliation · propose fees",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "object",
+                      "properties": {
+                        "operation": {
+                          "type": "string"
+                        },
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "account": {
+                    "type": "string"
+                  },
+                  "day": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "revision": {
+                    "type": "string"
+                  },
+                  "codes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "account",
+                  "day",
+                  "key",
+                  "revision",
+                  "codes"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.reconciliation.propose_settlement": {
+      "post": {
+        "summary": "Daily reconciliation · propose settlement",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "object",
+                      "properties": {
+                        "operation": {
+                          "type": "string"
+                        },
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "account": {
+                    "type": "string"
+                  },
+                  "day": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "revision": {
+                    "type": "string"
+                  },
+                  "transfer": {
+                    "type": "string"
+                  },
+                  "ledger": {
+                    "type": "string"
+                  },
+                  "receipts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "deductions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "account",
+                  "day",
+                  "key",
+                  "revision",
+                  "transfer",
+                  "ledger",
+                  "receipts",
+                  "deductions"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.reconciliation.status": {
+      "get": {
+        "summary": "Daily reconciliation · status",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string"
+                        },
+                        "detail": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "amount_kes": {
+                          "type": "string"
+                        },
+                        "revision": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "account",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "operation",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          },
+          {
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "query"
+          }
+        ]
+      }
+    },
+    "/api/method/weft_mpesa.api.v1.stk.order_history": {
+      "get": {
+        "operationId": "stk_order_history",
+        "tags": [
+          "stk"
+        ],
+        "responses": {
+          "200": {
+            "description": "Frappe success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "request_id": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "status": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "posting_status": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "posting": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "payment_entry": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "allocated": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "credit": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "amount": {
+                            "type": "string"
+                          },
+                          "created": {
+                            "type": "string"
+                          },
+                          "can_check": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access"
+          },
+          "417": {
+            "description": "Validation failed or state changed"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        },
+        "parameters": [
+          {
+            "name": "sale",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "TEST-SALE"
+            },
+            "in": "query"
+          }
+        ],
+        "description": "Latest 20 permitted order requests, newest first. Linked documents require read access."
+      }
+    }
+  }
+}

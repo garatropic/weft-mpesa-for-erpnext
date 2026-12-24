@@ -1,0 +1,16 @@
+**
+!LICENSE
+!README.md
+!pyproject.toml
+!weft_mpesa/
+!weft_mpesa/**
+weft_mpesa/**/__pycache__/
+weft_mpesa/**/*.pyc
+weft_mpesa/**/site_config.json
+!tests/
+!tests/smoke/
+!tests/smoke/Dockerfile
+!tests/smoke/check-site.sh
+!tests/smoke/test-app.sh
+!tests/smoke/receipt_race.py
+!tests/smoke/callback_http.py

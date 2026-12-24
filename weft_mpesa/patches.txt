@@ -1,0 +1,8 @@
+[pre_model_sync]
+weft_mpesa.patches.rename_account
+
+[post_model_sync]
+weft_mpesa.patches.account_types
+weft_mpesa.patches.backfill_transactions
+weft_mpesa.patches.finance_account
+weft_mpesa.patches.daily_activity

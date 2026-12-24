@@ -1,0 +1,71 @@
+{
+  "doctype": "DocType",
+  "module": "Weft M-Pesa",
+  "name": "Weft Provider Evidence",
+  "fields": [
+    {
+      "fieldname": "company",
+      "label": "Company",
+      "fieldtype": "Link",
+      "search_index": 1,
+      "options": "Company",
+      "read_only": 1
+    },
+    {
+      "fieldname": "paybill",
+      "label": "Paybill",
+      "fieldtype": "Link",
+      "search_index": 1,
+      "options": "Weft M-Pesa Account",
+      "read_only": 1
+    },
+    {
+      "fieldname": "shortcode",
+      "label": "Shortcode",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "transaction_id",
+      "label": "Transaction id",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "amount_kes",
+      "label": "Amount kes",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "payment_reference",
+      "label": "Payment reference",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "needs_check",
+      "label": "Needs check",
+      "fieldtype": "Check",
+      "search_index": 1,
+      "read_only": 1
+    }
+  ],
+  "field_order": [
+    "company",
+    "paybill",
+    "shortcode",
+    "transaction_id",
+    "amount_kes",
+    "payment_reference",
+    "needs_check"
+  ],
+  "permissions": [
+    {
+      "role": "Accounts Manager",
+      "read": 1
+    }
+  ],
+  "track_changes": 0,
+  "autoname": "hash"
+}

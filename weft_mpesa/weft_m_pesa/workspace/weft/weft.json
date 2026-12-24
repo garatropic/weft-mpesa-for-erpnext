@@ -1,0 +1,47 @@
+{
+  "doctype": "Workspace",
+  "module": "Weft M-Pesa",
+  "name": "Weft",
+  "label": "Weft",
+  "title": "Weft",
+  "public": 1,
+  "icon": "money-coins",
+  "roles": [
+    {
+      "role": "Accounts Manager"
+    }
+  ],
+  "shortcuts": [
+    {
+      "label": "Daily Reconciliation",
+      "type": "Page",
+      "link_to": "weft-daily-reconciliation"
+    },
+    {
+      "label": "Finance Operations",
+      "type": "Page",
+      "link_to": "weft-finance"
+    },
+    {
+      "label": "Postings",
+      "type": "DocType",
+      "link_to": "Weft Posting"
+    },
+    {
+      "label": "Refunds",
+      "type": "DocType",
+      "link_to": "Weft Refund Request"
+    },
+    {
+      "label": "Reallocations",
+      "type": "DocType",
+      "link_to": "Weft Reallocation"
+    },
+    {
+      "label": "Reversals",
+      "type": "DocType",
+      "link_to": "Weft Reversal"
+    }
+  ],
+  "content": "[{\"id\": \"daily\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Daily Reconciliation\", \"col\": 4}}, {\"id\": \"weft0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Finance Operations\", \"col\": 4}}, {\"id\": \"weft1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Postings\", \"col\": 4}}, {\"id\": \"weft2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Refunds\", \"col\": 4}}, {\"id\": \"weft3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Reallocations\", \"col\": 4}}, {\"id\": \"weft4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Reversals\", \"col\": 4}}]"
+}

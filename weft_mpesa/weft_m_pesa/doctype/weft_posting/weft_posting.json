@@ -1,0 +1,304 @@
+{
+  "doctype": "DocType",
+  "module": "Weft M-Pesa",
+  "name": "Weft Posting",
+  "fields": [
+    {
+      "fieldname": "company",
+      "label": "Company",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Company",
+      "in_list_view": 1,
+      "search_index": 1
+    },
+    {
+      "fieldname": "receipt",
+      "label": "Verified receipt",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Weft Verified Receipt",
+      "search_index": 1
+    },
+    {
+      "fieldname": "status",
+      "label": "Status",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "in_list_view": 1,
+      "in_standard_filter": 1
+    },
+    {
+      "fieldname": "customer",
+      "label": "Customer",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Customer"
+    },
+    {
+      "fieldname": "invoice",
+      "label": "Invoice",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Sales Invoice"
+    },
+    {
+      "fieldname": "allocated",
+      "label": "Allocation (KES)",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "credit",
+      "label": "Customer credit (KES)",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "detail",
+      "label": "Review notes",
+      "fieldtype": "Small Text",
+      "read_only": 1
+    },
+    {
+      "fieldname": "entry",
+      "label": "Payment Entry",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Payment Entry"
+    },
+    {
+      "fieldname": "workflow_state",
+      "label": "Stage",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Workflow State"
+    },
+    {
+      "fieldname": "requested_by",
+      "label": "Requested by",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "User"
+    },
+    {
+      "fieldname": "policy_snapshot",
+      "label": "Approval rules",
+      "fieldtype": "Long Text",
+      "read_only": 1,
+      "hidden": 1
+    },
+    {
+      "fieldname": "proposal",
+      "label": "Proposed allocation",
+      "fieldtype": "Long Text",
+      "read_only": 1,
+      "hidden": 1
+    },
+    {
+      "fieldname": "history",
+      "label": "Approval history",
+      "fieldtype": "Long Text",
+      "read_only": 1
+    },
+    {
+      "fieldname": "transaction_id",
+      "label": "M-Pesa receipt code",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "amount_kes",
+      "label": "Verified amount (KES)",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "allocation_column",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "approval_section",
+      "label": "Review and approval",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "attempts",
+      "label": "Attempts",
+      "fieldtype": "Int",
+      "read_only": 1
+    },
+    {
+      "fieldname": "last_attempt",
+      "label": "Last attempt",
+      "fieldtype": "Datetime",
+      "read_only": 1
+    },
+    {
+      "fieldname": "retry_at",
+      "label": "Retry at",
+      "fieldtype": "Datetime",
+      "search_index": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "attempt_history",
+      "label": "Attempt history",
+      "fieldtype": "Long Text",
+      "read_only": 1
+    },
+    {
+      "fieldname": "proposed_invoice",
+      "label": "Proposed invoice",
+      "fieldtype": "Link",
+      "search_index": 1,
+      "options": "Sales Invoice",
+      "read_only": 1
+    },
+    {
+      "fieldname": "proposed_by",
+      "label": "Proposed by",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "hold_reason",
+      "label": "Hold reason",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "candidate_entry",
+      "label": "Candidate entry",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Payment Entry",
+      "search_index": 1
+    },
+    {
+      "fieldname": "match_state",
+      "label": "Match state",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "search_index": 1
+    },
+    {
+      "fieldname": "match_snapshot",
+      "label": "Match snapshot",
+      "fieldtype": "Long Text",
+      "read_only": 1,
+      "hidden": 1
+    },
+    {
+      "fieldname": "match_reason",
+      "label": "Match reason",
+      "fieldtype": "Small Text",
+      "read_only": 1
+    },
+    {
+      "fieldname": "matched_by",
+      "label": "Matched by",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "User"
+    },
+    {
+      "fieldname": "matched_at",
+      "label": "Matched at",
+      "fieldtype": "Datetime",
+      "read_only": 1
+    },
+    {
+      "fieldname": "finance_account",
+      "label": "M-Pesa account",
+      "fieldtype": "Link",
+      "options": "Weft M-Pesa Account",
+      "read_only": 1,
+      "hidden": 1,
+      "search_index": 1
+    },
+    {
+      "fieldname": "sales_order",
+      "label": "Sales Order",
+      "fieldtype": "Link",
+      "options": "Sales Order",
+      "read_only": 1,
+      "search_index": 1
+    },
+    {
+      "fieldname": "delivery_state",
+      "label": "Confirmation status",
+      "fieldtype": "Small Text",
+      "read_only": 1,
+      "hidden": 0,
+      "search_index": 0
+    },
+    {
+      "fieldname": "delivery_due",
+      "label": "Next confirmation check",
+      "fieldtype": "Datetime",
+      "read_only": 1,
+      "hidden": 0,
+      "search_index": 1
+    },
+    {
+      "fieldname": "delivery_data",
+      "label": "Confirmation snapshot",
+      "fieldtype": "Long Text",
+      "read_only": 1,
+      "hidden": 1,
+      "search_index": 0
+    }
+  ],
+  "field_order": [
+    "transaction_id",
+    "company",
+    "receipt",
+    "amount_kes",
+    "status",
+    "allocation_column",
+    "customer",
+    "invoice",
+    "allocated",
+    "credit",
+    "entry",
+    "approval_section",
+    "detail",
+    "workflow_state",
+    "requested_by",
+    "history",
+    "policy_snapshot",
+    "proposal",
+    "attempts",
+    "last_attempt",
+    "retry_at",
+    "attempt_history",
+    "proposed_invoice",
+    "proposed_by",
+    "hold_reason",
+    "candidate_entry",
+    "match_state",
+    "match_snapshot",
+    "match_reason",
+    "matched_by",
+    "matched_at",
+    "finance_account",
+    "sales_order",
+    "delivery_state",
+    "delivery_due",
+    "delivery_data"
+  ],
+  "permissions": [
+    {
+      "role": "Accounts Manager",
+      "read": 1
+    }
+  ],
+  "allow_import": 0,
+  "allow_rename": 0,
+  "title_field": "transaction_id",
+  "show_title_field_in_link": 1,
+  "search_fields": "transaction_id,customer,invoice"
+}

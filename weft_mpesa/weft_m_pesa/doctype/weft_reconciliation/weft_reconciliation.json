@@ -1,0 +1,162 @@
+{
+  "doctype": "DocType",
+  "name": "Weft Reconciliation",
+  "module": "Weft M-Pesa",
+  "istable": 0,
+  "permissions": [
+    {
+      "role": "Accounts Manager",
+      "read": 1
+    }
+  ],
+  "sort_field": "creation",
+  "sort_order": "DESC",
+  "fields": [
+    {
+      "fieldname": "recorded_at",
+      "label": "Run time",
+      "fieldtype": "Datetime",
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "initiated_by",
+      "label": "Run by",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "in_list_view": 0
+    },
+    {
+      "read_only": 1,
+      "fieldname": "company",
+      "label": "Company",
+      "fieldtype": "Link",
+      "options": "Company",
+      "in_standard_filter": 1
+    },
+    {
+      "read_only": 1,
+      "fieldname": "paybill",
+      "label": "M-Pesa account",
+      "fieldtype": "Link",
+      "options": "Weft M-Pesa Account",
+      "in_standard_filter": 1,
+      "in_list_view": 1,
+      "search_index": 1
+    },
+    {
+      "read_only": 1,
+      "fieldname": "environment",
+      "label": "Environment",
+      "fieldtype": "Data",
+      "in_standard_filter": 1
+    },
+    {
+      "read_only": 1,
+      "fieldname": "shortcode",
+      "label": "Shortcode",
+      "fieldtype": "Data",
+      "in_standard_filter": 1
+    },
+    {
+      "read_only": 1,
+      "fieldname": "source",
+      "label": "Source",
+      "fieldtype": "Data",
+      "in_standard_filter": 1,
+      "in_list_view": 1
+    },
+    {
+      "read_only": 1,
+      "fieldname": "status",
+      "label": "Status",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "in_standard_filter": 1
+    },
+    {
+      "read_only": 1,
+      "fieldname": "detail",
+      "label": "Notes",
+      "fieldtype": "Long Text"
+    },
+    {
+      "read_only": 1,
+      "fieldname": "period_start",
+      "label": "From (EAT)",
+      "fieldtype": "Data"
+    },
+    {
+      "read_only": 1,
+      "fieldname": "period_end",
+      "label": "Through (EAT)",
+      "fieldtype": "Data"
+    },
+    {
+      "read_only": 1,
+      "fieldname": "checked",
+      "label": "Rows checked",
+      "fieldtype": "Int"
+    },
+    {
+      "read_only": 1,
+      "fieldname": "discovered",
+      "label": "New payments",
+      "fieldtype": "Int",
+      "in_list_view": 1
+    },
+    {
+      "read_only": 1,
+      "fieldname": "exceptions",
+      "label": "For review",
+      "fieldtype": "Int",
+      "in_list_view": 1
+    },
+    {
+      "read_only": 1,
+      "fieldname": "items",
+      "label": "Activity",
+      "fieldtype": "Table",
+      "options": "Weft Reconciliation Item"
+    },
+    {
+      "fieldname": "skipped",
+      "label": "Rows skipped",
+      "fieldtype": "Int",
+      "read_only": 1
+    },
+    {
+      "fieldname": "rejected_rows",
+      "label": "Rows rejected",
+      "fieldtype": "Int",
+      "read_only": 1
+    },
+    {
+      "fieldname": "imported",
+      "label": "Imported rows",
+      "fieldtype": "Int",
+      "read_only": 1,
+      "in_list_view": 1
+    }
+  ],
+  "field_order": [
+    "recorded_at",
+    "initiated_by",
+    "company",
+    "paybill",
+    "environment",
+    "shortcode",
+    "source",
+    "status",
+    "detail",
+    "period_start",
+    "period_end",
+    "checked",
+    "discovered",
+    "imported",
+    "skipped",
+    "rejected_rows",
+    "exceptions",
+    "items"
+  ]
+}

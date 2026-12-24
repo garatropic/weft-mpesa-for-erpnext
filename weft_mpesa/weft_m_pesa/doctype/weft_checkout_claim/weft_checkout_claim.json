@@ -1,0 +1,192 @@
+{
+  "doctype": "DocType",
+  "module": "Weft M-Pesa",
+  "name": "Weft Checkout Claim",
+  "fields": [
+    {
+      "fieldname": "company",
+      "label": "Company",
+      "fieldtype": "Link",
+      "search_index": 1,
+      "options": "Company",
+      "read_only": 1
+    },
+    {
+      "fieldname": "account",
+      "label": "Account",
+      "fieldtype": "Link",
+      "search_index": 1,
+      "options": "Weft M-Pesa Account",
+      "read_only": 1
+    },
+    {
+      "fieldname": "actor",
+      "label": "Actor",
+      "fieldtype": "Link",
+      "search_index": 1,
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "sale_type",
+      "label": "Sale type",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "sale",
+      "label": "Sale",
+      "fieldtype": "Data",
+      "search_index": 1,
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "status",
+      "label": "Status",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "search_index": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "operation",
+      "label": "Operation",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "receipt",
+      "label": "Receipt",
+      "fieldtype": "Link",
+      "search_index": 1,
+      "options": "Weft Verified Receipt",
+      "read_only": 1
+    },
+    {
+      "fieldname": "profile",
+      "label": "Profile",
+      "fieldtype": "Link",
+      "search_index": 1,
+      "options": "POS Profile",
+      "read_only": 1
+    },
+    {
+      "fieldname": "generation",
+      "label": "Generation",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "expires",
+      "label": "Expires",
+      "fieldtype": "Datetime",
+      "search_index": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "applied",
+      "label": "Applied",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "excess",
+      "label": "Excess",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "mode",
+      "label": "Mode",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "payment_row",
+      "label": "Payment row",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "fingerprint",
+      "label": "Fingerprint",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "workflow_state",
+      "label": "Workflow state",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "policy_snapshot",
+      "label": "Policy snapshot",
+      "fieldtype": "Long Text",
+      "read_only": 1
+    },
+    {
+      "fieldname": "requested_by",
+      "label": "Requested by",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "history",
+      "label": "History",
+      "fieldtype": "Long Text",
+      "read_only": 1
+    },
+    {
+      "fieldname": "closing_entry",
+      "label": "POS closing entry",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "POS Closing Entry",
+      "search_index": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "shift_difference",
+      "label": "Mode difference (KES)",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "in_list_view": 1
+    }
+  ],
+  "field_order": [
+    "company",
+    "account",
+    "actor",
+    "sale_type",
+    "sale",
+    "status",
+    "operation",
+    "receipt",
+    "profile",
+    "generation",
+    "expires",
+    "applied",
+    "excess",
+    "mode",
+    "payment_row",
+    "fingerprint",
+    "workflow_state",
+    "policy_snapshot",
+    "requested_by",
+    "history",
+    "closing_entry",
+    "shift_difference"
+  ],
+  "permissions": [
+    {
+      "role": "Accounts Manager",
+      "read": 1
+    }
+  ],
+  "track_changes": 0,
+  "autoname": "hash"
+}

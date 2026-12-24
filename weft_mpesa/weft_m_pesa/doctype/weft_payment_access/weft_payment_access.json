@@ -1,0 +1,145 @@
+{
+  "doctype": "DocType",
+  "module": "Weft M-Pesa",
+  "name": "Weft Payment Access",
+  "fields": [
+    {
+      "fieldname": "company",
+      "label": "Company",
+      "fieldtype": "Link",
+      "search_index": 1,
+      "options": "Company"
+    },
+    {
+      "fieldname": "actor",
+      "label": "Actor",
+      "fieldtype": "Link",
+      "search_index": 1,
+      "options": "User"
+    },
+    {
+      "fieldname": "account",
+      "label": "Account",
+      "fieldtype": "Link",
+      "search_index": 1,
+      "options": "Weft M-Pesa Account"
+    },
+    {
+      "fieldname": "profile",
+      "label": "Profile",
+      "fieldtype": "Link",
+      "search_index": 1,
+      "options": "POS Profile"
+    },
+    {
+      "fieldname": "branch",
+      "label": "Branch",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "identity_type",
+      "label": "Identity type",
+      "fieldtype": "Select",
+      "options": "Integration\nIndividual"
+    },
+    {
+      "fieldname": "can_view",
+      "label": "Can view",
+      "fieldtype": "Check"
+    },
+    {
+      "fieldname": "can_prompt",
+      "label": "Can prompt",
+      "fieldtype": "Check"
+    },
+    {
+      "fieldname": "can_claim",
+      "label": "Can claim",
+      "fieldtype": "Check"
+    },
+    {
+      "fieldname": "can_approve",
+      "label": "Can approve",
+      "fieldtype": "Check"
+    },
+    {
+      "fieldname": "lookback_minutes",
+      "label": "Lookback minutes",
+      "fieldtype": "Int",
+      "default": "30"
+    },
+    {
+      "fieldname": "allow_split",
+      "label": "Allow split",
+      "fieldtype": "Check",
+      "default": "1"
+    },
+    {
+      "fieldname": "enabled",
+      "label": "Enabled",
+      "fieldtype": "Check",
+      "default": "1"
+    },
+    {
+      "fieldname": "can_finance",
+      "label": "Submit and track finance requests",
+      "fieldtype": "Check",
+      "options": ""
+    },
+    {
+      "fieldname": "read_daily",
+      "label": "Read daily reconciliation",
+      "fieldtype": "Check"
+    },
+    {
+      "fieldname": "submit_daily",
+      "label": "Submit settlements and fees",
+      "fieldtype": "Check"
+    },
+    {
+      "fieldname": "allow_invoice",
+      "label": "Sales Invoice",
+      "fieldtype": "Check",
+      "default": "1",
+      "depends_on": "eval:!doc.profile"
+    },
+    {
+      "fieldname": "allow_order",
+      "label": "Sales Order",
+      "fieldtype": "Check",
+      "default": "0",
+      "depends_on": "eval:!doc.profile"
+    }
+  ],
+  "field_order": [
+    "company",
+    "actor",
+    "account",
+    "profile",
+    "branch",
+    "identity_type",
+    "can_view",
+    "can_prompt",
+    "can_claim",
+    "can_approve",
+    "lookback_minutes",
+    "allow_split",
+    "enabled",
+    "can_finance",
+    "read_daily",
+    "submit_daily",
+    "allow_invoice",
+    "allow_order"
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1
+    }
+  ],
+  "track_changes": 1,
+  "autoname": "hash"
+}

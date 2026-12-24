@@ -1,0 +1,162 @@
+{
+  "doctype": "DocType",
+  "name": "Weft Transaction Check",
+  "module": "Weft M-Pesa",
+  "title_field": "transaction_id",
+  "sort_field": "creation",
+  "sort_order": "DESC",
+  "permissions": [
+    {
+      "role": "Accounts Manager",
+      "read": 1
+    }
+  ],
+  "allow_rename": 0,
+  "allow_import": 0,
+  "field_order": [
+    "company",
+    "paybill",
+    "shortcode",
+    "transaction_id",
+    "status",
+    "amount_kes",
+    "payment_reference",
+    "reported_amount",
+    "reported_currency",
+    "reported_shortcode",
+    "reported_receipt",
+    "reported_reference",
+    "completed",
+    "result_code",
+    "answered",
+    "conversation",
+    "originator",
+    "result_digest"
+  ],
+  "fields": [
+    {
+      "fieldname": "company",
+      "label": "Company",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Company"
+    },
+    {
+      "fieldname": "paybill",
+      "label": "M-Pesa account",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Weft M-Pesa Account",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "shortcode",
+      "label": "Sandbox shortcode",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "transaction_id",
+      "label": "M-Pesa receipt number",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "status",
+      "label": "Verification status",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "amount_kes",
+      "label": "Expected amount (KES)",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "payment_reference",
+      "label": "Expected account reference",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "reported_amount",
+      "label": "Reported amount",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "reported_currency",
+      "label": "Reported currency",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "reported_shortcode",
+      "label": "Reported recipient shortcode",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "reported_receipt",
+      "label": "Reported receipt number",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "reported_reference",
+      "label": "Reported account reference",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "completed",
+      "label": "Completion reported",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "result_code",
+      "label": "Provider result code",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "answered",
+      "label": "Result received",
+      "fieldtype": "Datetime",
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "conversation",
+      "label": "Conversation ID",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "hidden": 1,
+      "print_hide": 1,
+      "report_hide": 1
+    },
+    {
+      "fieldname": "originator",
+      "label": "Originator conversation ID",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "hidden": 1,
+      "print_hide": 1,
+      "report_hide": 1
+    },
+    {
+      "fieldname": "result_digest",
+      "label": "Result fingerprint",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "hidden": 1,
+      "print_hide": 1,
+      "report_hide": 1
+    }
+  ]
+}

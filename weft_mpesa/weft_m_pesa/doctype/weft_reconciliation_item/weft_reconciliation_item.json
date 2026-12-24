@@ -1,0 +1,82 @@
+{
+  "doctype": "DocType",
+  "name": "Weft Reconciliation Item",
+  "module": "Weft M-Pesa",
+  "istable": 1,
+  "permissions": [],
+  "sort_field": "creation",
+  "sort_order": "DESC",
+  "fields": [
+    {
+      "read_only": 1,
+      "fieldname": "transaction_id",
+      "label": "Code",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "columns": 2
+    },
+    {
+      "read_only": 1,
+      "fieldname": "kind",
+      "label": "Type",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "columns": 1
+    },
+    {
+      "read_only": 1,
+      "fieldname": "amount_kes",
+      "label": "KES",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "columns": 2
+    },
+    {
+      "read_only": 1,
+      "fieldname": "outcome",
+      "label": "Result",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "columns": 3
+    },
+    {
+      "read_only": 1,
+      "fieldname": "payment_reference",
+      "label": "Reference",
+      "fieldtype": "Data",
+      "length": 640,
+      "in_list_view": 1,
+      "columns": 2
+    },
+    {
+      "read_only": 1,
+      "fieldname": "activity_time",
+      "label": "Activity time (EAT)",
+      "fieldtype": "Data"
+    },
+    {
+      "read_only": 1,
+      "fieldname": "payment",
+      "label": "Transaction",
+      "fieldtype": "Link",
+      "options": "Weft M-Pesa Transaction"
+    },
+    {
+      "read_only": 1,
+      "fieldname": "entry",
+      "label": "Payment Entry",
+      "fieldtype": "Link",
+      "options": "Payment Entry"
+    }
+  ],
+  "field_order": [
+    "transaction_id",
+    "kind",
+    "amount_kes",
+    "outcome",
+    "payment_reference",
+    "activity_time",
+    "payment",
+    "entry"
+  ]
+}

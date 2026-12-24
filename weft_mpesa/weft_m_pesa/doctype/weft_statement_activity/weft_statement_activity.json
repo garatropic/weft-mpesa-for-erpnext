@@ -1,0 +1,95 @@
+{
+  "doctype": "DocType",
+  "module": "Weft M-Pesa",
+  "name": "Weft Statement Activity",
+  "fields": [
+    {
+      "fieldname": "company",
+      "label": "Company",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Company",
+      "in_list_view": 1,
+      "search_index": 1
+    },
+    {
+      "fieldname": "paybill",
+      "label": "M-Pesa account",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Weft M-Pesa Account"
+    },
+    {
+      "fieldname": "transaction_id",
+      "label": "Transaction ID",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "digest",
+      "label": "Original activity fingerprint",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "hidden": 1
+    },
+    {
+      "fieldname": "day",
+      "label": "Kenya date",
+      "fieldtype": "Date",
+      "read_only": 1
+    },
+    {
+      "fieldname": "kind",
+      "label": "Activity type",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "amount_kes",
+      "label": "Amount (KES)",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "environment",
+      "label": "Environment",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "conflict",
+      "label": "Conflicting evidence",
+      "fieldtype": "Check",
+      "read_only": 1
+    },
+    {
+      "fieldname": "run",
+      "label": "Original import",
+      "fieldtype": "Link",
+      "options": "Weft Reconciliation",
+      "read_only": 1
+    },
+    {
+      "fieldname": "row_index",
+      "label": "Row",
+      "fieldtype": "Int",
+      "read_only": 1
+    }
+  ],
+  "field_order": [
+    "company",
+    "paybill",
+    "transaction_id",
+    "digest",
+    "day",
+    "kind",
+    "amount_kes",
+    "environment",
+    "conflict",
+    "run",
+    "row_index"
+  ],
+  "permissions": [],
+  "allow_import": 0,
+  "allow_rename": 0
+}

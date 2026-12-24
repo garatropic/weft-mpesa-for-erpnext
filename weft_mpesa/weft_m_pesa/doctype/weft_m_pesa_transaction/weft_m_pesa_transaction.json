@@ -1,0 +1,131 @@
+{
+  "doctype": "DocType",
+  "name": "Weft M-Pesa Transaction",
+  "module": "Weft M-Pesa",
+  "title_field": "transaction_id",
+  "show_title_field_in_link": 1,
+  "search_fields": "transaction_id,shortcode,payment_reference",
+  "sort_field": "first_seen",
+  "sort_order": "DESC",
+  "permissions": [
+    {
+      "role": "Accounts Manager",
+      "read": 1
+    }
+  ],
+  "allow_rename": 0,
+  "allow_import": 0,
+  "fields": [
+    {
+      "fieldname": "transaction_id",
+      "label": "Receipt code",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "in_list_view": 1,
+      "in_standard_filter": 1
+    },
+    {
+      "fieldname": "status",
+      "label": "Verification",
+      "fieldtype": "Select",
+      "read_only": 1,
+      "options": "Reported\nVerified\nConflict",
+      "in_list_view": 1,
+      "in_standard_filter": 1
+    },
+    {
+      "fieldname": "amount_kes",
+      "label": "Amount (KES)",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "payment_reference",
+      "label": "Account reference",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "length": 640,
+      "in_list_view": 1,
+      "in_standard_filter": 1
+    },
+    {
+      "fieldname": "first_seen",
+      "label": "First recorded",
+      "fieldtype": "Datetime",
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "sources",
+      "label": "Sources",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "company",
+      "label": "Company",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Company",
+      "in_standard_filter": 1
+    },
+    {
+      "fieldname": "paybill",
+      "label": "M-Pesa account",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Weft M-Pesa Account"
+    },
+    {
+      "fieldname": "shortcode",
+      "label": "Shortcode",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "in_list_view": 1,
+      "in_standard_filter": 1
+    },
+    {
+      "fieldname": "environment",
+      "label": "Environment",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "in_standard_filter": 1
+    },
+    {
+      "fieldname": "receipt",
+      "label": "Verified receipt",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Weft Verified Receipt"
+    },
+    {
+      "fieldname": "status_check",
+      "label": "Transaction check",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Weft Transaction Check"
+    },
+    {
+      "fieldname": "provider_day",
+      "label": "Provider date (Kenya)",
+      "fieldtype": "Date",
+      "read_only": 1
+    }
+  ],
+  "field_order": [
+    "transaction_id",
+    "status",
+    "amount_kes",
+    "payment_reference",
+    "first_seen",
+    "sources",
+    "company",
+    "paybill",
+    "shortcode",
+    "environment",
+    "receipt",
+    "status_check",
+    "provider_day"
+  ]
+}

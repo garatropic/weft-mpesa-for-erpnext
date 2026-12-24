@@ -1,0 +1,608 @@
+{
+  "doctype": "DocType",
+  "name": "Weft Company Settings",
+  "module": "Weft M-Pesa",
+  "autoname": "hash",
+  "title_field": "company",
+  "show_title_field_in_link": 1,
+  "track_changes": 1,
+  "allow_rename": 0,
+  "field_order": [
+    "company",
+    "environment",
+    "default_paybill",
+    "paused",
+    "policies",
+    "validation_mode",
+    "timeout_action",
+    "customer_accounts",
+    "fifo_order",
+    "partial_payments_column",
+    "partial_payments",
+    "overpayments",
+    "settled_invoices",
+    "operations",
+    "posting",
+    "c2b",
+    "stk",
+    "payer_phone",
+    "retry_policy",
+    "approval_policy",
+    "refund_requests_column",
+    "refund_requests",
+    "notifications_email",
+    "notifications_sms",
+    "notifications_whatsapp",
+    "matching",
+    "daily_signoff",
+    "max_kes_column",
+    "max_kes",
+    "per_phone_hour",
+    "per_user_hour",
+    "cutoff_hour",
+    "review",
+    "effective_policy",
+    "revision",
+    "pending_review",
+    "posting_template",
+    "payment_controls",
+    "invoice_approval",
+    "unmatched_approval",
+    "checkout_approval",
+    "excess_approval",
+    "fallback_approval",
+    "reservation_minutes",
+    "posting_retries",
+    "confirmation_code",
+    "checkout_review",
+    "excess_review",
+    "fallback_review",
+    "finance_section",
+    "manual_verification",
+    "alternate_destination",
+    "matching_approval",
+    "matching_template",
+    "reallocation_approval",
+    "reallocation_template",
+    "refund_approval",
+    "refund_template",
+    "reversal_approval",
+    "reversal_template",
+    "daily_section",
+    "allow_exceptions",
+    "settlement_gate",
+    "fees_gate",
+    "daily_approval",
+    "daily_template",
+    "settlement_approval",
+    "settlement_template",
+    "settlement_manual",
+    "fees_approval",
+    "fees_template",
+    "fees_manual",
+    "opening_approval",
+    "opening_template",
+    "advance_posting",
+    "advance_approval",
+    "activation_revision"
+  ],
+  "fields": [
+    {
+      "fieldname": "activation_revision",
+      "label": "Activation revision",
+      "fieldtype": "Data",
+      "hidden": 1,
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "fieldname": "company",
+      "label": "Company",
+      "fieldtype": "Link",
+      "options": "Company",
+      "reqd": 1,
+      "in_list_view": 1,
+      "set_only_once": 1
+    },
+    {
+      "fieldname": "environment",
+      "label": "Environment",
+      "fieldtype": "Select",
+      "options": "Sandbox\nProduction",
+      "default": "Sandbox",
+      "reqd": 1,
+      "in_list_view": 1,
+      "set_only_once": 1,
+      "description": "This choice is permanent. Sandbox and production use separate records."
+    },
+    {
+      "fieldname": "default_paybill",
+      "label": "Default M-Pesa account",
+      "fieldtype": "Link",
+      "options": "Weft M-Pesa Account"
+    },
+    {
+      "fieldname": "paused",
+      "label": "Pause new requests",
+      "fieldtype": "Check",
+      "default": "1",
+      "description": "Pausing stops new requests. Incoming confirmations still require recovery."
+    },
+    {
+      "fieldname": "policies",
+      "label": "Payment defaults",
+      "fieldtype": "Section Break",
+      "description": "These settings apply to all M-Pesa accounts unless overridden."
+    },
+    {
+      "fieldname": "validation_mode",
+      "label": "Validation mode",
+      "fieldtype": "Select",
+      "options": "Strict\nPermissive capture",
+      "default": "Strict",
+      "reqd": 1,
+      "description": "Permissive capture requires review of unmatched funds."
+    },
+    {
+      "fieldname": "timeout_action",
+      "label": "Provider timeout",
+      "fieldtype": "Select",
+      "options": "Cancelled\nCompleted",
+      "default": "Cancelled",
+      "reqd": 1,
+      "description": "Strict validation requires Cancelled. Completed can allow unmatched payments."
+    },
+    {
+      "fieldname": "customer_accounts",
+      "label": "Customer references",
+      "fieldtype": "Select",
+      "options": "Disabled\nCredit\nFIFO",
+      "default": "Disabled",
+      "reqd": 1,
+      "description": "Credit holds funds for the customer. FIFO pays a sole eligible invoice. Finance chooses when several qualify."
+    },
+    {
+      "fieldname": "fifo_order",
+      "label": "FIFO review order",
+      "fieldtype": "Select",
+      "options": "Posting date\nDue date",
+      "default": "Posting date",
+      "reqd": 1,
+      "description": "Orders eligible invoices for finance across all M-Pesa accounts in this company."
+    },
+    {
+      "fieldname": "partial_payments_column",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "partial_payments",
+      "label": "Partial payments",
+      "fieldtype": "Select",
+      "options": "Accept\nReject",
+      "default": "Accept",
+      "reqd": 1
+    },
+    {
+      "fieldname": "overpayments",
+      "label": "Overpayments",
+      "fieldtype": "Select",
+      "options": "Credit\nReject",
+      "default": "Credit",
+      "reqd": 1
+    },
+    {
+      "fieldname": "settled_invoices",
+      "label": "New payment on a settled invoice",
+      "fieldtype": "Select",
+      "options": "Reject\nAdvance",
+      "default": "Reject",
+      "reqd": 1,
+      "description": "Advance keeps the new payment as customer credit. It never pays the invoice twice."
+    },
+    {
+      "fieldname": "operations",
+      "label": "Advanced controls",
+      "fieldtype": "Section Break",
+      "collapsible": 1
+    },
+    {
+      "fieldname": "posting",
+      "label": "Posting",
+      "fieldtype": "Select",
+      "options": "After verification\nReview first",
+      "default": "After verification",
+      "reqd": 1
+    },
+    {
+      "fieldname": "c2b",
+      "label": "C2B",
+      "fieldtype": "Select",
+      "options": "Enabled\nDisabled",
+      "default": "Enabled",
+      "reqd": 1
+    },
+    {
+      "fieldname": "stk",
+      "label": "STK Push",
+      "fieldtype": "Select",
+      "options": "Enabled\nDisabled",
+      "default": "Enabled",
+      "reqd": 1
+    },
+    {
+      "fieldname": "payer_phone",
+      "label": "Payer phone number",
+      "fieldtype": "Select",
+      "options": "Registered only\nAuthorized override",
+      "default": "Registered only",
+      "reqd": 1
+    },
+    {
+      "fieldname": "retry_policy",
+      "label": "Retry policy",
+      "fieldtype": "Select",
+      "options": "Manual after terminal result\nBounded status queries",
+      "default": "Bounded status queries",
+      "reqd": 1
+    },
+    {
+      "fieldname": "approval_policy",
+      "label": "Approval workflow",
+      "fieldtype": "Select",
+      "options": "Maker-checker\nSingle approver\nMulti-stage\nCustom workflow",
+      "default": "Maker-checker",
+      "reqd": 1,
+      "description": "Sensitive settings changes use the saved policy. Maker-checker needs another manager. Multi-stage needs two other managers."
+    },
+    {
+      "fieldname": "refund_requests_column",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "refund_requests",
+      "label": "Refund requests",
+      "fieldtype": "Select",
+      "options": "Enabled\nDisabled",
+      "default": "Enabled",
+      "reqd": 1
+    },
+    {
+      "fieldname": "notifications_email",
+      "label": "Email notifications",
+      "fieldtype": "Select",
+      "options": "Off\nOn",
+      "default": "Off",
+      "reqd": 1
+    },
+    {
+      "fieldname": "notifications_sms",
+      "label": "SMS notifications",
+      "fieldtype": "Select",
+      "options": "Off\nOn",
+      "default": "Off",
+      "reqd": 1
+    },
+    {
+      "fieldname": "notifications_whatsapp",
+      "label": "WhatsApp notifications",
+      "fieldtype": "Select",
+      "options": "Off\nOn",
+      "default": "Off",
+      "reqd": 1
+    },
+    {
+      "fieldname": "matching",
+      "label": "Statement matching",
+      "fieldtype": "Select",
+      "options": "Daily\nManual import",
+      "default": "Daily",
+      "reqd": 1
+    },
+    {
+      "fieldname": "daily_signoff",
+      "label": "Daily sign-off",
+      "fieldtype": "Select",
+      "options": "Required\nOptional",
+      "default": "Required",
+      "reqd": 1
+    },
+    {
+      "fieldname": "max_kes_column",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "max_kes",
+      "label": "Maximum payment (KES)",
+      "fieldtype": "Data",
+      "default": "150000",
+      "reqd": 1
+    },
+    {
+      "fieldname": "per_phone_hour",
+      "label": "Requests per phone per hour",
+      "fieldtype": "Data",
+      "default": "3",
+      "reqd": 1
+    },
+    {
+      "fieldname": "per_user_hour",
+      "label": "Requests per user per hour",
+      "fieldtype": "Data",
+      "default": "30",
+      "reqd": 1
+    },
+    {
+      "fieldname": "cutoff_hour",
+      "label": "Daily cut-off hour (0–23)",
+      "fieldtype": "Data",
+      "default": "17",
+      "reqd": 1
+    },
+    {
+      "fieldname": "review",
+      "label": "Review",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "effective_policy",
+      "label": "Effective policy on last load or save",
+      "fieldtype": "Small Text",
+      "read_only": 1
+    },
+    {
+      "fieldname": "revision",
+      "label": "Revision",
+      "fieldtype": "Int",
+      "read_only": 1
+    },
+    {
+      "fieldname": "pending_review",
+      "label": "Pending settings review",
+      "fieldtype": "Long Text",
+      "read_only": 1,
+      "hidden": 1,
+      "no_copy": 1,
+      "print_hide": 1
+    },
+    {
+      "fieldname": "posting_template",
+      "label": "Posting workflow template",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Workflow"
+    },
+    {
+      "fieldname": "payment_controls",
+      "label": "Payment controls",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "invoice_approval",
+      "label": "Invoice approval",
+      "fieldtype": "Select",
+      "options": "\nSingle approver\nMaker-checker\nMulti-stage\nCustom workflow"
+    },
+    {
+      "fieldname": "unmatched_approval",
+      "label": "Unmatched approval",
+      "fieldtype": "Select",
+      "options": "\nSingle approver\nMaker-checker\nMulti-stage\nCustom workflow"
+    },
+    {
+      "fieldname": "checkout_approval",
+      "label": "Checkout approval",
+      "fieldtype": "Select",
+      "options": "\nSingle approver\nMaker-checker\nMulti-stage\nCustom workflow"
+    },
+    {
+      "fieldname": "excess_approval",
+      "label": "Excess approval",
+      "fieldtype": "Select",
+      "options": "\nSingle approver\nMaker-checker\nMulti-stage\nCustom workflow"
+    },
+    {
+      "fieldname": "fallback_approval",
+      "label": "Fallback approval",
+      "fieldtype": "Select",
+      "options": "\nSingle approver\nMaker-checker\nMulti-stage\nCustom workflow"
+    },
+    {
+      "fieldname": "reservation_minutes",
+      "label": "Reservation minutes",
+      "fieldtype": "Int",
+      "default": "5"
+    },
+    {
+      "fieldname": "posting_retries",
+      "label": "Posting retries",
+      "fieldtype": "Int",
+      "default": "3"
+    },
+    {
+      "fieldname": "confirmation_code",
+      "label": "Confirmation code",
+      "fieldtype": "Select",
+      "options": "Full code\nLast four"
+    },
+    {
+      "fieldname": "checkout_review",
+      "label": "Checkout review",
+      "fieldtype": "Check"
+    },
+    {
+      "fieldname": "excess_review",
+      "label": "Excess review",
+      "fieldtype": "Check"
+    },
+    {
+      "fieldname": "fallback_review",
+      "label": "Fallback review",
+      "fieldtype": "Check",
+      "default": "1"
+    },
+    {
+      "fieldname": "finance_section",
+      "label": "Finance operations",
+      "fieldtype": "Section Break",
+      "options": ""
+    },
+    {
+      "fieldname": "manual_verification",
+      "label": "Allow independent portal verification",
+      "fieldtype": "Check",
+      "options": ""
+    },
+    {
+      "fieldname": "alternate_destination",
+      "label": "Allow approved refund destination exceptions",
+      "fieldtype": "Check",
+      "options": ""
+    },
+    {
+      "fieldname": "matching_approval",
+      "label": "Matching approval",
+      "fieldtype": "Select",
+      "options": "\nSingle approver\nMaker-checker\nMulti-stage\nCustom workflow"
+    },
+    {
+      "fieldname": "matching_template",
+      "label": "Matching template",
+      "fieldtype": "Link",
+      "options": "Workflow"
+    },
+    {
+      "fieldname": "reallocation_approval",
+      "label": "Reallocation approval",
+      "fieldtype": "Select",
+      "options": "\nSingle approver\nMaker-checker\nMulti-stage\nCustom workflow"
+    },
+    {
+      "fieldname": "reallocation_template",
+      "label": "Reallocation template",
+      "fieldtype": "Link",
+      "options": "Workflow"
+    },
+    {
+      "fieldname": "refund_approval",
+      "label": "Refund approval",
+      "fieldtype": "Select",
+      "options": "\nSingle approver\nMaker-checker\nMulti-stage\nCustom workflow"
+    },
+    {
+      "fieldname": "refund_template",
+      "label": "Refund template",
+      "fieldtype": "Link",
+      "options": "Workflow"
+    },
+    {
+      "fieldname": "reversal_approval",
+      "label": "Reversal approval",
+      "fieldtype": "Select",
+      "options": "\nSingle approver\nMaker-checker\nMulti-stage\nCustom workflow"
+    },
+    {
+      "fieldname": "reversal_template",
+      "label": "Reversal template",
+      "fieldtype": "Link",
+      "options": "Workflow"
+    },
+    {
+      "fieldname": "daily_section",
+      "label": "Daily reconciliation and settlement",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "allow_exceptions",
+      "label": "Allow sign-off with explained exceptions",
+      "fieldtype": "Check"
+    },
+    {
+      "fieldname": "settlement_gate",
+      "label": "Require daily sign-off before settlement",
+      "fieldtype": "Check"
+    },
+    {
+      "fieldname": "fees_gate",
+      "label": "Require daily sign-off before fees",
+      "fieldtype": "Check"
+    },
+    {
+      "fieldname": "daily_approval",
+      "label": "Daily Review approval",
+      "fieldtype": "Select",
+      "options": "\nSingle approver\nMaker-checker\nMulti-stage\nCustom workflow"
+    },
+    {
+      "fieldname": "daily_template",
+      "label": "Daily Review template",
+      "fieldtype": "Link",
+      "options": "Workflow"
+    },
+    {
+      "fieldname": "settlement_approval",
+      "label": "Settlement approval",
+      "fieldtype": "Select",
+      "options": "\nSingle approver\nMaker-checker\nMulti-stage\nCustom workflow"
+    },
+    {
+      "fieldname": "settlement_template",
+      "label": "Settlement template",
+      "fieldtype": "Link",
+      "options": "Workflow"
+    },
+    {
+      "fieldname": "settlement_manual",
+      "label": "Separate posting step for settlement",
+      "fieldtype": "Check"
+    },
+    {
+      "fieldname": "fees_approval",
+      "label": "Fee Proposal approval",
+      "fieldtype": "Select",
+      "options": "\nSingle approver\nMaker-checker\nMulti-stage\nCustom workflow"
+    },
+    {
+      "fieldname": "fees_template",
+      "label": "Fee Proposal template",
+      "fieldtype": "Link",
+      "options": "Workflow"
+    },
+    {
+      "fieldname": "fees_manual",
+      "label": "Separate posting step for fee proposal",
+      "fieldtype": "Check"
+    },
+    {
+      "fieldname": "opening_approval",
+      "label": "Opening Balance approval",
+      "fieldtype": "Select",
+      "options": "\nSingle approver\nMaker-checker\nMulti-stage\nCustom workflow"
+    },
+    {
+      "fieldname": "opening_template",
+      "label": "Opening Balance template",
+      "fieldtype": "Link",
+      "options": "Workflow"
+    },
+    {
+      "fieldname": "advance_posting",
+      "label": "Sales Order advance posting",
+      "fieldtype": "Select",
+      "options": "\nAfter verification\nReview first"
+    },
+    {
+      "fieldname": "advance_approval",
+      "label": "Sales Order advance approval",
+      "fieldtype": "Select",
+      "options": "\nSingle approver\nMaker-checker\nMulti-stage\nCustom workflow"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Accounts Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    }
+  ]
+}

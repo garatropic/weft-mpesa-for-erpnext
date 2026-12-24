@@ -1,0 +1,533 @@
+{
+  "info": {
+    "name": "Weft v1 · Synthetic checkout",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "site",
+      "value": "https://erp.example.invalid"
+    }
+  ],
+  "item": [
+    {
+      "name": "accounts.list_available",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.accounts.list_available?kind=POS Invoice&sale=TEST-SALE"
+      }
+    },
+    {
+      "name": "approvals.get",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.approvals.get?kind=Weft Checkout Claim&name=TEST-RECEIPT"
+      }
+    },
+    {
+      "name": "approvals.submit",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.approvals.submit",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kind\": \"Weft Checkout Claim\",\n  \"name\": \"TEST-RECEIPT\",\n  \"action\": \"Approve\",\n  \"revision\": \"2026-01-01 12:00:00\",\n  \"idempotency_key\": \"synthetic-approvals.submit\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "approvals.transition",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.approvals.transition",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kind\": \"Weft Checkout Claim\",\n  \"name\": \"TEST-RECEIPT\",\n  \"action\": \"Approve\",\n  \"revision\": \"2026-01-01 12:00:00\",\n  \"idempotency_key\": \"synthetic-approvals.transition\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "payments.search",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.payments.search?kind=POS Invoice&sale=TEST-SALE&account=TEST-ACCOUNT&code=TESTCODE12&start=0&limit=20"
+      }
+    },
+    {
+      "name": "payments.get_receipt",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.payments.get_receipt?kind=POS Invoice&sale=TEST-SALE&account=TEST-ACCOUNT&receipt=TEST-RECEIPT"
+      }
+    },
+    {
+      "name": "payments.reserve",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.payments.reserve",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kind\": \"POS Invoice\",\n  \"sale\": \"TEST-SALE\",\n  \"account\": \"TEST-ACCOUNT\",\n  \"receipt\": \"TEST-RECEIPT\",\n  \"code\": \"TESTCODE12\",\n  \"idempotency_key\": \"synthetic-payments.reserve\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "payments.alternative",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.payments.alternative",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kind\": \"POS Invoice\",\n  \"sale\": \"TEST-SALE\",\n  \"account\": \"TEST-ACCOUNT\",\n  \"request_id\": \"TEST-REQUEST\",\n  \"idempotency_key\": \"synthetic-payments.alternative\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "payments.match",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.payments.match",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kind\": \"POS Invoice\",\n  \"sale\": \"TEST-SALE\",\n  \"account\": \"TEST-ACCOUNT\",\n  \"reservation\": \"TEST-RECEIPT\",\n  \"generation\": \"TEST-GENERATION\",\n  \"idempotency_key\": \"synthetic-payments.match\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "payments.renew",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.payments.renew",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kind\": \"POS Invoice\",\n  \"sale\": \"TEST-SALE\",\n  \"account\": \"TEST-ACCOUNT\",\n  \"reservation\": \"TEST-RECEIPT\",\n  \"generation\": \"TEST-GENERATION\",\n  \"idempotency_key\": \"synthetic-payments.renew\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "payments.release",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.payments.release",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kind\": \"POS Invoice\",\n  \"sale\": \"TEST-SALE\",\n  \"account\": \"TEST-ACCOUNT\",\n  \"reservation\": \"TEST-RECEIPT\",\n  \"generation\": \"TEST-GENERATION\",\n  \"idempotency_key\": \"synthetic-payments.release\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "payments.checkout_state",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.payments.checkout_state?kind=POS Invoice&sale=TEST-SALE&account=TEST-ACCOUNT"
+      }
+    },
+    {
+      "name": "stk.request",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.stk.request",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kind\": \"POS Invoice\",\n  \"sale\": \"TEST-SALE\",\n  \"account\": \"TEST-ACCOUNT\",\n  \"phone\": \"0700000000\",\n  \"amount\": 2450,\n  \"idempotency_key\": \"synthetic-stk.request\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "stk.status",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.stk.status?request_id=TEST-REQUEST"
+      }
+    },
+    {
+      "name": "stk.check_status",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.stk.check_status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"request_id\": \"TEST-REQUEST\",\n  \"idempotency_key\": \"synthetic-stk.check_status\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "finance.propose_match",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.finance.propose_match",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"receipt\": \"TEST-RECEIPT\",\n  \"entry\": \"TEST-PAYMENT\",\n  \"reason\": \"Already posted\",\n  \"key\": \"synthetic-finance-propose_match\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "finance.request_reallocation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.finance.request_reallocation",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"receipt\": \"TEST-RECEIPT\",\n  \"revision\": \"2026-01-01 12:00:00\",\n  \"targets\": {\n    \"TEST-INVOICE\": \"350.00\"\n  },\n  \"reason\": \"Leave credit\",\n  \"key\": \"synthetic-finance-request_reallocation\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "finance.request_refund",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.finance.request_refund",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"receipt\": \"TEST-RECEIPT\",\n  \"amount\": \"120.00\",\n  \"destination\": \"254700000001\",\n  \"evidence\": \"TEST-PRIVATE-FILE\",\n  \"reason\": \"Return excess credit\",\n  \"key\": \"synthetic-finance-request_refund\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "finance.report_reversal",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.finance.report_reversal",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"account\": \"TEST-ACCOUNT\",\n  \"original\": \"FINPAY1\",\n  \"code\": \"REV1\",\n  \"amount\": \"700.00\",\n  \"event_date\": \"2026-01-01\",\n  \"reason\": \"External reversal\",\n  \"key\": \"synthetic-finance-report_reversal\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "finance.status",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.finance.status?operation=refund&request_id=TEST-REQUEST"
+      }
+    },
+    {
+      "name": "reconciliation.daily",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.reconciliation.daily?account=TEST-ACCOUNT&day=2026-03-11"
+      }
+    },
+    {
+      "name": "reconciliation.discrepancies",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.reconciliation.discrepancies?account=TEST-ACCOUNT&day=2026-03-11&revision={{daily_revision}}"
+      }
+    },
+    {
+      "name": "reconciliation.candidates",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.reconciliation.candidates?account=TEST-ACCOUNT&day=2026-03-11&revision={{daily_revision}}"
+      }
+    },
+    {
+      "name": "reconciliation.propose_fees",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.reconciliation.propose_fees",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"account\": \"TEST-ACCOUNT\",\n  \"day\": \"2026-03-11\",\n  \"key\": \"sample-fees-20260311\",\n  \"revision\": \"{{daily_revision}}\",\n  \"codes\": [\n    \"SAMPLE002\"\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "reconciliation.propose_settlement",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.reconciliation.propose_settlement",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"account\": \"TEST-ACCOUNT\",\n  \"day\": \"2026-03-11\",\n  \"key\": \"sample-transfer-20260311\",\n  \"revision\": \"{{daily_revision}}\",\n  \"transfer\": \"TRANSFER01\",\n  \"ledger\": \"Current Account - TEST\",\n  \"receipts\": [\n    \"SAMPLE001\"\n  ],\n  \"deductions\": [\n    \"SAMPLE002\"\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "reconciliation.status",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.reconciliation.status?account=TEST-ACCOUNT&operation=fees&request_id={{daily_request_id}}"
+      }
+    },
+    {
+      "name": "Sales Order · accounts.list_available",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.accounts.list_available?kind=Sales%20Order&sale=TEST-ORDER"
+      }
+    },
+    {
+      "name": "Sales Order · stk.request",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.stk.request",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kind\": \"Sales Order\",\n  \"sale\": \"TEST-ORDER\",\n  \"account\": \"TEST-ACCOUNT\",\n  \"amount\": 20000,\n  \"phone\": \"0700000000\",\n  \"idempotency_key\": \"order-0001\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Sales Order · stk.order_history",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "token {{api_key}}:{{api_secret}}"
+          }
+        ],
+        "url": "{{site}}/api/method/weft_mpesa.api.v1.stk.order_history?sale=TEST-ORDER"
+      }
+    }
+  ]
+}

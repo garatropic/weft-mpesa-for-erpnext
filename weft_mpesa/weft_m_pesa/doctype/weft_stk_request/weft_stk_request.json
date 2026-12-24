@@ -1,0 +1,202 @@
+{
+  "doctype": "DocType",
+  "name": "Weft STK Request",
+  "module": "Weft M-Pesa",
+  "permissions": [
+    {
+      "role": "Accounts Manager",
+      "read": 1
+    }
+  ],
+  "fields": [
+    {
+      "fieldname": "company",
+      "label": "Company",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Company"
+    },
+    {
+      "fieldname": "account",
+      "label": "M-Pesa account",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Weft M-Pesa Account",
+      "search_index": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "invoice",
+      "label": "Invoice",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Sales Invoice",
+      "search_index": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "status",
+      "label": "Status",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "amount_kes",
+      "label": "Amount (KES)",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "reference",
+      "label": "STK reference",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "checkout",
+      "label": "Checkout request ID",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "search_index": 1
+    },
+    {
+      "fieldname": "merchant",
+      "label": "Merchant request ID",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "transaction_id",
+      "label": "Reported receipt code",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "phone_key",
+      "label": "Payer fingerprint",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "search_index": 1,
+      "hidden": 1,
+      "no_copy": 1,
+      "print_hide": 1,
+      "report_hide": 1
+    },
+    {
+      "fieldname": "diagnostic",
+      "label": "Provider result",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "attempts",
+      "label": "Automatic checks",
+      "fieldtype": "Int",
+      "read_only": 1
+    },
+    {
+      "fieldname": "next_check",
+      "label": "Next status check",
+      "fieldtype": "Datetime",
+      "read_only": 1,
+      "search_index": 1
+    },
+    {
+      "fieldname": "last_check",
+      "label": "Last status check",
+      "fieldtype": "Datetime",
+      "read_only": 1
+    },
+    {
+      "fieldname": "check_result",
+      "label": "Status query result",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "business_code",
+      "label": "Initiating business shortcode",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "pos_invoice",
+      "label": "Pos invoice",
+      "fieldtype": "Link",
+      "search_index": 1,
+      "options": "POS Invoice",
+      "read_only": 1
+    },
+    {
+      "fieldname": "receipt_key",
+      "label": "Receipt key",
+      "fieldtype": "Data",
+      "search_index": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "request_token",
+      "unique": 1,
+      "hidden": 1,
+      "label": "Request token",
+      "fieldtype": "Data",
+      "search_index": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "intent_hash",
+      "label": "Intent hash",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "sales_order",
+      "label": "Sales Order",
+      "fieldtype": "Link",
+      "options": "Sales Order",
+      "read_only": 1,
+      "search_index": 1
+    },
+    {
+      "fieldname": "order_snapshot",
+      "label": "Order at request",
+      "fieldtype": "Long Text",
+      "hidden": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "order_customer",
+      "label": "Order customer",
+      "fieldtype": "Link",
+      "options": "Customer",
+      "read_only": 1
+    }
+  ],
+  "field_order": [
+    "company",
+    "account",
+    "business_code",
+    "invoice",
+    "status",
+    "diagnostic",
+    "amount_kes",
+    "reference",
+    "checkout",
+    "merchant",
+    "transaction_id",
+    "phone_key",
+    "attempts",
+    "next_check",
+    "last_check",
+    "check_result",
+    "pos_invoice",
+    "receipt_key",
+    "request_token",
+    "intent_hash",
+    "sales_order",
+    "order_snapshot",
+    "order_customer"
+  ]
+}

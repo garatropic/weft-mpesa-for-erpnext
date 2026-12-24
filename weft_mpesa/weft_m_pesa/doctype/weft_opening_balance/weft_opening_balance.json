@@ -1,0 +1,134 @@
+{
+  "doctype": "DocType",
+  "module": "Weft M-Pesa",
+  "name": "Weft Opening Balance",
+  "fields": [
+    {
+      "fieldname": "company",
+      "label": "Company",
+      "fieldtype": "Link",
+      "options": "Company",
+      "read_only": 1,
+      "in_list_view": 1,
+      "search_index": 1
+    },
+    {
+      "fieldname": "account",
+      "label": "M-Pesa account",
+      "fieldtype": "Link",
+      "options": "Weft M-Pesa Account",
+      "read_only": 1,
+      "in_list_view": 1,
+      "search_index": 1
+    },
+    {
+      "fieldname": "day",
+      "label": "Kenya date",
+      "fieldtype": "Date",
+      "read_only": 1,
+      "in_list_view": 1,
+      "search_index": 1
+    },
+    {
+      "fieldname": "status",
+      "label": "Status",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "in_list_view": 1,
+      "search_index": 1
+    },
+    {
+      "fieldname": "amount_kes",
+      "label": "Amount (KES)",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "revision",
+      "label": "Revision",
+      "fieldtype": "Int",
+      "read_only": 1
+    },
+    {
+      "fieldname": "workflow_state",
+      "label": "Workflow state",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "proposed_by",
+      "label": "Proposed by",
+      "fieldtype": "Link",
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "requested_by",
+      "label": "Requested by",
+      "fieldtype": "Link",
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "reason",
+      "label": "Explanation",
+      "fieldtype": "Small Text",
+      "read_only": 1
+    },
+    {
+      "fieldname": "detail",
+      "label": "Next step",
+      "fieldtype": "Small Text",
+      "read_only": 1
+    },
+    {
+      "fieldname": "history",
+      "label": "Actions",
+      "fieldtype": "Long Text",
+      "read_only": 1
+    },
+    {
+      "fieldname": "baseline",
+      "label": "Reviewed evidence",
+      "fieldtype": "Long Text",
+      "read_only": 1
+    },
+    {
+      "fieldname": "policy_snapshot",
+      "label": "Approval policy",
+      "fieldtype": "Long Text",
+      "hidden": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "proof",
+      "label": "Private evidence",
+      "fieldtype": "Link",
+      "options": "File",
+      "read_only": 1
+    }
+  ],
+  "field_order": [
+    "company",
+    "account",
+    "day",
+    "status",
+    "amount_kes",
+    "revision",
+    "workflow_state",
+    "proposed_by",
+    "requested_by",
+    "reason",
+    "detail",
+    "history",
+    "baseline",
+    "policy_snapshot",
+    "proof"
+  ],
+  "permissions": [
+    {
+      "role": "Accounts Manager",
+      "read": 1
+    }
+  ]
+}

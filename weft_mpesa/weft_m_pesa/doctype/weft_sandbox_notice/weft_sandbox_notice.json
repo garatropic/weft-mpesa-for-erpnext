@@ -1,0 +1,83 @@
+{
+  "doctype": "DocType",
+  "name": "Weft Sandbox Notice",
+  "module": "Weft M-Pesa",
+  "field_order": [
+    "company",
+    "paybill",
+    "shortcode",
+    "channel",
+    "transaction_id",
+    "payment_reference",
+    "amount_kes",
+    "checkout_id",
+    "merchant_id",
+    "result_code"
+  ],
+  "fields": [
+    {
+      "fieldname": "company",
+      "label": "Company",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Company"
+    },
+    {
+      "fieldname": "paybill",
+      "label": "M-Pesa account",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Weft M-Pesa Account"
+    },
+    {
+      "fieldname": "shortcode",
+      "label": "Shortcode",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "channel",
+      "label": "Channel",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "transaction_id",
+      "label": "Transaction ID",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "payment_reference",
+      "label": "Payment Reference",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "amount_kes",
+      "label": "Amount (KES)",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "checkout_id",
+      "label": "Checkout ID",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "merchant_id",
+      "label": "Merchant ID",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "result_code",
+      "label": "Result Code",
+      "fieldtype": "Data",
+      "read_only": 1
+    }
+  ],
+  "permissions": [],
+  "allow_rename": 0
+}

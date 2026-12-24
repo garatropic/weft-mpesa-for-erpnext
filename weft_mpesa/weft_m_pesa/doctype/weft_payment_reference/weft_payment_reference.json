@@ -1,0 +1,73 @@
+{
+  "doctype": "DocType",
+  "name": "Weft Payment Reference",
+  "module": "Weft M-Pesa",
+  "autoname": "hash",
+  "track_changes": 1,
+  "title_field": "payment_reference",
+  "field_order": [
+    "company",
+    "customer",
+    "invoice",
+    "payment_reference",
+    "stk_reference",
+    "target_key"
+  ],
+  "fields": [
+    {
+      "fieldname": "company",
+      "fieldtype": "Link",
+      "label": "Company",
+      "options": "Company",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "customer",
+      "fieldtype": "Link",
+      "label": "Customer",
+      "options": "Customer",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "invoice",
+      "fieldtype": "Link",
+      "label": "Sales Invoice",
+      "options": "Sales Invoice",
+      "in_list_view": 1,
+      "description": "Leave blank for a customer advance reference."
+    },
+    {
+      "fieldname": "payment_reference",
+      "fieldtype": "Data",
+      "label": "Payment reference",
+      "read_only": 1,
+      "in_list_view": 1,
+      "no_copy": 1
+    },
+    {
+      "fieldname": "stk_reference",
+      "label": "STK reference",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "fieldname": "target_key",
+      "fieldtype": "Data",
+      "label": "Target",
+      "read_only": 1,
+      "hidden": 1,
+      "no_copy": 1,
+      "length": 145
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Accounts Manager",
+      "read": 1,
+      "create": 1
+    }
+  ]
+}

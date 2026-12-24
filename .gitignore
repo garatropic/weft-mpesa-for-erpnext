@@ -1,0 +1,37 @@
+# Local plans, Bench runtimes, and private test data
+/PROJECT-PLAN.md
+/.local/
+/frappe-bench/
+/sites/
+/backups/
+**/site_config.json
+**/common_site_config.json
+*.sql
+*.sql.*
+*.dump
+*.bak
+*.tar
+*.tar.*
+*.zip
+*.gz
+
+# Secrets and environment files
+.env
+.env.*
+*.pem
+*.key
+
+# Development artifacts
+.DS_Store
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ruff_cache/
+.pytest_cache/
+.coverage
+/build/
+/dist/
+node_modules/
+*.log
+.mypy_cache/

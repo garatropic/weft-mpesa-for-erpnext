@@ -1,0 +1,593 @@
+{
+  "doctype": "DocType",
+  "name": "Weft M-Pesa Account",
+  "module": "Weft M-Pesa",
+  "autoname": "hash",
+  "title_field": "shortcode",
+  "show_title_field_in_link": 1,
+  "track_changes": 1,
+  "allow_rename": 0,
+  "field_order": [
+    "company",
+    "environment",
+    "account_type",
+    "shortcode",
+    "stk_shortcode",
+    "collection_account_column",
+    "collection_account",
+    "mode_of_payment",
+    "suspense_account",
+    "branch",
+    "shared_account",
+    "credentials",
+    "consumer_key",
+    "consumer_secret",
+    "credential_check",
+    "passkey_column",
+    "passkey",
+    "status_options",
+    "status_help",
+    "initiator",
+    "security_credential",
+    "daraja_setup",
+    "callback_urls",
+    "external_validation",
+    "callback_options",
+    "callback_base_url",
+    "registration_code",
+    "registration_time",
+    "registration_target",
+    "registration_status",
+    "reconciliation_section",
+    "sync_summary",
+    "auto_sync",
+    "sync_interval",
+    "sync_actions",
+    "policies",
+    "validation_mode",
+    "timeout_action",
+    "customer_accounts",
+    "partial_payments_column",
+    "partial_payments",
+    "overpayments",
+    "settled_invoices",
+    "operations",
+    "posting",
+    "c2b",
+    "stk",
+    "payer_phone",
+    "retry_policy",
+    "approval_policy",
+    "refund_requests_column",
+    "refund_requests",
+    "notifications_email",
+    "notifications_sms",
+    "notifications_whatsapp",
+    "matching",
+    "daily_signoff",
+    "max_kes_column",
+    "max_kes",
+    "per_phone_hour",
+    "per_user_hour",
+    "cutoff_hour",
+    "review",
+    "effective_policy",
+    "revision",
+    "pending_review",
+    "legacy_decision",
+    "settlement_section",
+    "settlement_bank",
+    "other_banks",
+    "fee_account",
+    "fee_center",
+    "activation_section",
+    "activation_approval",
+    "activation_reason",
+    "activation_state",
+    "activation_panel"
+  ],
+  "fields": [
+    {
+      "fieldname": "company",
+      "label": "Company",
+      "fieldtype": "Link",
+      "options": "Company",
+      "reqd": 1,
+      "in_list_view": 1,
+      "set_only_once": 1
+    },
+    {
+      "fieldname": "environment",
+      "label": "Environment",
+      "fieldtype": "Select",
+      "options": "Sandbox\nProduction",
+      "default": "Sandbox",
+      "reqd": 1,
+      "in_list_view": 1,
+      "set_only_once": 1,
+      "description": "This choice is permanent. Sandbox and production use separate records."
+    },
+    {
+      "fieldname": "account_type",
+      "label": "Account type",
+      "fieldtype": "Select",
+      "options": "Paybill\nTill",
+      "default": "Paybill",
+      "reqd": 1,
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "set_only_once": 1,
+      "description": "Choose Till for Buy Goods. This choice is permanent."
+    },
+    {
+      "fieldname": "shortcode",
+      "label": "Paybill or Till number",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "in_list_view": 1,
+      "set_only_once": 1,
+      "description": "Enter the 5 to 7 digit collection number registered for C2B. This cannot change after saving."
+    },
+    {
+      "fieldname": "stk_shortcode",
+      "label": "STK business shortcode",
+      "fieldtype": "Data",
+      "depends_on": "eval:doc.account_type=='Till'",
+      "description": "For Buy Goods, enter the business shortcode Safaricom assigned to the STK passkey. It can differ from the Till number. Leave blank for C2B only."
+    },
+    {
+      "fieldname": "collection_account_column",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "collection_account",
+      "label": "Collection account",
+      "fieldtype": "Link",
+      "options": "Account",
+      "reqd": 1
+    },
+    {
+      "fieldname": "mode_of_payment",
+      "label": "Mode of Payment",
+      "fieldtype": "Link",
+      "options": "Mode of Payment",
+      "reqd": 1
+    },
+    {
+      "fieldname": "suspense_account",
+      "label": "Unmatched funds account",
+      "fieldtype": "Link",
+      "options": "Account"
+    },
+    {
+      "fieldname": "branch",
+      "label": "Restrict to branch",
+      "fieldtype": "Link",
+      "options": "Branch"
+    },
+    {
+      "fieldname": "shared_account",
+      "label": "Approve shared collection account",
+      "fieldtype": "Check",
+      "description": "Approve only when finance can reconcile each shortcode independently."
+    },
+    {
+      "fieldname": "credentials",
+      "label": "Daraja credentials",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "consumer_key",
+      "label": "Consumer key",
+      "fieldtype": "Password",
+      "no_copy": 1,
+      "print_hide": 1,
+      "report_hide": 1
+    },
+    {
+      "fieldname": "consumer_secret",
+      "label": "Consumer secret",
+      "fieldtype": "Password",
+      "no_copy": 1,
+      "print_hide": 1,
+      "report_hide": 1,
+      "description": "Stored encrypted. Replace this value to rotate it."
+    },
+    {
+      "fieldname": "credential_check",
+      "fieldtype": "HTML",
+      "print_hide": 1
+    },
+    {
+      "fieldname": "passkey_column",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "passkey",
+      "label": "STK passkey",
+      "fieldtype": "Password",
+      "no_copy": 1,
+      "print_hide": 1,
+      "report_hide": 1
+    },
+    {
+      "fieldname": "status_options",
+      "fieldtype": "Section Break",
+      "label": "Advanced · Transaction verification",
+      "collapsible": 1,
+      "print_hide": 1
+    },
+    {
+      "fieldname": "status_help",
+      "fieldtype": "HTML",
+      "print_hide": 1,
+      "options": "<p>Only needed for transaction status queries. In <a href=\"https://developer.safaricom.co.ke/\" target=\"_blank\" rel=\"noopener noreferrer\">Daraja</a>, open your sandbox app’s test credentials for Transaction Status. Ask Safaricom for access if this product is missing.</p><p>For a live account, your M-Pesa business administrator creates an API operator with transaction status permissions. Use the <a href=\"https://developer.safaricom.co.ke/apis/GettingStarted\" target=\"_blank\" rel=\"noopener noreferrer\">Daraja certificate instructions</a> for the matching environment. Live queries are disabled in this release.</p>"
+    },
+    {
+      "fieldname": "initiator",
+      "label": "Status initiator",
+      "fieldtype": "Data",
+      "description": "Enter the API operator username assigned to this shortcode and environment."
+    },
+    {
+      "fieldname": "security_credential",
+      "label": "Status security credential",
+      "fieldtype": "Password",
+      "no_copy": 1,
+      "print_hide": 1,
+      "report_hide": 1,
+      "description": "Use the encrypted security credential supplied for testing or generated with the matching M-Pesa certificate. Never enter the operator password, PIN or STK passkey."
+    },
+    {
+      "fieldname": "daraja_setup",
+      "label": "Daraja callback URLs and setup",
+      "fieldtype": "Section Break",
+      "print_hide": 1
+    },
+    {
+      "fieldname": "callback_urls",
+      "fieldtype": "HTML",
+      "print_hide": 1
+    },
+    {
+      "fieldname": "external_validation",
+      "label": "Safaricom has enabled external validation",
+      "fieldtype": "Check",
+      "description": "Confirm separately with Safaricom before enabling validation.",
+      "no_copy": 1
+    },
+    {
+      "fieldname": "callback_options",
+      "label": "Advanced callback settings",
+      "fieldtype": "Section Break",
+      "collapsible": 1
+    },
+    {
+      "fieldname": "callback_base_url",
+      "label": "Callback base URL (optional)",
+      "fieldtype": "Data",
+      "description": "Leave blank to use this site. Only enter the HTTPS origin of a trusted gateway that forwards the same paths.",
+      "no_copy": 1
+    },
+    {
+      "fieldname": "registration_code",
+      "label": "Registration code",
+      "fieldtype": "Data",
+      "hidden": 1,
+      "read_only": 1,
+      "no_copy": 1,
+      "print_hide": 1
+    },
+    {
+      "fieldname": "registration_time",
+      "label": "Registration time",
+      "fieldtype": "Datetime",
+      "hidden": 1,
+      "read_only": 1,
+      "no_copy": 1,
+      "print_hide": 1
+    },
+    {
+      "fieldname": "registration_target",
+      "fieldtype": "Data",
+      "label": "Registration target",
+      "hidden": 1,
+      "read_only": 1,
+      "no_copy": 1,
+      "print_hide": 1
+    },
+    {
+      "fieldname": "registration_status",
+      "fieldtype": "Data",
+      "label": "Registration status",
+      "hidden": 1,
+      "read_only": 1,
+      "no_copy": 1,
+      "print_hide": 1
+    },
+    {
+      "fieldname": "reconciliation_section",
+      "label": "Reconciliation",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "sync_summary",
+      "label": "Reconciliation history",
+      "fieldtype": "HTML"
+    },
+    {
+      "fieldname": "auto_sync",
+      "label": "Sync payments automatically",
+      "fieldtype": "Check",
+      "default": "0",
+      "description": "Requires Daily statement matching, Pull access and an active scheduler. Switch off to stop new scheduled queries."
+    },
+    {
+      "fieldname": "sync_interval",
+      "label": "Sync every (minutes)",
+      "fieldtype": "Select",
+      "options": "5\n15\n30\n60",
+      "default": "15",
+      "depends_on": "auto_sync"
+    },
+    {
+      "fieldname": "sync_actions",
+      "label": "Reconciliation tools",
+      "fieldtype": "HTML"
+    },
+    {
+      "fieldname": "policies",
+      "label": "Payment overrides",
+      "fieldtype": "Section Break",
+      "description": "Leave a field blank to inherit the company setting."
+    },
+    {
+      "fieldname": "validation_mode",
+      "label": "Validation mode",
+      "fieldtype": "Select",
+      "options": "\nStrict\nPermissive capture",
+      "description": "Permissive capture requires review of unmatched funds."
+    },
+    {
+      "fieldname": "timeout_action",
+      "label": "Provider timeout",
+      "fieldtype": "Select",
+      "options": "\nCancelled\nCompleted",
+      "description": "Strict validation requires Cancelled. Completed can allow unmatched payments."
+    },
+    {
+      "fieldname": "customer_accounts",
+      "label": "Customer references",
+      "fieldtype": "Select",
+      "options": "\nDisabled\nCredit\nFIFO",
+      "description": "Credit holds funds for the customer. FIFO pays a sole eligible invoice. Finance chooses when several qualify."
+    },
+    {
+      "fieldname": "partial_payments_column",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "partial_payments",
+      "label": "Partial payments",
+      "fieldtype": "Select",
+      "options": "\nAccept\nReject"
+    },
+    {
+      "fieldname": "overpayments",
+      "label": "Overpayments",
+      "fieldtype": "Select",
+      "options": "\nCredit\nReject"
+    },
+    {
+      "fieldname": "settled_invoices",
+      "label": "New payment on a settled invoice",
+      "fieldtype": "Select",
+      "options": "\nReject\nAdvance",
+      "description": "Advance keeps the new payment as customer credit. It never pays the invoice twice."
+    },
+    {
+      "fieldname": "operations",
+      "label": "Advanced controls",
+      "fieldtype": "Section Break",
+      "collapsible": 1
+    },
+    {
+      "fieldname": "posting",
+      "label": "Posting",
+      "fieldtype": "Select",
+      "options": "\nAfter verification\nReview first"
+    },
+    {
+      "fieldname": "c2b",
+      "label": "C2B",
+      "fieldtype": "Select",
+      "options": "\nEnabled\nDisabled"
+    },
+    {
+      "fieldname": "stk",
+      "label": "STK Push",
+      "fieldtype": "Select",
+      "options": "\nEnabled\nDisabled"
+    },
+    {
+      "fieldname": "payer_phone",
+      "label": "Payer phone number",
+      "fieldtype": "Select",
+      "options": "\nRegistered only\nAuthorized override"
+    },
+    {
+      "fieldname": "retry_policy",
+      "label": "Retry policy",
+      "fieldtype": "Select",
+      "options": "\nManual after terminal result\nBounded status queries"
+    },
+    {
+      "fieldname": "approval_policy",
+      "label": "Legacy approval rule",
+      "fieldtype": "Select",
+      "options": "\nMaker-checker\nSingle approver\nMulti-stage\nCustom workflow",
+      "description": "Use company settings to select approval rules by operation.",
+      "read_only": 1
+    },
+    {
+      "fieldname": "refund_requests_column",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "refund_requests",
+      "label": "Refund requests",
+      "fieldtype": "Select",
+      "options": "\nEnabled\nDisabled"
+    },
+    {
+      "fieldname": "notifications_email",
+      "label": "Email notifications",
+      "fieldtype": "Select",
+      "options": "\nOff\nOn"
+    },
+    {
+      "fieldname": "notifications_sms",
+      "label": "SMS notifications",
+      "fieldtype": "Select",
+      "options": "\nOff\nOn"
+    },
+    {
+      "fieldname": "notifications_whatsapp",
+      "label": "WhatsApp notifications",
+      "fieldtype": "Select",
+      "options": "\nOff\nOn"
+    },
+    {
+      "fieldname": "matching",
+      "label": "Statement matching",
+      "fieldtype": "Select",
+      "options": "\nDaily\nManual import"
+    },
+    {
+      "fieldname": "daily_signoff",
+      "label": "Daily sign-off",
+      "fieldtype": "Select",
+      "options": "\nRequired\nOptional"
+    },
+    {
+      "fieldname": "max_kes_column",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "max_kes",
+      "label": "Maximum payment (KES)",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "per_phone_hour",
+      "label": "Requests per phone per hour",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "per_user_hour",
+      "label": "Requests per user per hour",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "cutoff_hour",
+      "label": "Daily cut-off hour (0–23)",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "review",
+      "label": "Review",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "effective_policy",
+      "label": "Effective policy on last load or save",
+      "fieldtype": "Small Text",
+      "read_only": 1
+    },
+    {
+      "fieldname": "revision",
+      "label": "Revision",
+      "fieldtype": "Int",
+      "read_only": 1
+    },
+    {
+      "fieldname": "pending_review",
+      "label": "Pending settings review",
+      "fieldtype": "Long Text",
+      "read_only": 1,
+      "hidden": 1,
+      "no_copy": 1,
+      "print_hide": 1
+    },
+    {
+      "fieldname": "legacy_decision",
+      "label": "Legacy decision",
+      "fieldtype": "Small Text",
+      "read_only": 1
+    },
+    {
+      "fieldname": "settlement_section",
+      "label": "Settlements and fees",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "settlement_bank",
+      "label": "Default settlement bank ledger",
+      "fieldtype": "Link",
+      "options": "Account"
+    },
+    {
+      "fieldname": "other_banks",
+      "label": "Other permitted bank ledgers (one per line)",
+      "fieldtype": "Small Text"
+    },
+    {
+      "fieldname": "fee_account",
+      "label": "Fee expense account",
+      "fieldtype": "Link",
+      "options": "Account"
+    },
+    {
+      "fieldname": "fee_center",
+      "label": "Fee cost center",
+      "fieldtype": "Link",
+      "options": "Cost Center"
+    },
+    {
+      "fieldname": "activation_section",
+      "label": "Activation",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "activation_approval",
+      "label": "Activation approval",
+      "fieldtype": "Select",
+      "options": "\nSingle approver\nMaker-checker\nMulti-stage\nCustom workflow"
+    },
+    {
+      "fieldname": "activation_reason",
+      "label": "Reason for approval override",
+      "fieldtype": "Small Text"
+    },
+    {
+      "fieldname": "activation_state",
+      "label": "Activation evidence",
+      "fieldtype": "Long Text",
+      "read_only": 1,
+      "hidden": 1
+    },
+    {
+      "fieldname": "activation_panel",
+      "label": "Readiness",
+      "fieldtype": "HTML"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Accounts Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    }
+  ]
+}

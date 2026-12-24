@@ -1,0 +1,9 @@
+{
+ "doctype":"Page",
+ "module":"Weft M-Pesa",
+ "name":"weft-finance",
+ "page_name":"weft-finance",
+ "title":"Finance Operations",
+ "standard":"Yes",
+ "roles":[{"role":"Accounts Manager"}]
+}

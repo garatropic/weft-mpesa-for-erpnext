@@ -1,0 +1,13 @@
+{
+  "doctype": "Page",
+  "module": "Weft M-Pesa",
+  "name": "weft-daily-reconciliation",
+  "page_name": "weft-daily-reconciliation",
+  "title": "Daily Reconciliation",
+  "standard": "Yes",
+  "roles": [
+    {
+      "role": "Accounts Manager"
+    }
+  ]
+}
