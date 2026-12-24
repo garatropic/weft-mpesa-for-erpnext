@@ -149,3 +149,18 @@ class TestReconciliation(unittest.TestCase):
         frappe.set_user(operator("rcother", scope=other).name)
         with self.assertRaises(frappe.PermissionError):
             service.import_statement(self.bill.name, self.csv)
+
+    @patch("weft_mpesa.reconciliation.isolated", return_value=False)
+    @patch("weft_mpesa.reconciliation.fetch")
+    def test_overlapping_pull_and_stale_queue(self, fetch, _offline):
+        def busy(*args):
+            service.scheduled_sync(self.bill.name)
+            with self.assertRaises(frappe.ValidationError):
+                operations.run_sync(self.bill.name, False)
+            return []
+
+        fetch.side_effect = busy
+        service.sync_now(self.bill.name)
+        with self.assertRaises(frappe.ValidationError):
+            operations.run_sync(self.bill.name, False, expected=[-1, -1])
+        fetch.assert_called_once()

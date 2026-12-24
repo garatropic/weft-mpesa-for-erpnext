@@ -85,7 +85,7 @@ frappe.pages["weft-operations"].on_page_load = function (wrapper) {
 				dialog.disable_primary_action();
 				for (const { args, version, status } of plans) {
 					try {
-						status.text(await call("apply_action", { ...args, version, number: settings.number || "" }));
+						status.text(await call("apply_action", { ...args, version }));
 					} catch {
 						status.text(__("Check account history before retrying."));
 					}
@@ -103,6 +103,7 @@ frappe.pages["weft-operations"].on_page_load = function (wrapper) {
 				field: settings.field || "",
 				value: settings.value || "",
 				reason: settings.reason || "",
+				number: settings.number || "",
 			};
 			let plan;
 			try {

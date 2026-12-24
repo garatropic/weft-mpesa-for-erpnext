@@ -1,4 +1,4 @@
-"""List sandbox M-Pesa collection accounts permitted for a checkout, invoice or order."""
+"""List M-Pesa collection accounts permitted for a checkout, invoice or order."""
 
 import frappe
 from frappe.rate_limiter import rate_limit
@@ -6,14 +6,14 @@ from frappe.rate_limiter import rate_limit
 from weft_mpesa.activation_config import PREVIEW_FIELDS
 from weft_mpesa.configuration import BILL, COMPANY, authorized
 from weft_mpesa.controls import ACCESS
-from weft_mpesa.environment import selected
+from weft_mpesa.environment import provisioned, selected
 from weft_mpesa.payment_scope import is_checkout, sale_document
 
 
 @frappe.whitelist(methods=["GET"])
 @rate_limit(limit=60, seconds=60)
 def list_available(kind: str, sale: str) -> list:
-    """Return permitted sandbox M-Pesa accounts and capabilities for a sale.
+    """Return permitted M-Pesa accounts and capabilities for a sale.
 
     Enforces company, branch, POS Profile (for checkout) and grant scope for the
     active user. For Sales Orders, includes available advance balances and caps.
@@ -51,10 +51,11 @@ def list_available(kind: str, sale: str) -> list:
         filters=dict(company=doc.company, environment=selected(), name=["in", list(allowed)]),
         fields=PREVIEW_FIELDS
         if kind == "Sales Order"
-        else ["name", "branch", "shortcode", "environment", "mode_of_payment"],
+        else ["name", "company", "branch", "shortcode", "environment", "mode_of_payment"],
         order_by="shortcode asc",
         limit_page_length=50,
     )
+    accounts = [account for account in accounts if provisioned(account)]
     if kind == "Sales Order":
         from weft_mpesa.order_options import options
 

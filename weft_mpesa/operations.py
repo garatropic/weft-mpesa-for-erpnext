@@ -1,11 +1,14 @@
 """Account portfolio. Each action runs under the acting manager's current permissions."""
 
+import re
+
 import frappe
 from frappe import _
 
 from . import paybill_setup as setup
 from . import reconciliation as sync
 from .configuration import BILL, authorized, effective
+from .environment import selected
 from .finance.common import manager, require
 from .payment_replay import digest
 from .transactions import REGISTER
@@ -26,7 +29,6 @@ FIELDS = (
 def accounts(company, account="", branch="", start=0, limit=25):
     manager()
     authorized("Company", company)
-    from .environment import selected
 
     where = {"company": company, "environment": selected()}
     if account:
@@ -92,11 +94,9 @@ def portfolio(company: str, start: int = 0) -> list:
         if latest
         else []
     )
+    by_account = {r.paybill: r for r in attempts if r.creation == latest.get(r.paybill)}
     for bill in bills:
-        row = next(
-            (r for r in attempts if r.paybill == bill.name and r.creation == latest.get(bill.name)),
-            None,
-        )
+        row = by_account.get(bill.name)
         bill.update(
             last=success.get(bill.name),
             exceptions=unresolved.get(bill.name, 0),
@@ -108,9 +108,11 @@ def portfolio(company: str, start: int = 0) -> list:
     return bills
 
 
-def _preview(name, action, field, value, reason, lock):
+def _preview(name, action, field, value, reason, number, lock):
     manager()
     bill, settings = sync._scope(name, lock)
+    if bill.environment != selected():
+        raise frappe.PermissionError
     require(
         action in ("sync", "retry", "change", "register", "enroll"), "Select an account action."
     )
@@ -146,25 +148,45 @@ def _preview(name, action, field, value, reason, lock):
             if not last or last.status != "Failed":
                 blocked = "No failed sync"
         if action == "enroll":
+            require(
+                bool(re.fullmatch(r"(?:254|0)[17][0-9]{8}", number)),
+                "Check the nominated Kenyan mobile number.",
+            )
             previous = sync._latest(bill, source="Registration")
             if previous:
                 blocked = "Review previous enrollment on the account"
-            detail = [setup.destinations(bill).get("confirmation", "")]
+            detail = [setup.destinations(bill).get("confirmation", ""), "••••" + number[-4:]]
     version = digest(
-        name, bill.modified, settings.modified, action, field, value, reason, detail, blocked
+        frappe.session.user,
+        name,
+        bill.modified,
+        settings.modified,
+        action,
+        field,
+        value,
+        reason,
+        number,
+        detail,
+        blocked,
     )
-    return bill, dict(
-        version=version,
-        blocked=blocked,
-        detail=detail,
-        environment=bill.environment,
-        shortcode=bill.shortcode,
+    return (
+        bill,
+        settings,
+        dict(
+            version=version,
+            blocked=blocked,
+            detail=detail,
+            environment=bill.environment,
+            shortcode=bill.shortcode,
+        ),
     )
 
 
 @frappe.whitelist(methods=["POST"])
-def preview(name: str, action: str, field: str = "", value: str = "", reason: str = "") -> dict:
-    return _preview(name, action, field, value, reason, False)[1]
+def preview(
+    name: str, action: str, field: str = "", value: str = "", reason: str = "", number: str = ""
+) -> dict:
+    return _preview(name, action, field, value, reason, number, False)[2]
 
 
 @frappe.whitelist(methods=["POST"])
@@ -177,7 +199,7 @@ def apply_action(
     reason: str = "",
     number: str = "",
 ) -> str:
-    bill, plan = _preview(name, action, field, value, reason, True)
+    bill, settings, plan = _preview(name, action, field, value, reason, number, True)
     require(
         not plan["blocked"] and plan["version"] == version, "Review the current settings first."
     )
@@ -189,14 +211,12 @@ def apply_action(
             require(bool(reason.strip()), "Enter an approval change reason.")
             bill.activation_reason = reason
         bill.set(field, int(value) if field in ("auto_sync", "max_kes") else value)
-        settings = sync._scope(name)[1]
         bill.reviewed_changes = dict(
             changes=changes(old, snapshot(bill)), revision=settings.revision, document=bill.revision
         )
         bill.save()
         return _("Awaiting review") if bill.pending_review else _("Saved")
     if action == "register":
-        _bill, settings = sync._scope(name)
         state = setup.registration_state(
             bill, settings, effective(settings, bill), setup.destinations(bill)
         )
@@ -207,6 +227,7 @@ def apply_action(
         "weft_mpesa.operations.run_sync",
         name=name,
         retry_only=action == "retry",
+        expected=[bill.revision, settings.revision],
         enqueue_after_commit=True,
         job_id="weft-sync-" + digest(name),
         deduplicate=True,
@@ -214,11 +235,6 @@ def apply_action(
     return _("Queued")
 
 
-def run_sync(name, retry_only):
+def run_sync(name, retry_only, expected=None):
     manager()
-    bill, _settings = sync._scope(name)
-    if retry_only:
-        last = sync._latest(bill, source=["in", sync.PULLS])
-        if not last or last.status != "Failed":
-            return
-    sync.sync_now(name)
+    sync._sync(name, False, retry_only=retry_only, expected=expected)

@@ -455,8 +455,30 @@ def _due(bill, settings):
     )
 
 
-def _sync(name, scheduled):
+def _sync(name, scheduled, *, retry_only=False, expected=None):
+    """Serialize manual, bulk and scheduled provider calls without holding SQL locks."""
+    from .payment_replay import digest
+
+    lock = frappe.cache.lock("weft-pull-" + digest(frappe.local.site, name), timeout=300)
+    if not lock.acquire(blocking=False):
+        if scheduled:
+            return None
+        frappe.throw(_("This account is already syncing. Check its history."))
+    try:
+        return _pull(name, scheduled, retry_only, expected)
+    finally:
+        if lock.owned():
+            lock.release()
+
+
+def _pull(name, scheduled, retry_only, expected):
     bill, settings = _scope(name)
+    if expected and list(expected) != [bill.revision, settings.revision]:
+        frappe.throw(_("The account or company settings changed. Review the sync again."))
+    if retry_only:
+        latest = _latest(bill, source=["in", PULLS])
+        if not latest or latest.status != "Failed":
+            return None
     reason = _blocked(bill, settings)
     if scheduled and (reason or not _due(bill, settings)):
         return None
@@ -507,7 +529,7 @@ def _sync(name, scheduled):
 
 @frappe.whitelist(methods=["POST"])
 def sync_now(name: str) -> str:
-    """Trigger an immediate sandbox Pull Transactions sync for an M-Pesa account."""
+    """Trigger an immediate Pull Transactions sync for an M-Pesa account."""
     return _sync(name, False)
 
 
@@ -518,7 +540,7 @@ def scheduled_sync(name):
 
 
 def dispatch():
-    """Scheduler hook enqueuing periodic Pull Transactions syncs for auto-sync sandbox accounts."""
+    """Scheduler hook enqueuing periodic Pull Transactions syncs for auto-sync accounts."""
     if isolated():
         return
     for name in frappe.get_all(
