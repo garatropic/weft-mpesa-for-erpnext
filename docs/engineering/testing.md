@@ -5,7 +5,7 @@ Run the smallest suite that can prove the change. Use the repository root and a 
 | I need to check | Command | What runs |
 | --- | --- | --- |
 | Payment decisions and provider contracts | `python tests/unit.py` | Offline Python with simulated responses |
-| Release and delivery safeguards | `python -m unittest discover -s tests` | Release tooling and package checks |
+| Release and delivery safeguards | `python -m unittest discover -s tests` | Release tooling, package checks and Bench result handling |
 | Order prompt retry behavior | `node --test tests/order_prompt.test.cjs` | Desk handler with a simulated dialog |
 | Native accounting and permissions | `bash tests/smoke/run.sh v15` | Fresh ERPNext site, app suite, races, HTTP callbacks and repeat migrations |
 | A complete Desk journey | `bash tests/e2e/run.sh v16` | Chromium and a fresh ERPNext site after the setup below |
@@ -22,7 +22,7 @@ For a KES 6,000 payment against KES 10,000, a unit test checks the KES 4,000 rem
 
 ## Run the six browser journeys
 
-Install the pinned Playwright runner once with npm. The matching Chromium image supplies the browser.
+Install the pinned Playwright runner with npm. Repeat this step when the lockfile changes. The runner selects the Chromium image that matches the installed Playwright version.
 
 ```sh
 npm ci --prefix tests/e2e --ignore-scripts
@@ -44,6 +44,20 @@ To repeat just the invoice journey on a fresh site, use `bash tests/e2e/run.sh v
 The tests use real Desk sessions and the app's HTTP methods. Some steps, including matching a POS receipt and reporting a transfer, call those methods from the browser. The primary session uses the synthetic site administrator. A separate Accounts Manager reviews changes. Bench tests cover restricted users. These checks do not verify every UI control, live transfers or provider access.
 
 The harness uses prebuilt ERPNext assets and links the app's public directory. It supplies a simulated prompt acknowledgment and processes synthetic evidence explicitly. No scheduler or external payment service is needed. Fixture commands run through Docker on the host. There is no fixture endpoint on the site.
+
+## Review test coverage
+
+When moving a test, identify what could break. Change the relevant rule temporarily in a disposable checkout and confirm the replacement fails. Restore the rule and rerun the suite. If the outcome depends on a saved record, keep a check that reads it back from ERPNext. For example, a reported refund must leave KES 200 available until the reviewer verifies the transfer.
+
+The first audit after the beta found 43 offline cases running inside Bench. All moved to the fast suite. Of 119 site cases, five moved to unit tests and three merged into related workflows. The resulting baseline was 116 offline and 111 site cases. Use these counts to investigate missing coverage. They will change as features evolve.
+
+| Layer | What to check before merging |
+| --- | --- |
+| Offline | Both packages must have tests. The runner rejects empty unit modules, Bench-style filenames, skips and Frappe imports. |
+| Bench | Check the test summary and the process exit code. Some v15 builds exit successfully after failures. The wrapper rejects missing, empty and failed summaries. Review skips separately. Only v15 should skip Sales Invoice checkout. Both versions exercise POS Invoice checkout. |
+| Desk | Run without filters for review. The full run requires at least six successful journeys and rejects skips and expected failures. Focused tests using `test.only` fail even in local runs. A filtered run is for diagnosis only. |
+
+For changes to retries or locking, run the smoke suite and review the concurrent outcomes. Confirm that one receipt produces one posting. Compare the replay query counts at both fixture sizes to catch database work that grows with the number of receipts.
 
 ## CI and release checks
 

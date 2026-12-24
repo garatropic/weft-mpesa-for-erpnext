@@ -29,8 +29,8 @@ jobs:
           python3 -m venv .venv
           .venv/bin/python -m pip install -e . ruff==0.17.8 mypy==2.5.0 packaging
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
-      - run: ruff format --check weft_mpesa tools/release.py tests/test_release.py tests/unit.py tests/e2e tests/upgrade
-      - run: ruff check weft_mpesa tools/release.py tests/test_release.py tests/unit.py tests/e2e tests/upgrade
+      - run: ruff format --check weft_mpesa tools/release.py tests/test_release.py tests/test_bench_runner.py tests/unit.py tests/e2e tests/upgrade
+      - run: ruff check weft_mpesa tools/release.py tests/test_release.py tests/test_bench_runner.py tests/unit.py tests/e2e tests/upgrade
       - run: mypy
       - run: python3 tests/unit.py
       - run: python3 -m unittest discover -s tests

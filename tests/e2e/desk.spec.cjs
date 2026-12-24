@@ -5,7 +5,8 @@ const baseURL = "http://127.0.0.1:8000";
 test.use({ baseURL, viewport: { width: 1500, height: 1000 } });
 
 async function fixture(action) {
-	fs.writeFileSync("/control/request", action);
+	fs.writeFileSync("/control/pending", action);
+	fs.renameSync("/control/pending", "/control/request");
 	await expect.poll(() => fs.existsSync("/control/response"), { timeout: 30000 }).toBeTruthy();
 	const data = fs.readFileSync("/control/response", "utf8");
 	fs.unlinkSync("/control/response");
@@ -86,6 +87,7 @@ test("invoice retains its balance until independent evidence", async ({ page }) 
 	await login(page);
 	await open(page, "Sales Invoice", seed.invoice);
 	await send(page, 6000);
+	await page.evaluate(() => cur_frm.reload_doc());
 	await field(page, "outstanding_amount", 10000);
 	await fixture("invoice");
 	await page.reload({ waitUntil: "domcontentloaded" });
@@ -237,6 +239,8 @@ test("refund needs independent proof before reducing credit", async ({ page, bro
 		await act(page, "Start execution", { recipient: mobile });
 		const report = { code: "WEBRETURN1", event_date: day };
 		await act(page, "Report transfer", report);
+		await page.evaluate(() => cur_frm.reload_doc());
+		await field(page, "unallocated_amount", 200);
 		await act(reviewer, "Verify", {
 			...report,
 			proof,
