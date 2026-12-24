@@ -1,6 +1,6 @@
 # v0.7 acceptance matrix
 
-Use this list to check the [v1 requirements](PRD.md). Record results separately for ERPNext v15, v16, the Safaricom sandbox and finance sign-off. Use invented data for automated tests.
+Use this list to check the [v1 requirements](PRD.md). Keep the original v0.7 case IDs for traceability. AT25 and AT41 now allow approved customer refunds. Record results separately for ERPNext v15, v16, the Safaricom sandbox, production readiness and finance sign-off. Use invented data for automated tests.
 
 For checkout and external API tests, see the [payment checklist](../api/acceptance.md). C2B means the customer pays the business directly. STK Push means the business sends a payment prompt to the customer’s phone.
 
@@ -30,7 +30,7 @@ For checkout and external API tests, see the [payment checklist](../api/acceptan
 | AT22 | Policy and reference contract | Check that exact payment, customer credit, oldest-first review (FIFO) and approval settings only apply when selected |
 | AT23 | Adoptable workflows | Enforce single, independent, multilevel and custom approvals across API and import |
 | AT24 | Adoptable workflows | Preserve pending approval version across policy changes |
-| AT25 | Pilot and release checks | No outbound refund, reversal or disbursement API in v1 |
+| AT25 | Pilot and release checks | Only approved customer refunds can initiate outbound transfers on an enabled, provisioned account. Block initiated reversals, supplier payments and general payouts |
 | AT26 | Company and M-Pesa account setup | Two local Paybills and a foreign one respect branch, credential and STK routing |
 | AT27 | Verified receipts | Credit stays on the account. FIFO pays only a single eligible invoice. For several invoices, finance chooses from the ordered list. Recheck balances when payments arrive together |
 | AT28 | Finance operations | Historical and current manual vouchers match once, conflicts go to review |
@@ -46,10 +46,43 @@ For checkout and external API tests, see the [payment checklist](../api/acceptan
 | AT38 | Finance operations | Settle verified credit or returned-goods refund against native records only after proof |
 | AT39 | Finance operations | Prevent overlapping refunds and stale approvals after credit, destination or amount changes |
 | AT40 | Finance operations | Rejection, failure, unknown result, fabricated reference and retry preserve correct credit |
-| AT41 | Adoptable workflows | Distinguish reversal from payout, preserve approval version and block outbound initiation |
+| AT41 | Adoptable workflows | Preserve the approved refund policy version. Require manual execution for alternate recipients. Recording an external reversal can never initiate a payout |
 
 For AT31 and AT35, verify the [companion app and delivery contracts](../api/extensions.md) with synthetic handlers. Record connected delivery results separately. Settings alone do not send messages.
 
+
+## V1 roadmap
+
+Each row links a required observation to its [v1 milestone](https://github.com/garatropic/weft-mpesa-for-erpnext/milestone/1) issue. These are release criteria, not recorded results. Keep issues open until the applicable original cases and the new observation have evidence. Use isolated sites for tests. Live money movement requires separate operational authorization.
+
+| ID | Issue | PRD area | Required observation |
+| --- | --- | --- | --- |
+| AT42 | [F1 #2](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/2) | [Release scope](PRD.md#release-scope) | Link every issue to a requirement and test. Review all original cases and record gaps before changing payment behavior. |
+| AT43 | [F2 #3](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/3) | [Customer payment links](PRD.md#customer-payment-links) | A partial payment, completion and cancellation update both native balances exactly once. No duplicate invitation is sent. |
+| AT44 | [F3 #4](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/4) | [Eligible payment amount](PRD.md#eligible-payment-amount) | KES 6,000 verified on KES 10,000 leaves KES 4,000 eligible before and after posting. A POS claim cannot reserve it twice. |
+| AT45 | [F4 #5](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/5) | [Eligible payment amount](PRD.md#eligible-payment-amount) | Two channels racing for the same balance send one prompt. An uncertain result blocks a retry. Replay creates no duplicate entry. |
+| AT46 | [O1 #6](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/6) | [Operations dashboard](PRD.md#operations-dashboard) | A restricted manager sees only permitted accounts, counts and transaction links. Empty success and failure are distinct. |
+| AT47 | [O2 #7](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/7) | [Operations dashboard](PRD.md#operations-dashboard) | One failing account does not undo successful syncs. Retry skips successes and rechecks access. |
+| AT48 | [O3 #8](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/8) | [Operations dashboard](PRD.md#operations-dashboard) | Preview each account’s schedules, limits, partial and excess payment rules, notifications and approvals. Reject stale changes. Exclude credentials and ledger mappings. |
+| AT49 | [O4 #9](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/9) | [Operations dashboard](PRD.md#operations-dashboard) | Review affected destinations and eligibility before submission. Block retries of unknown outcomes until an independent check is recorded. |
+| AT50 | [R1 #10](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/10) | [Reports and analytics](PRD.md#reports-and-analytics) | M-Pesa Collections Summary and Customer Payment Summary reconcile to distinct receipts, posted allocations and remaining credit. |
+| AT51 | [R2 #11](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/11) | [Reports and analytics](PRD.md#reports-and-analytics) | STK Push Performance includes failed, expired and unanswered attempts. Unallocated Payments shows age and distinguishes approval holds. |
+| AT52 | [R3 #12](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/12) | [Reports and analytics](PRD.md#reports-and-analytics) | Settlement Summary reconciles gross collections, transfers, fees and adjustments to each bank allocation without double counting. |
+| AT53 | [R4 #13](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/13) | [Reports and analytics](PRD.md#reports-and-analytics) | Totals, trends, success rates and branch comparisons match the corresponding filtered reports including Kenya date boundaries. |
+| AT54 | [R5 #14](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/14) | [Reports and analytics](PRD.md#reports-and-analytics) | Email a daily or weekly summary with secure Desk links by default. Optional XLSX and CSV files contain only rows each recipient may access at send time. |
+| AT55 | [P1 #15](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/15) | [Customer payment links](PRD.md#customer-payment-links) | Default to 30 days per company with a staff override. Revocation or replacement blocks the old link without losing in-flight payments. |
+| AT56 | [P2 #16](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/16) | [Customer payment links](PRD.md#customer-payment-links) | Customers can enter their phone number without signing in. Enforce current limits, partial payment policy and safe retries on every attempt. |
+| AT57 | [P3 #17](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/17) | [Customer payment links](PRD.md#customer-payment-links) | After a KES 6,000 deposit on a KES 10,000 invoice, the request closes. Company policy controls a separate KES 4,000 payment on the same link. |
+| AT58 | [P4 #18](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/18) | [Customer payment links](PRD.md#customer-payment-links) | Staff can copy the active link. Configured email, SMS and WhatsApp invitations never duplicate native mail or posted confirmations. |
+| AT59 | [L1 #19](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/19) | [Live payment updates](PRD.md#live-payment-updates) | Refresh invoices, orders and POS after commit. Show verified funds separately and change balances only on posting. |
+| AT60 | [L2 #20](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/20) | [Live payment updates](PRD.md#live-payment-updates) | Customers and staff recover from a missed update without resending a prompt or exposing another request. |
+| AT61 | [L3 #21](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/21) | [Live payment updates](PRD.md#live-payment-updates) | Both operations and analytics dashboards refresh in batches with filters preserved. Inactive screens stop listening. |
+| AT62 | [C1 #22](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/22) | [Production and refunds](PRD.md#production-and-refunds) | Confirm eligible funding accounts and independent proof with the provider. Permit only approved customer refunds. Keep unrelated disbursements and initiated reversals blocked. |
+| AT63 | [C2 #23](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/23) | [Production and refunds](PRD.md#production-and-refunds) | Upgrades leave production off. Collections and refunds activate separately per account after independent review. Restored sites remain isolated. |
+| AT64 | [C3 #24](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/24) | [Production and refunds](PRD.md#production-and-refunds) | Exercise Paybill and Till success, delayed evidence, pause and replay. A matching sandbox receipt cannot affect production. No live transfer is authorized by this issue. |
+| AT65 | [C4 #25](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/25) | [Production and refunds](PRD.md#production-and-refunds) | Manual execution is the company default. Automation requires a verified original payer and all approvals. Alternate recipients require manual execution even when automation is on. Test direct calls and queued retries. |
+| AT66 | [C5 #26](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/26) | [Production and refunds](PRD.md#production-and-refunds) | A timeout retains the hold. Final evidence produces one outgoing entry against the actual funding wallet. Accounting retry never sends money again. |
+| AT67 | [V1 #27](https://github.com/garatropic/weft-mpesa-for-erpnext/issues/27) | [Pilot and release checks](PRD.md#pilot-and-release-checks) | Record v15, v16, provider and finance results separately. Keep the milestone open until required checks pass. |
 
 ## V1 Till coverage
 

@@ -75,11 +75,11 @@ def _request(
     number: str,
     url: str,
 ) -> list[Activity]:
-    client = Daraja(creds.key, creds.secret, environment="sandbox", http=http)
+    client = Daraja(creds.key, creds.secret, environment=creds.environment, http=http)
     http.headers["Authorization"] = f"Bearer {client.access_token()}"
     if number and url:
         response = http.post(
-            BASE + "register",
+            creds.origin + "/pulltransactions/v1/" + "register",
             json=dict(
                 ShortCode=creds.shortcode,
                 RequestType="Pull",
@@ -109,7 +109,7 @@ def _request(
             break
         response = http.request(
             "GET",
-            BASE + "query",
+            creds.origin + "/pulltransactions/v1/" + "query",
             json=dict(
                 ShortCode=creds.shortcode,
                 StartDate=start.strftime("%Y-%m-%d %H:%M:%S"),
@@ -141,7 +141,7 @@ def fetch(
     transport: httpx.BaseTransport | None = None,
 ) -> list[Activity] | None:
     """Register for or fetch sandbox Pull Transactions activity; returns None on provider failure."""
-    if creds.environment != "sandbox":
+    if not creds.enabled:
         return None
     try:
         with httpx.Client(

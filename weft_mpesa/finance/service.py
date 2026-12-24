@@ -296,6 +296,14 @@ def act(op, name, revision, action, data):
     )
     if action == "Confirm recipient" and op == "refund":
         refunds.confirm(ctx, doc, **data)
+        if doc.automatic and ctx.settings.auto_refund and not doc.alternate:
+            from .payout import submit
+
+            submit(ctx, doc, data["number"], automatic=True)
+    elif action == "Send Refund" and op == "refund":
+        from .payout import submit
+
+        submit(ctx, doc, data["recipient"], automatic=False)
     elif action == "Link correction" and op == "reallocation":
         reallocation.link(ctx, doc, **data)
     elif action == "Confirm failed transfer" and op == "refund":

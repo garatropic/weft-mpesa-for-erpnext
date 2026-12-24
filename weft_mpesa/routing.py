@@ -5,6 +5,8 @@ from decimal import Decimal
 import frappe
 from frappe import _
 
+from weft_mpesa.environment import provisioned
+
 from .configuration import BILL, authorized, effective, settings_for
 from .daraja.client import Credentials
 from .policies.references import (
@@ -63,6 +65,7 @@ def _account_credentials(bill, include_passkey=True):
         bill.get_password("passkey", raise_exception=False) if include_passkey else None,
         account_type=bill.account_type,
         stk_shortcode=bill.stk_shortcode or "",
+        production_enabled=bill.environment == "Production" and provisioned(bill),
     )
 
 

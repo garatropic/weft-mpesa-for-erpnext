@@ -47,7 +47,7 @@ Check the resulting tag, downloaded hashes and clean installation on both versio
 
 This repository starts at the first beta. The earlier development revision is not part of its history. For a fresh installation, use the [smoke checks](../../README.md#try-it-without-safaricom-credentials).
 
-To rehearse an upgrade, use a separate checkout that already contains both revisions. Set `base` to the reviewed pre-beta commit. Confirm it reports `0.0.1` before running the Docker Compose checks.
+To rehearse an upgrade, use a separate checkout that already contains both revisions. Set `base` to the reviewed baseline commit. Confirm it reports `0.0.1` or `1.0.0b1` before running the Docker Compose checks.
 
 ```sh
 : "${base:?Set base to the earlier development commit}"

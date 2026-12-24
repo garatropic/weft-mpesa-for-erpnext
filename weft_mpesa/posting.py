@@ -8,6 +8,7 @@ import frappe
 from . import confirmations, extensions, posting_access, posting_entry, posting_workflow
 from .configuration import BILL, authorized, effective, settings_for
 from .controls import CLAIM, blocked
+from .environment import selected
 from .posting_target import proposal
 from .posting_workflow import POSTING, START
 from .receipt_records import append_record
@@ -22,7 +23,7 @@ def _scope(name, *, lock=True):
     # Match receipt verification lock order.
     if lock:
         receipt = authorized(RECEIPT, name, lock=True)
-    if (bill.company, bill.environment, bill.shortcode) != (
+    if bill.environment != selected() or (bill.company, bill.environment, bill.shortcode) != (
         receipt.company,
         receipt.environment,
         receipt.shortcode,
@@ -192,14 +193,17 @@ def process(name: str, action: str = "", modified: str = ""):
             raise frappe.PermissionError
         if not action or not posting_workflow.transition(doc, action):
             return name
+    from .live import changed
+
     entry = posting_entry.submit(receipt, bill, allocation, dimensions)
     for request in frappe.get_all(
         "Weft STK Request",
         filters=dict(receipt_key=name, status="Verified"),
-        pluck="name",
+        fields=["name", "owner", "invoice", "sales_order", "payment_request"],
         limit_page_length=2,
     ):
-        frappe.db.set_value("Weft STK Request", request, "status", "Paid")
+        frappe.db.set_value("Weft STK Request", request.name, "status", "Paid")
+        changed(request)
     return _save(
         name,
         entry=entry,

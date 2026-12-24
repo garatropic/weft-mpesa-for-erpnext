@@ -16,6 +16,16 @@
   ],
   "shortcuts": [
     {
+      "label": "M-Pesa Analytics",
+      "type": "Page",
+      "link_to": "weft-analytics"
+    },
+    {
+      "label": "M-Pesa Operations",
+      "type": "Page",
+      "link_to": "weft-operations"
+    },
+    {
       "label": "Daily Reconciliation",
       "type": "Page",
       "link_to": "weft-daily-reconciliation"
@@ -150,5 +160,5 @@
       "link_to": "Weft Opening Balance"
     }
   ],
-  "content": "[{\"id\": \"daily\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Daily Reconciliation\", \"col\": 4}}, {\"id\": \"weft0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Finance Operations\", \"col\": 4}}, {\"id\": \"weft1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Postings\", \"col\": 4}}, {\"id\": \"weft2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Refunds\", \"col\": 4}}, {\"id\": \"weft3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Reallocations\", \"col\": 4}}, {\"id\": \"weft4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Reversals\", \"col\": 4}}, {\"id\": \"card_setup\", \"type\": \"card\", \"data\": {\"card_name\": \"Setup & Access\", \"col\": 4}}, {\"id\": \"card_payments\", \"type\": \"card\", \"data\": {\"card_name\": \"Payments & Investigation\", \"col\": 4}}, {\"id\": \"card_daily\", \"type\": \"card\", \"data\": {\"card_name\": \"Daily Reconciliation & Finance\", \"col\": 4}}]"
+  "content": "[{\"id\": \"weft-analytics\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"M-Pesa Analytics\", \"col\": 4}}, {\"id\": \"weft-operations\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"M-Pesa Operations\", \"col\": 4}}, {\"id\": \"daily\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Daily Reconciliation\", \"col\": 4}}, {\"id\": \"weft0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Finance Operations\", \"col\": 4}}, {\"id\": \"weft1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Postings\", \"col\": 4}}, {\"id\": \"weft2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Refunds\", \"col\": 4}}, {\"id\": \"weft3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Reallocations\", \"col\": 4}}, {\"id\": \"weft4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Reversals\", \"col\": 4}}, {\"id\": \"card_setup\", \"type\": \"card\", \"data\": {\"card_name\": \"Setup & Access\", \"col\": 4}}, {\"id\": \"card_payments\", \"type\": \"card\", \"data\": {\"card_name\": \"Payments & Investigation\", \"col\": 4}}, {\"id\": \"card_daily\", \"type\": \"card\", \"data\": {\"card_name\": \"Daily Reconciliation & Finance\", \"col\": 4}}]"
 }

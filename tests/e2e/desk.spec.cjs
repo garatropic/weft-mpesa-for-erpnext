@@ -259,3 +259,25 @@ test("refund needs independent proof before reducing credit", async ({ page, bro
 		await reviewer.close();
 	}
 });
+
+test("customer link shows the request cap on mobile",async ({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("/weft_pay#"+seed.token);
+ await expect(page.locator("#weft-pay [name=amount]")).toHaveValue("300",{timeout:15000});
+ await expect(page.getByRole("button",{name:"Send prompt"})).toBeVisible();
+ await expect(page.locator("[data-summary]")).toContainText("500");
+});
+
+test("manager can drill into the account portfolio and analytics",async({page})=>{
+ await login(page);
+ for(const name of ["weft-operations","weft-analytics"]){
+  await page.evaluate(name=>frappe.set_route(name),name);
+  await page.waitForFunction(name=>frappe.pages[name]?.wrapper?.page?.fields_dict?.company,name);
+  await page.evaluate(({name,company})=>frappe.pages[name].wrapper.page.fields_dict.company.set_value(company),{name,company:seed.company});
+  if(name==="weft-operations"){
+    await expect(page.getByRole("button",{name:"876543",exact:true})).toBeVisible();
+  }else{
+    await expect(page.getByRole("button",{name:"M-Pesa Collections Summary",exact:true})).toBeVisible();
+  }
+ }
+});

@@ -84,7 +84,14 @@
     "opening_template",
     "advance_posting",
     "advance_approval",
-    "activation_revision"
+    "activation_revision",
+    "payment_links",
+    "link_days",
+    "continue_payment",
+    "invite_email",
+    "invite_sms",
+    "invite_whatsapp",
+    "auto_refund"
   ],
   "fields": [
     {
@@ -595,6 +602,42 @@
       "label": "Sales Order advance approval",
       "fieldtype": "Select",
       "options": "\nSingle approver\nMaker-checker\nMulti-stage\nCustom workflow"
+    },
+    {
+      "fieldname": "payment_links",
+      "fieldtype": "Section Break",
+      "label": "Customer payment links"
+    },
+    {
+      "fieldname": "link_days",
+      "fieldtype": "Int",
+      "label": "Link lifetime (days)",
+      "default": "30"
+    },
+    {
+      "fieldname": "continue_payment",
+      "fieldtype": "Check",
+      "label": "Allow payment after request completion"
+    },
+    {
+      "fieldname": "invite_email",
+      "fieldtype": "Check",
+      "label": "Send payment invitations by email"
+    },
+    {
+      "fieldname": "invite_sms",
+      "fieldtype": "Check",
+      "label": "Send payment invitations by sms"
+    },
+    {
+      "fieldname": "invite_whatsapp",
+      "fieldtype": "Check",
+      "label": "Send payment invitations by whatsapp"
+    },
+    {
+      "fieldname": "auto_refund",
+      "fieldtype": "Check",
+      "label": "Automatically submit approved original-payer refunds"
     }
   ],
   "permissions": [

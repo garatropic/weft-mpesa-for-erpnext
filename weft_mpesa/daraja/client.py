@@ -31,6 +31,21 @@ class Credentials:
     passkey: str | None = None
     account_type: Literal["Paybill", "Till"] = "Paybill"
     stk_shortcode: str = ""
+    production_enabled: bool = False
+
+    @property
+    def enabled(self) -> bool:
+        return self.environment == "sandbox" or (
+            self.environment == "production" and self.production_enabled
+        )
+
+    @property
+    def origin(self) -> str:
+        return (
+            "https://api.safaricom.co.ke"
+            if self.environment == "production"
+            else "https://sandbox.safaricom.co.ke"
+        )
 
     @property
     def business_code(self) -> str:
@@ -47,7 +62,7 @@ def check(
 ) -> Status:
     """Check connectivity or query an STK request once. Success still needs receipt evidence."""
     if (
-        credentials.environment not in ("sandbox", "production")
+        not credentials.enabled
         or not credentials.key
         or not credentials.secret
         or (

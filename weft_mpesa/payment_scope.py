@@ -7,8 +7,11 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+from weft_mpesa.environment import provisioned
+
 from .configuration import BILL, COMPANY, authorized
 from .controls import ACCESS, CLAIM
+from .policies.eligible import Reservation, eligible
 
 
 @dataclass(frozen=True)
@@ -88,7 +91,7 @@ def scope(kind, sale, account, action="can_view", *, lock=False, replay=False):
     bill = frappe.get_doc(BILL, account, for_update=lock)
     if (
         bill.company != doc.company
-        or bill.environment != "Sandbox"
+        or not provisioned(bill)
         or (bill.branch and bill.branch != doc.get("branch"))
     ):
         raise frappe.PermissionError
@@ -133,14 +136,38 @@ def claims(sale, lock=False):
     )
 
 
-def remaining(sale, *, lock=True):
+def invoice_holds(sale, lock):
+    rows = frappe.db.get_values(
+        "Weft STK Request",
+        dict(company=sale.company, invoice=sale.name, status="Verified"),
+        ["receipt_key", "amount_kes", "payment_request"],
+        limit=51,
+        as_dict=True,
+        for_update=lock,
+        order_by="name asc",
+    )
+    if len(rows) > 50 or any(not r.receipt_key for r in rows):
+        frappe.throw(_("Review verified payments before collecting."))
+    return tuple(
+        Reservation(r.receipt_key, Decimal(r.amount_kes), r.payment_request or "") for r in rows
+    )
+
+
+def remaining(sale, *, lock=True, request=None):
     if sale.doctype == "Sales Order":
         from .order_balance import remaining as order_remaining
 
         return order_remaining(sale, lock)
     if not is_checkout(sale):
-        return Decimal(str(sale.outstanding_amount))
+        return eligible(
+            Decimal(str(sale.outstanding_amount)),
+            invoice_holds(sale, lock),
+            request=request.name if request else "",
+            requested=Decimal(str(request.outstanding_amount)) if request else None,
+        )
     rows = claims(sale, lock)
     if len(rows) >= 50:
         frappe.throw(_("Review the existing checkout payments."))
-    return total(sale) - sum(Decimal(r.applied) for r in rows if r.receipt)
+    return eligible(
+        total(sale), tuple(Reservation(r.receipt, Decimal(r.applied)) for r in rows if r.receipt)
+    )

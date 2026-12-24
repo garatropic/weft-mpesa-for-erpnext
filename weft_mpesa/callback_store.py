@@ -5,6 +5,8 @@ import json
 
 import frappe
 
+from weft_mpesa.environment import provisioned, selected
+
 from . import activation, stk_service, transactions
 from .configuration import BILL, COMPANY, effective
 from .daraja.callbacks import Notice
@@ -18,13 +20,13 @@ def sandbox_bill(stk: bool, *, lock: bool):
     name = frappe.conf.get("weft_sandbox_stk" if stk else "weft_sandbox_c2b")
     if not isinstance(name, str) or not name:
         return None
-    return receiver(name, lock=lock)
+    return receiver(name, lock=lock) if selected() == "Sandbox" else None
 
 
 def receiver(name: str, *, lock: bool):
-    return frappe.db.get_value(
+    bill = frappe.db.get_value(
         BILL,
-        {"name": name, "environment": "Sandbox"},
+        {"name": name, "environment": selected()},
         [
             "name",
             "company",
@@ -49,6 +51,8 @@ def receiver(name: str, *, lock: bool):
         for_update=lock,
         as_dict=True,
     )
+
+    return bill if bill and provisioned(bill) else None
 
 
 def _candidate(bill, reference):
@@ -96,7 +100,7 @@ def validation_decision(bill, notice: Notice) -> Decision:
         return Decision(notice.reference, "Reject", rejection="reference")
     settings = frappe.db.get_value(
         COMPANY,
-        {"company": bill.company, "environment": "Sandbox"},
+        {"company": bill.company, "environment": selected()},
         [
             "paused",
             "activation_revision",

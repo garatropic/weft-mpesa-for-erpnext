@@ -9,7 +9,7 @@ frappe.ui.form.on("Weft Transaction Check", {
 			Inconclusive: __("Insufficient evidence of a completed payment. Check the statement."),
 			"Timed out": __("The lookup timed out. Check the statement before submitting another query."),
 			"Query failed": __("Safaricom could not confirm this receipt. Check the receipt number and operator access."),
-			Rejected: __("Query rejected. Check the shortcode, operator permissions and sandbox credentials."),
+			Rejected: __("Query rejected. Check the shortcode, operator permissions and account credentials."),
 			Unknown: __("Request outcome unknown. Check with Safaricom before retrying."),
 		};
 		frm.set_intro(messages[frm.doc.status] || __("Status unavailable."), frm.doc.status === "Matched" ? "blue" : "orange");

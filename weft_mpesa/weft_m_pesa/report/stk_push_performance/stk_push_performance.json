@@ -1,0 +1,14 @@
+{
+  "doctype": "Report",
+  "module": "Weft M-Pesa",
+  "name": "STK Push Performance",
+  "report_name": "STK Push Performance",
+  "ref_doctype": "Weft M-Pesa Account",
+  "is_standard": "Yes",
+  "report_type": "Script Report",
+  "roles": [
+    {
+      "role": "Accounts Manager"
+    }
+  ]
+}

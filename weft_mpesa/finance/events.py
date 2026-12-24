@@ -14,7 +14,7 @@ from . import accounting, refunds
 from .common import REFUND, REVERSAL, create, money, parse, require, save
 
 
-def identity(bill, code, event_date):
+def identity(bill, code, event_date, *, funding=None):
     require(
         isinstance(code, str) and re.fullmatch("[A-Z0-9]{4,32}", code),
         "Check the provider reference.",
@@ -23,7 +23,7 @@ def identity(bill, code, event_date):
         event_date and event_allowed(getdate(event_date), datetime.now(EAT)),
         "Check the transaction date.",
     )
-    key = digest("external", bill.environment, bill.shortcode, code)
+    key = digest("external", bill.environment, funding or bill.shortcode, code)
     for kind in (REFUND, REVERSAL):
         require(
             not frappe.db.get_value(kind, dict(event_key=key), for_update=True),
@@ -40,7 +40,9 @@ def report_refund(ctx, doc, code, event_date):
     require(
         code != ctx.receipt.transaction_id, "Enter the outgoing reference, not the source receipt."
     )
-    key = identity(ctx.bill, code, event_date)
+    key = identity(
+        ctx.bill, code, event_date, funding=doc.funding_code if doc.transfer_attempt else None
+    )
     save(
         doc,
         "Reported portal refund",
@@ -170,7 +172,8 @@ def verify(
         and code == doc.provider_code
         and parse(amount) == money(doc.amount_kes)
         and original == ctx.receipt.transaction_id
-        and shortcode == ctx.bill.shortcode
+        and shortcode
+        == (doc.get("funding_code") if doc.get("transfer_attempt") else ctx.bill.shortcode)
         and event_date
         and getdate(event_date) == getdate(doc.event_date)
     )
@@ -241,7 +244,13 @@ def settle(ctx, doc):
         clear(ctx, doc.name)
         accounting.reallocate(ctx.entry, {})
     outcome = accounting.pay(
-        ctx.entry, ctx.bill, amount, doc.provider_code, doc.event_date, doc.get("credit_note")
+        ctx.entry,
+        ctx.bill,
+        amount,
+        doc.provider_code,
+        doc.event_date,
+        doc.get("credit_note"),
+        funding=doc.get("funding_ledger") if doc.get("transfer_attempt") else None,
     )
     save(
         doc,

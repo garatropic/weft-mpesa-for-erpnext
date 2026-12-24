@@ -1,10 +1,10 @@
 # Weft M-Pesa for ERPNext
 
-**These are requirements for v1.** For what you can test today, see the [current features](../../README.md#how-does-this-help-my-erpnext-customer). Live collections are disabled.
+**These are requirements for v1.** The [current beta](../../README.md#what-it-covers-in-erpnext) still disables live collections and outbound refunds. The [v1 milestone](https://github.com/garatropic/weft-mpesa-for-erpnext/milestone/1) tracks delivery.
 
 Weft should let a customer pay a bill, add money to their account or pay at a counter. Finance should be able to answer three questions. Did the money arrive? Where did it go? How much does the customer still owe?
 
-The [acceptance checklist](acceptance.md) maps the 41 original cases to requirements and issues. Record test results separately.
+The [acceptance checklist](acceptance.md) keeps the 41 original case IDs and adds [26 roadmap cases](acceptance.md#v1-roadmap). Record test results separately.
 
 ## Release scope
 
@@ -90,6 +90,26 @@ A receipt of KES 2,500 against KES 2,450 applies KES 2,450 and holds KES 50 for 
 
 Use company approval defaults and overrides by operation. Preserve legacy account rules for audit and require administrator confirmation for conflicts. A server integration can initiate a request. Only individual authorized users can decide it. Under maker-checker, the maker cannot approve through another channel.
 
+### Eligible payment amount
+
+Customer links, Desk, POS and external APIs must use the same remaining amount for a sale. Count each verified reservation once, including receipts already matched at checkout. Apply the existing channel and partial payment policies. For a Payment Request, cap the amount at the lower of the remaining request and invoice balances after their respective reservations. Never offer a negative amount.
+
+Recheck under lock before reserving a prompt. Keep one unresolved prompt per sale across channels. An acknowledgment alone leaves it pending. Once money is verified, confirm receipt on screen and allow further payments against the eligible remainder while approval is pending. Posting must replace the reservation with the accounting result in one transaction. Preserve evidence for finance review if the sale changes.
+
+For example, verifying KES 6,000 on a KES 10,000 invoice leaves KES 4,000 payable. The ledger still shows KES 10,000 until posting. After posting, both figures show KES 4,000.
+
+### Customer payment links
+
+- A customer can open a link for a submitted incoming KES Payment Request against a Sales Invoice without signing in. Show the amount due, accept a phone number and send an STK prompt. Default to the eligible amount. Allow smaller amounts under existing policies and reuse the valid link for the remainder.
+- Restrict public access to that request. Keep existing APIs authenticated. Resolve routing, permissions, limits and balances on the server. Recheck on each use. Keep phone numbers and links out of logs. Repeated taps or stale pages must not send a second prompt.
+- Default link lifetime to 30 days per company. Authorized staff can override expiry, revoke or replace a link. Expired, cancelled and superseded links cannot start a payment. Continue verifying payments already in progress.
+- Close the request when the requested amount posts through the linked native Payment Entry. A KES 6,000 deposit on a KES 10,000 invoice leaves KES 4,000 due. Company policy determines whether the same valid link can offer a separate payment for that balance. Preserve the completed request.
+- Offer **Copy Payment Link**. Companies may enable email invitations and configured SMS or WhatsApp delivery. Keep automatic delivery off by default. Send after request submission commits, coordinate with ERPNext email and deduplicate by request, link version and channel. Check uncertain outcomes before retry. Invitations are separate from payment confirmations.
+
+### Live payment updates
+
+Refresh open Sales Invoices, Sales Orders, POS, Payment Requests and customer pages after committed changes. Distinguish reported, verified and posted funds. Update balances and advances after posting. Fetch current authorized data on reconnect, keep manual checks available and never initiate payment on refresh. Group dashboard updates, preserve filters and stop listening when users leave.
+
 ### SMS payment confirmations
 
 - A finance administrator can enable customer SMS confirmations for a company and override the setting for each M-Pesa account. SMS is off by default.
@@ -101,9 +121,43 @@ Use company approval defaults and overrides by operation. Preserve legacy accoun
 ## Finance operations
 
 - **Unmatched receipts and corrections.** Let finance review receipts that cannot be allocated or posted safely. Match a historical receipt to an existing Payment Entry without posting it again. Reallocation must preserve the original receipt and record the approval and allocation change.
-- **Refunds.** Record the original payment, amount, reason, and supporting evidence. Check the refundable balance against completed and pending refunds. After approval, an authorized operator executes the refund in the M-Pesa Business portal. Record the ERPNext accounting outcome after verifying the provider transaction and link it to the original payment.
+- **Refunds.** Reserve eligible credit against the original payment or a submitted return credit note. Record the reason, amount, destination and private evidence. Follow the [production and refund controls](#production-and-refunds) for API execution or an externally completed transfer.
 - **Reversals.** Review and reconcile reversals processed outside ERPNext. Verify the provider event and retain the original receipt and the resulting accounting trail.
 - **Statements, settlements, and fees.** Match daily M-Pesa statement activity to receipts and show missing or unmatched items for review. Repeated imports must avoid duplicate postings. Prepare settlement and fee entries for finance approval and reconcile bank transfers separately from customer receipts.
+
+### Operations dashboard
+
+Show each permitted Paybill and Till, registration status, unresolved payments, last successful provider pull and latest attempt. Distinguish empty success, failure and never synced. A statement import cannot advance the last pull time. Link to reconciliation history and individual transactions.
+
+Preview changes and blockers per account. Recheck company, branch, permissions, approvals and saved versions in each worker. Preserve prior approval versions. Show successful, skipped and failed outcomes separately. Retain successful work and retry failed syncs without overlapping jobs.
+
+Support bulk sync, schedules, limits, partial and excess payment policies, notifications and approval rules. Keep credentials and ledger mappings individual. Separate bulk C2B URL registration from Pull enrollment. Apply the same pause, review and uncertain outcome rules as for a single account. Registration alone cannot activate collections.
+
+### Reports and analytics
+
+Provide five native reports with filters, export and links to underlying records. Apply the same company and branch access to detail, totals and downloads.
+
+| Report | What finance can check |
+| --- | --- |
+| M-Pesa Collections Summary | Distinct verified receipts by date, account, branch and channel |
+| Customer Payment Summary | Posted allocations, payments and unapplied customer credit |
+| STK Push Performance | Successful, failed, expired and unresolved prompts, including attempts without receipts |
+| Unallocated Payments | Age of unmatched funds and amounts awaiting approval shown separately |
+| Settlement Summary | Gross collections, fees, transfers, adjustments, bank allocations and differences |
+
+Use the same filtered figures for dashboard trends, totals, success rates, exceptions and branch comparisons. Label the success rate denominator and use Kenya time for date boundaries.
+
+Schedule daily or weekly emails with summaries and authenticated Desk links. Authorized administrators can enable XLSX or CSV attachments per schedule. Generate each recipient’s figures and files under their current permissions at delivery. Skip revoked access and prevent duplicate deliveries.
+
+### Production and refunds
+
+Activate live collections and outbound customer refunds independently per approved account. New installations and upgrades leave production off. Separate credentials, endpoints, callbacks, receipt identities and evidence by environment. Require independent setup review and provider entitlement for each enabled capability. Restored sites must remain isolated. Pausing new activity must preserve callbacks and recovery.
+
+1. Confirm [Safaricom B2C eligibility](https://developer.safaricom.co.ke/apis/BusinessToCustomer) for the refund use case. Map the actual funding wallet to its ledger, including a separate disbursement account where required. Reconcile transfers and fees.
+2. Require approval and independent recipient confirmation. Bind the amount, recipient, funding account and original reference to the approved attempt. Recheck available credit, policy version, reversal holds and destination before sending. Never infer a payer from a customer contact.
+3. Default to an authorized operator selecting **Send Refund**. Companies may automate only verified original-payer refunds after all checks pass. Enabling automation must leave existing manual requests untouched. **Alternative recipients always require manual execution**, including after a retry. Enforce this before queueing and again before submission.
+4. Compare the operator’s number to the approved destination. For automated execution, protect any temporarily retained number with encryption, pass only an attempt ID to workers and remove the recoverable number after submission or expiry. Require fresh confirmation after expiry.
+5. Reserve one attempt before contacting the provider. Prevent duplicate execution through the portal and API. Keep the reservation on acknowledgment, timeout or uncertain result. Verify the final outcome independently before releasing failed transfers or submitting one outgoing Payment Entry for success. Retry failed accounting without resending money.
 
 ### Adoptable workflows
 
@@ -142,11 +196,11 @@ Allow single-authorized, independent maker-checker, multi-stage and custom appro
 
 ## Pilot and release checks
 
-- Confirm the supported Paybill and Till validation, callback verification, status checks, and reference constraints in a synthetic Safaricom sandbox before connecting a production Paybill.
+- Confirm Paybill and Till validation, callback verification, status checks, pulls, refund outcomes and reference limits on a separate synthetic sandbox site. Record unavailable capabilities separately. Require provider readiness, finance sign-off and operational authorization before live use.
 - Use isolated local copies of client sites to verify custom configurations, migration, permissions, accounting balances, and finance approval flows. Use synthetic fixtures for CI and shared test artifacts.
 - Review dependency licenses and any source obligations for a client handoff. Audit the repository and release artifacts before making the tagged v1 public.
 
-Direct API refunds, ERPNext-initiated reversals, B2B supplier payments, and B2C disbursements are later work. Frappe Cloud and Docker are later deployment targets. Revisit Odoo when there is a customer requirement.
+ERPNext-initiated reversals, B2B supplier payments and general B2C disbursements remain outside v1. Only approved customer refunds can initiate outbound payments. Frappe Cloud and Docker are later deployment targets. Revisit Odoo when there is a customer requirement.
 
 ## References
 

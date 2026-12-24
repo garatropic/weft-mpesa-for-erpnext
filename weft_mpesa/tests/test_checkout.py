@@ -213,6 +213,8 @@ class TestCheckout(unittest.TestCase):
                 self.assertEqual(len(result), size)
             return queries.call_count
 
+        with patch.object(accounts, "provisioned", return_value=False):
+            count(0)
         count(1)
         small = count(1)
         owner = frappe.get_doc("Company", self.sale.company)

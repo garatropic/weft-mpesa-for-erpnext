@@ -1,0 +1,14 @@
+{
+  "doctype": "Report",
+  "module": "Weft M-Pesa",
+  "name": "M-Pesa Collections Summary",
+  "report_name": "M-Pesa Collections Summary",
+  "ref_doctype": "Weft M-Pesa Account",
+  "is_standard": "Yes",
+  "report_type": "Script Report",
+  "roles": [
+    {
+      "role": "Accounts Manager"
+    }
+  ]
+}

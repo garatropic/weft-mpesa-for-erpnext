@@ -1,0 +1,13 @@
+{
+  "doctype": "Page",
+  "module": "Weft M-Pesa",
+  "name": "weft-analytics",
+  "page_name": "weft-analytics",
+  "title": "M-Pesa Analytics",
+  "standard": "Yes",
+  "roles": [
+    {
+      "role": "Accounts Manager"
+    }
+  ]
+}

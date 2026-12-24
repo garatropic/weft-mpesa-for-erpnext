@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 import frappe
 
+from weft_mpesa import operations
 from weft_mpesa import reconciliation as service
 from weft_mpesa.callback_store import retain
 from weft_mpesa.daraja.callbacks import Notice
@@ -122,6 +123,14 @@ class TestReconciliation(unittest.TestCase):
         ):
             service.sync_now(self.bill.name)
         self.assertEqual(fetch.call_count, 2)
+        row = operations.portfolio(self.bill.company)[0]
+        self.assertEqual(row.result, "Failed")
+        self.assertTrue(row.last)
+        fetch.return_value = []
+        operations.run_sync(self.bill.name, True)
+        operations.run_sync(self.bill.name, True)
+        self.assertEqual(fetch.call_count, 3)
+        self.assertEqual(operations.portfolio(self.bill.company)[0].result, "Empty")
 
     @patch("weft_mpesa.reconciliation.isolated", return_value=False)
     @patch("weft_mpesa.reconciliation.fetch")
@@ -140,3 +149,18 @@ class TestReconciliation(unittest.TestCase):
         frappe.set_user(operator("rcother", scope=other).name)
         with self.assertRaises(frappe.PermissionError):
             service.import_statement(self.bill.name, self.csv)
+
+    @patch("weft_mpesa.reconciliation.isolated", return_value=False)
+    @patch("weft_mpesa.reconciliation.fetch")
+    def test_overlapping_pull_and_stale_queue(self, fetch, _offline):
+        def busy(*args):
+            service.scheduled_sync(self.bill.name)
+            with self.assertRaises(frappe.ValidationError):
+                operations.run_sync(self.bill.name, False)
+            return []
+
+        fetch.side_effect = busy
+        service.sync_now(self.bill.name)
+        with self.assertRaises(frappe.ValidationError):
+            operations.run_sync(self.bill.name, False, expected=[-1, -1])
+        fetch.assert_called_once()

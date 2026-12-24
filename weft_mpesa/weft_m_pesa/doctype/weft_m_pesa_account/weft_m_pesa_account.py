@@ -12,6 +12,7 @@ from weft_mpesa.configuration import (
     settings_for,
 )
 from weft_mpesa.daraja.callback_urls import public_origin
+from weft_mpesa.environment import provisioned
 from weft_mpesa.paybill_setup import destinations, isolated, registration_state
 
 
@@ -35,6 +36,7 @@ class WeftMPesaAccount(ApprovedSettings):
         self.describe_policy(policy)
         self.set_onload("sync", reconciliation.summary(self, settings))
         self.set_onload("offline", bool(isolated()))
+        self.set_onload("provisioned", provisioned(self))
         self.set_onload("status_unavailable", status_checks.unavailable(self))
         urls = destinations(self)
         self.set_onload("activation", activation.summary(self, settings))

@@ -2,6 +2,8 @@
 
 import frappe
 
+from weft_mpesa.environment import provisioned
+
 from . import posting_workflow as workflow
 from .configuration import BILL, authorized
 from .controls import individual
@@ -25,7 +27,7 @@ def order_grant(post):
         receipt.company != post.company
         or order.company != post.company
         or bill.company != post.company
-        or bill.environment != "Sandbox"
+        or not provisioned(bill)
         or receipt.environment != bill.environment
         or (bill.branch and bill.branch != order.get("branch"))
     ):

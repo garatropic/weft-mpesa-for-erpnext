@@ -9,6 +9,7 @@ required_apps = ["erpnext"]
 before_request = ["weft_mpesa.callbacks.protect_dispatch"]
 
 doctype_js = {
+    "Payment Request": "public/js/payment_request.js",
     "Sales Order": "public/js/order_prompt.js",
     "Sales Invoice": "public/js/invoice_prompt.js",
     "Weft Company Settings": ["public/js/settings_review.js", "public/js/payment_explorer.js"],
@@ -25,6 +26,7 @@ scheduler_events = {
             "weft_mpesa.evidence_match.dispatch",
             "weft_mpesa.checkout.expire",
         ],
+        "15 5 * * *": ["weft_mpesa.report_mail.dispatch"],
         "*/5 * * * *": ["weft_mpesa.reconciliation.dispatch"],
     }
 }
@@ -69,3 +71,6 @@ for daily_document in (
     has_permission[daily_document] = "weft_mpesa.finance.daily.access.staff_document"
     permission_query_conditions[daily_document] = "weft_mpesa.finance.daily.access.staff_list"
     doctype_js[daily_document] = "public/js/daily_review.js"
+
+doc_events["Payment Request"] = {"on_submit": "weft_mpesa.invitations.submitted"}
+app_include_js = ["/assets/weft_mpesa/js/live_payments.js"]

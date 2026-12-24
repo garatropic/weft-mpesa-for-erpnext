@@ -43,11 +43,29 @@ def submit(receipt, bill, allocation, dimensions):
             ),
         )
     if plan.invoice:
+        request = frappe.db.get_value(
+            "Weft STK Request",
+            dict(receipt_key=receipt.name, invoice=plan.invoice, company=bill.company),
+            "payment_request",
+            for_update=True,
+        )
+        if request:
+            pr = frappe.get_doc("Payment Request", request, for_update=True)
+            if (
+                pr.docstatus != 1
+                or pr.company != bill.company
+                or pr.reference_name != plan.invoice
+                or pr.reference_doctype != "Sales Invoice"
+                or pr.party != allocation.scope.customer
+                or Decimal(str(pr.outstanding_amount)) < plan.applied
+            ):
+                frappe.throw(frappe._("Review the changed Payment Request before posting."))
         entry.append(
             "references",
             dict(
                 reference_doctype="Sales Invoice",
                 reference_name=plan.invoice,
+                payment_request=request,
                 allocated_amount=float(plan.applied),
             ),
         )

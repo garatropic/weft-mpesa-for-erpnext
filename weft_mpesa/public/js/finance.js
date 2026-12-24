@@ -283,14 +283,16 @@
 		}
 		if (operation === "refund") {
 			if (!doc.conflict && doc.status === "Approved" && !doc.operator) {
-				if (doc.recipient_confirmed_by) button("Start execution", [phone()]);
-				else if (doc.proposed_by !== frappe.session.user)
+				if (doc.recipient_confirmed_by) {
+					if (doc.funding_code) button("Send Refund", [phone()]);
+					else button("Start execution", [phone()]);
+				} else if (doc.proposed_by !== frappe.session.user)
 					button("Confirm recipient", [
 						{
 							...phone(),
 							fieldname: "number",
 							description: __(
-								"Check the original payer or the authorized exception against independent records.",
+								"Check the original payer or approved exception. For automatic refunds, confirming sends the money immediately.",
 							),
 						},
 						evidence(),

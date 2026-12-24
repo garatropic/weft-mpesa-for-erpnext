@@ -182,6 +182,21 @@
       "fieldname": "section_links",
       "label": "Linked documents",
       "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "payment_request",
+      "fieldtype": "Link",
+      "label": "Payment Request",
+      "options": "Payment Request",
+      "read_only": 1,
+      "search_index": 1
+    },
+    {
+      "fieldname": "payment_link",
+      "fieldtype": "Data",
+      "label": "Payment link ID",
+      "read_only": 1,
+      "search_index": 1
     }
   ],
   "field_order": [
@@ -209,6 +224,8 @@
     "receipt_key",
     "request_token",
     "intent_hash",
-    "order_snapshot"
+    "order_snapshot",
+    "payment_request",
+    "payment_link"
   ]
 }

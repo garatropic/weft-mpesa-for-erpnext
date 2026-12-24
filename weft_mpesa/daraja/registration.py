@@ -50,7 +50,7 @@ def register(
     transport: httpx.BaseTransport | None = None,
 ) -> Registration:
     """Register sandbox C2B validation and confirmation URLs with Daraja."""
-    if credentials.environment != "sandbox" or timeout not in ("Cancelled", "Completed"):
+    if not credentials.enabled or timeout not in ("Cancelled", "Completed"):
         return Registration("Rejected", "Invalid settings")
     try:
         with httpx.Client(
@@ -61,9 +61,11 @@ def register(
             transport=transport,
             event_hooks={"response": [response_guard(None, asynchronous=True)]},
         ) as http:
-            client = Daraja(credentials.key, credentials.secret, environment="sandbox", http=http)
+            client = Daraja(
+                credentials.key, credentials.secret, environment=credentials.environment, http=http
+            )
             response = http.post(
-                "https://sandbox.safaricom.co.ke/mpesa/c2b/v1/registerurl",
+                credentials.origin + "/mpesa/c2b/v1/registerurl",
                 headers={"Authorization": f"Bearer {client.access_token()}"},
                 json={
                     "ShortCode": credentials.shortcode,

@@ -7,14 +7,14 @@ from .order_balance import ORDER
 from .payment_scope import is_checkout, remaining
 
 
-def balance(doc):
+def balance(doc, *, request=None):
     if (
         doc.doctype != ORDER
         and not is_checkout(doc)
         and (doc.doctype != "Sales Invoice" or doc.docstatus != 1 or doc.outstanding_amount <= 0)
     ):
         raise frappe.PermissionError
-    return remaining(doc)
+    return remaining(doc, request=request)
 
 
 def reference(doc, *, external):

@@ -6,6 +6,8 @@ import frappe
 from frappe import _
 from frappe.utils import get_datetime, now_datetime
 
+from weft_mpesa.environment import provisioned
+
 from .configuration import BILL, authorized, effective, settings_for
 from .daraja.client import check
 from .paybill_setup import isolated
@@ -47,7 +49,7 @@ def _account(row):
     authorized("Company", row.company)
     if (
         isolated()
-        or bill.environment != "Sandbox"
+        or not provisioned(bill)
         or bill.company != row.company
         or invoice.company != row.company
         or (bill.branch and bill.branch != invoice.get("branch"))
@@ -153,9 +155,9 @@ def poll(name_key: str, manual: bool = False, ctx=None) -> str:
         from .evidence_match import wake_lookup
 
         wake_lookup(row)
-    frappe.publish_realtime(
-        "weft.stk.status_changed", dict(request_id=row.name), user=row.owner, after_commit=True
-    )
+    from .live import changed
+
+    changed(row)
     return status
 
 

@@ -3,8 +3,11 @@
 import frappe
 from frappe import _
 
+from weft_mpesa.environment import selected
+
 from . import activation_config, stk_service
 from .configuration import BILL, COMPANY, authorized, settings_for
+from .payment_scope import remaining
 from .stk_service import REQUEST
 
 
@@ -30,10 +33,10 @@ def options(invoice: str) -> dict:
     if stk_service.isolated():
         return {}
     doc = _invoice(invoice)
-    scope = dict(company=doc.company, environment="Sandbox")
+    scope = dict(company=doc.company, environment=selected())
     if not frappe.db.exists(COMPANY, scope):
         return {}
-    settings = settings_for(doc.company, "Sandbox")
+    settings = settings_for(doc.company, selected())
     fields = activation_config.PREVIEW_FIELDS
     choices = []
     for row in frappe.get_list(BILL, filters=scope, fields=fields, limit_page_length=0):
@@ -49,7 +52,11 @@ def options(invoice: str) -> dict:
         limit_page_length=1,
     )
     return dict(
-        accounts=choices, default=settings.default_paybill, latest=history[0] if history else None
+        environment=selected(),
+        available=str(remaining(doc, lock=False)),
+        accounts=choices,
+        default=settings.default_paybill,
+        latest=history[0] if history else None,
     )
 
 
@@ -63,9 +70,9 @@ def send(invoice: str, account: str, phone: str, amount: int) -> str:
     bill.check_permission("write")
     if (
         bill.company != doc.company
-        or bill.environment != "Sandbox"
+        or bill.environment != selected()
         or (bill.branch and bill.branch != doc.get("branch"))
     ):
         raise frappe.PermissionError
-    settings = settings_for(doc.company, "Sandbox", lock=True)
+    settings = settings_for(doc.company, selected(), lock=True)
     return stk_service.initiate(doc, bill, settings, phone, amount)

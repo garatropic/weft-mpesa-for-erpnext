@@ -7,7 +7,7 @@ from decimal import Decimal
 
 import frappe
 
-from weft_mpesa import posting, reconciliation
+from weft_mpesa import posting, reconciliation, reporting
 from weft_mpesa.api.v1 import reconciliation as api
 from weft_mpesa.controls import DAILY
 from weft_mpesa.daraja.evidence import Receipt
@@ -181,6 +181,23 @@ class TestDailyFinance(unittest.TestCase):
             company=self.owner.name,
             account=bank,
         ).insert()
+
+        def check_report(expected):
+            records = reporting.data(
+                4,
+                dict(
+                    company=self.owner.name,
+                    account=self.account,
+                    from_date=self.day,
+                    to_date=self.day,
+                ),
+            )
+            transfers = [r for r in records if r["kind"] == "Transfer"]
+            self.assertEqual(len(transfers), 1)
+            self.assertEqual(transfers[0]["voucher"], entry)
+            self.assertEqual(transfers[0]["outstanding"], expected)
+            self.assertEqual(transfers[0]["bank_allocated"], 495 - expected)
+
         for deposit, expected in [(300, 195), (195, 0)]:
             tx = frappe.get_doc(
                 doctype="Bank Transaction",
@@ -196,7 +213,9 @@ class TestDailyFinance(unittest.TestCase):
             tx.save()
             result = views.state("settlement", proposal)["bank"]
             self.assertEqual(Decimal(result["outstanding"]), expected)
+            check_report(expected)
         tx.cancel()
+        check_report(195)
         self.assertEqual(Decimal(views.state("settlement", proposal)["bank"]["outstanding"]), 195)
 
     def test_gate_and_recovery(self):
@@ -352,9 +371,13 @@ class TestDailyFinance(unittest.TestCase):
         self.setup_ledger()
         self.load(("FEE20", "Fee", "-3", ""))
         name = self.propose("fees", codes=["FEE20"])
+        filters = dict(company=self.owner.name, account=self.account)
+        self.assertEqual(reporting.data(4, filters), [])
         journal = service.act("fees", name, 1, "Approve")
         frappe.get_doc("Journal Entry", journal).cancel()
         self.assertIn("warning", views.state("fees", name))
+        with self.assertRaises(frappe.ValidationError):
+            reporting.data(4, filters)
         with self.assertRaises(frappe.ValidationError):
             service.act("fees", name, 1, "Approve")
         self.assertEqual(frappe.get_doc(DAILY["fees"], name).entry, journal)

@@ -33,7 +33,7 @@ def query(
     transport: httpx.BaseTransport | None = None,
 ) -> Acknowledgment:
     """Submit a sandbox Daraja Transaction Status query for an M-Pesa receipt code."""
-    if credentials.environment != "sandbox" or not initiator or not credential:
+    if not credentials.enabled or not initiator or not credential:
         return Acknowledgment("Unavailable")
     try:
         with httpx.Client(
@@ -47,7 +47,7 @@ def query(
             client = Daraja(
                 credentials.key,
                 credentials.secret,
-                environment="sandbox",
+                environment=credentials.environment,
                 short_code=credentials.shortcode,
                 initiator_name=initiator,
                 security_credential=credential,
@@ -56,7 +56,7 @@ def query(
             if credentials.account_type == "Till":
                 # SDK 0.3.1 hardcodes the organization identifier for this method.
                 response = http.post(
-                    "https://sandbox.safaricom.co.ke/mpesa/transactionstatus/v1/query",
+                    credentials.origin + "/mpesa/transactionstatus/v1/query",
                     headers={"Authorization": f"Bearer {client.access_token()}"},
                     json=dict(
                         Initiator=initiator,

@@ -38,7 +38,7 @@ For connected tests, check your test app and [enabled services](daraja-accounts.
 
 - Under **Daraja credentials**, enter the sandbox consumer key and secret. To send phone prompts (STK Push), enter the passkey for the sending number. A Till’s **STK business shortcode** can differ from the number customers pay. Confirm both with Safaricom.
 - Save and choose **Validate credentials**. **Save and validate** saves the entire form before checking it. Cancelling the review skips both actions.
-- Success confirms that the key and secret work. You still need to check service access, numbers, passkey and callback delivery. Credential checks are disabled on offline copies and Production.
+- Success confirms that the key and secret work. You still need to check service access, numbers, passkey and callback delivery. Credential checks require a connected site and a provisioned account.
 
 ### Find a payment in Desk
 

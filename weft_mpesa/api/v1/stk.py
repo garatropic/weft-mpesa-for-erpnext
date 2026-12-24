@@ -4,6 +4,7 @@ import frappe
 from frappe.rate_limiter import rate_limit
 
 from weft_mpesa import stk_recovery, stk_service
+from weft_mpesa.environment import selected
 from weft_mpesa.payment_replay import digest, identity, once
 from weft_mpesa.payment_scope import is_checkout, scope
 
@@ -165,7 +166,7 @@ def order_history(sale: str) -> list:
         return []
     accounts = frappe.get_all(
         BILL,
-        filters=dict(company=order.company, environment="Sandbox", name=["in", list(allowed)]),
+        filters=dict(company=order.company, environment=selected(), name=["in", list(allowed)]),
         fields=["name", "branch"],
         limit_page_length=50,
     )

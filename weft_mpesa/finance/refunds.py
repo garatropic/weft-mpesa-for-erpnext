@@ -125,6 +125,8 @@ def request(ctx, amount, reason, destination, evidence_file, credit_note=None, a
         value <= limit,
         "Insufficient refundable credit. Check reservations or create a credit note for returned goods.",
     )
+    from .payout import reservation
+
     return create(
         ctx,
         "refund",
@@ -135,6 +137,7 @@ def request(ctx, amount, reason, destination, evidence_file, credit_note=None, a
         baseline=str(balance),
         evidence=proof,
         alternate=int(alternate),
+        **reservation(ctx, alternate),
         destination_key=recipient(destination),
         recipient_hint="••••" + destination[-4:],
     )
@@ -153,9 +156,11 @@ def validate(ctx, doc):
     )
 
 
-def begin(ctx, doc, number):
+def begin(ctx, doc, number, *, api=False):
     require(
         doc.status == "Approved"
+        and bool(doc.funding_code) == api
+        and not doc.transfer_attempt
         and doc.recipient_confirmed_by
         and not doc.operator
         and not doc.verification
@@ -167,7 +172,12 @@ def begin(ctx, doc, number):
         ctx.settings.manual_verification,
         "Enable an independent verification route before making a transfer.",
     )
-    save(doc, "Portal execution started", operator=frappe.session.user, status="Executing")
+    save(
+        doc,
+        "API execution started" if api else "Portal execution started",
+        operator=frappe.session.user,
+        status="Executing",
+    )
 
 
 def cancel(doc):

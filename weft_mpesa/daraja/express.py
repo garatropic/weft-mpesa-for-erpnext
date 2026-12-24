@@ -32,7 +32,7 @@ def request_prompt(
 ) -> Prompt:
     """Send one sandbox STK Push request and return bounded provider request IDs or diagnostics."""
     if (
-        credentials.environment != "sandbox"
+        not credentials.enabled
         or credentials.account_type not in ("Paybill", "Till")
         or not credentials.passkey
         or not credentials.business_code
@@ -50,7 +50,7 @@ def request_prompt(
             client = Daraja(
                 credentials.key,
                 credentials.secret,
-                environment="sandbox",
+                environment=credentials.environment,
                 short_code=credentials.business_code,
                 passkey=credentials.passkey,
                 http=http,

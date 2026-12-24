@@ -69,7 +69,42 @@ def seed():
     recon = company("REC")
     settings(recon)
     bank = paybill(recon, mode(recon), "765431")
+    import secrets
+    from datetime import timedelta
+
+    from weft_mpesa.payment_links import LINK
+    from weft_mpesa.payment_replay import digest
+    from weft_mpesa.receipt_records import append_record
+
+    customer, linked = sales_document(owner, suffix="-LINK")
+    linked.submit()
+    request = frappe.get_doc(
+        doctype="Payment Request",
+        company=owner.name,
+        payment_request_type="Inward",
+        party_type="Customer",
+        party=customer.name,
+        currency="KES",
+        party_account_currency="KES",
+        grand_total=300,
+        mute_email=1,
+        reference_doctype="Sales Invoice",
+        reference_name=linked.name,
+    ).insert()
+    request.submit()
+    key = secrets.token_hex(24)
+    append_record(
+        LINK,
+        key,
+        company=owner.name,
+        account=bill.name,
+        invoice=linked.name,
+        payment_request=request.name,
+        expires=frappe.utils.now_datetime() + timedelta(days=1),
+    )
     return dict(
+        company=owner.name,
+        token=key + "." + digest("payment-link", frappe.local.site, key),
         invoice=invoice.name,
         order=order.name,
         account=account.name,

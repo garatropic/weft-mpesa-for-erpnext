@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="171 399 301 198" role="img" aria-labelledby="title">
+  <title id="title">Weft</title>
+  <defs>
+    <linearGradient id="green" x2="0.3" y2="1">
+      <stop stop-color="#2eae48"/>
+      <stop offset="1" stop-color="#2bb34b"/>
+    </linearGradient>
+    <linearGradient id="fold" x2="0.15" y2="1">
+      <stop stop-color="#a0191e"/>
+      <stop offset=".18" stop-color="#bf1e24"/>
+      <stop offset=".78" stop-color="#bc1b22"/>
+      <stop offset=".82" stop-color="#a61921"/>
+      <stop offset="1" stop-color="#ce2027"/>
+    </linearGradient>
+    <linearGradient id="blue" x1=".35" y1=".48" x2=".54" y2=".71">
+      <stop stop-color="#1548b7"/>
+      <stop offset=".56" stop-color="#245edc"/>
+      <stop offset="1" stop-color="#2864ec"/>
+    </linearGradient>
+    <linearGradient id="sweep" x2="1" y2="0">
+      <stop stop-color="#d31c25"/>
+      <stop offset=".53" stop-color="#ed1c24"/>
+      <stop offset=".69" stop-color="#bd171d"/>
+      <stop offset=".74" stop-color="#e91c24"/>
+      <stop offset="1" stop-color="#e51c25"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#fold)" d="M266 576 301 453Q305 441 317 441L336 454 302 571Q298 586 285 586Z"/>
+  <path fill="url(#blue)" d="M383 571 401 511 456 439L418 572Q414 585 401 585Z"/>
+  <path fill="url(#sweep)" d="M177 505.5 180.8 501.5C214 527 263 538 306 530C368 518 414 473 425.7 405.3H465.8C448 492 382 553 292 553C246 553 206 534 177 505.5Z"/>
+  <path fill="url(#green)" d="M203 435.5H238.7L276.3 568.5Q279.8 580 290 580Q298 580 302 571Q296 591 278 591H265Q247 591 242 574Z"/>
+  <path fill="url(#green)" d="M301 453Q306 435.5 323 435.5H337Q355 435.5 360.4 454L393 568Q396.5 580 406 580Q414 580 418 572Q412 591 395 591H381Q363 591 358 573L325.8 458Q322.5 446.5 313 446.5Q305 446.5 301 453Z"/>
+</svg>

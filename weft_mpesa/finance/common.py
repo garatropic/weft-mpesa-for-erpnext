@@ -6,6 +6,8 @@ from dataclasses import dataclass
 import frappe
 from frappe.utils import now
 
+from weft_mpesa.environment import provisioned
+
 from .. import posting_workflow as wf
 from ..configuration import authorized
 from ..controls import ACCESS, FINANCE, WORKFLOWS, blocked, individual
@@ -39,7 +41,7 @@ def manager():
 
 def access(bill, external=False):
     authorized("Company", bill.company)
-    if bill.environment != "Sandbox":
+    if not provisioned(bill):
         raise frappe.PermissionError
     if external:
         if not frappe.db.exists(
@@ -140,6 +142,7 @@ def policy(settings, operation):
         "Report transfer",
         "Verify",
         "Start execution",
+        "Send Refund",
         "Cancel request",
         "Retry accounting",
         "Return for correction",
