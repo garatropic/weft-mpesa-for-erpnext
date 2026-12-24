@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 import frappe
 
+from weft_mpesa import operations
 from weft_mpesa import reconciliation as service
 from weft_mpesa.callback_store import retain
 from weft_mpesa.daraja.callbacks import Notice
@@ -122,6 +123,14 @@ class TestReconciliation(unittest.TestCase):
         ):
             service.sync_now(self.bill.name)
         self.assertEqual(fetch.call_count, 2)
+        row = operations.portfolio(self.bill.company)[0]
+        self.assertEqual(row.result, "Failed")
+        self.assertTrue(row.last)
+        fetch.return_value = []
+        operations.run_sync(self.bill.name, True)
+        operations.run_sync(self.bill.name, True)
+        self.assertEqual(fetch.call_count, 3)
+        self.assertEqual(operations.portfolio(self.bill.company)[0].result, "Empty")
 
     @patch("weft_mpesa.reconciliation.isolated", return_value=False)
     @patch("weft_mpesa.reconciliation.fetch")
