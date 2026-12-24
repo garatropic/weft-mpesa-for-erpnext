@@ -6,10 +6,24 @@ on:
     paths-ignore:
       - "docs/**"
       - "**/*.md"
+      - ".agents/**"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/PULL_REQUEST_TEMPLATE/**"
+      - ".github/CODEOWNERS"
+      - ".vscode/**"
+      - ".editorconfig"
+      - ".gitignore"
   pull_request:
     paths-ignore:
       - "docs/**"
       - "**/*.md"
+      - ".agents/**"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/PULL_REQUEST_TEMPLATE/**"
+      - ".github/CODEOWNERS"
+      - ".vscode/**"
+      - ".editorconfig"
+      - ".gitignore"
   workflow_dispatch:
 
 permissions:
