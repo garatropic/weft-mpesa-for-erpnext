@@ -20,6 +20,7 @@ Use Company User Permissions to limit each finance user to the companies they ma
 | --- | --- | --- |
 | Weft Company Settings | Read, create, write | Sets defaults for a KES company and environment. Choose the default account, pause requests, set payment and review policies, and inspect pending changes. |
 | Weft M-Pesa Account | Read, create, write | Connects one Paybill or Till to a company, collection ledger and Mode of Payment. Stores sandbox credentials, provider settings and account overrides. Open it to check transactions, import statements or sync activity. |
+| Weft Payment Access | No direct access (System Manager: Read, create, write, delete) | Grants an individual user or integration access to a company, M-Pesa account, optional POS Profile and branch for checkout, STK prompts, Sales Order deposits, finance requests or daily reconciliation. |
 | Weft Payment Reference | Read, create | Reserves a permanent customer or invoice reference and a short STK reference. Check the company and customer before saving. An invoice must belong to both. You cannot edit or reuse a saved reference. |
 
 Create company settings first, then the account, then select it as the default. Blank account overrides inherit company settings. The company, environment, account type and collection number on a saved account cannot be reassigned.
@@ -49,6 +50,10 @@ Sensitive settings changes follow the **previously saved** company approval poli
 | --- | --- | --- |
 | Weft Reconciliation | Read | Records one import or provider sync, including its account, period, source, status, counts and exceptions. Open a failed run to find rejected lines. |
 | Weft Reconciliation Item | No direct access | One activity row in the reconciliation's **Activity** table. Compare the code, type, amount, reference and outcome. Follow links to the transaction and Payment Entry when available. |
+| Weft Daily Review | Read (via daily access handler) | Records daily reconciliation sign-off for one M-Pesa account and Kenya date, including reviewed lines, exception explanation and approval state. |
+| Weft Opening Balance | Read (via daily access handler) | Records the starting closing balance and private statement proof for an M-Pesa account before submitting settlements or fee proposals. |
+| Weft Settlement | Read (via daily access handler) | Tracks an outgoing M-Pesa-to-bank transfer proposal, linked gross receipts, fee deductions, approval state and the resulting ERPNext Internal Transfer Payment Entry. |
+| Weft Fee Proposal | Read (via daily access handler) | Tracks unclaimed M-Pesa fee rows for a day, expense ledger, cost center, approval state and the resulting ERPNext Journal Entry. |
 
 An invalid row rejects the whole file. Correct the indicated lines and import again. A valid row that conflicts with previous evidence is flagged for review while the other valid rows are processed. Importing alone makes no ledger entries. See the [statement format and examples](engineering/reconciliation.md).
 

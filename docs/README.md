@@ -1,6 +1,8 @@
 # Weft guides
 
-**Testing only.** Use a separate ERPNext site and invented customer details. Live payments are disabled.
+Weft connects Safaricom M-Pesa (**Paybill** and **Buy Goods Till**) to native ERPNext accounting—covering POS checkout, STK Push, daily reconciliation, bank settlements, and finance approvals.
+
+**Testing only.** Use a separate ERPNext site and invented customer details. Live payments and outbound refunds are disabled.
 
 ## I’m evaluating Weft
 
@@ -14,6 +16,7 @@
 
 - [Connect a Paybill or Till](product/paybill-setup.md)
 - [Choose between paying an invoice and adding customer credit](product/payment-allocation.md)
+- [Collect a Sales Order deposit](product/order-advances.md)
 - [Give cashiers and reviewers access](api/README.md#setup) · [Check permissions by record](doctypes.md)
 - [Set up approvals](engineering/posting.md#adopt-a-posting-workflow)
 - [Upgrade, suspend processing or recover a site](engineering/operations.md)
@@ -23,12 +26,19 @@
 - [Take a payment at the counter](engineering/posting.md#take-a-payment-at-checkout)
 - [Find a receipt](product/paybill-setup.md#find-a-payment-in-desk) or [check a phone prompt](engineering/posting.md#check-an-unanswered-stk-request)
 - [Resolve a payment on hold](engineering/posting.md#resolve-exceptions)
-- [Compare ERPNext with a statement](engineering/reconciliation.md)
+- [Review a payment in Finance Operations](product/finance-operations.md)
+- [Record a refund or external reversal](product/refunds.md)
+- [Compare ERPNext with a statement](engineering/reconciliation.md) · [Record transfers and charges](product/settlements.md)
 
 ## I’m developing or releasing Weft
 
+- [Test Weft locally](engineering/testing.md) · [Run local checks](engineering/README.md#foundation-checks)
 - [Prepare a release](engineering/releases.md) · [Integrate confirmations and companion apps](api/extensions.md)
-- [Contribute](CONTRIBUTING.md) · [Run local checks](engineering/README.md#foundation-checks)
+- [Contribute](CONTRIBUTING.md) · [Engineering handbook](engineering/README.md)
 - [Test Safaricom callbacks](engineering/sandbox.md) · [Check POS and API coverage](api/acceptance.md)
 - [Review product requirements](product/PRD.md) · [Check release cases](product/acceptance.md)
 - [Restore a site safely](engineering/restore.md) · [Prepare source and notices](engineering/delivery.md)
+
+---
+
+[Garatropic](https://garatropic.com) · [README](../README.md)

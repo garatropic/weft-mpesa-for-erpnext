@@ -82,6 +82,7 @@ For v16 select v16.env. On an already initialized disposable site, run the app t
 | Pay an invoice | `posting.py` checks the current balance and approvals. `posting_entry.py` creates the Payment Entry. |
 | Pay at checkout | `checkout.py` reserves the receipt. `checkout_submit.py` checks the native payment row when ERPNext submits the sale. |
 | Review a match, allocation, refund or reversal | `finance/desk.py` and `api/v1/finance.py` use `finance/service.py`. The operation modules validate evidence and reservations. `finance/accounting.py` owns native ledger changes. |
+| Review daily reconciliation, settlements or fees | `finance/daily/views.py` and `api/v1/reconciliation.py` use `finance/daily/service.py`, `finance/daily/proposals.py` and `finance/daily/pool.py`. `finance/daily/ledger.py` creates native settlement and fee entries. |
 | Investigate a retry | `stk_recovery.py` checks an existing prompt. `recovery.py` retries accounting. |
 
 - `weft_mpesa/policies` resolves pure settings and pre-payment decisions. Decisions carry the complete reference and never authorize posting. The initial operational defaults are KES 150,000 per payment, three requests per phone and 30 per staff user per hour, and a 17:00 daily cut-off. These are editable local limits. Confirm actual provider limits during activation.

@@ -10,6 +10,7 @@ dynamic = ["version"]
 dependencies = ["bytegigs-daraja==0.3.1", "httpx>=0.27,<1"]
 
 [project.urls]
+Homepage = "https://garatropic.com"
 Repository = "https://github.com/garatropic/weft-mpesa-for-erpnext"
 
 [build-system]

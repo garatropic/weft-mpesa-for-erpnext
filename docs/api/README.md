@@ -6,11 +6,18 @@ Use the same payment checks as ERPNext’s point of sale (POS) from your own che
 
 For trusted server extensions, see [posting rules and confirmation adapters](extensions.md).
 
+## Quickstart
+
+- **Prefix**: `/api/method/weft_mpesa.api.v1.<module>.<method>`
+- **Auth**: `Authorization: token <key>:<secret>` on servers, or the signed-in Frappe session in Desk.
+- **Retries**: Pass a unique `idempotency_key` (or `key` for finance/reconciliation) on every POST; reuse the exact same key and body to retry safely.
+- **Try it in Desk**: As a System Manager, open **Weft Company Settings → Developer → API explorer** to test checkout, STK, finance and reconciliation methods against synthetic sandbox data.
+
 ## Setup
 
 1. [Set up a Paybill or Till](../product/paybill-setup.md) and map it to a dedicated Mode of Payment. Add that mode to the POS Profile for a counter.
 2. Give the user access to the company, branch, customer and sale in ERPNext. A cashier needs to save and submit their own draft. Keep account credentials with finance.
-3. As **System Manager**, create **Weft Payment Access** for the user, company and account. Select the POS Profile for checkout. Leave it blank for ordinary Sales Invoices. Multiple users can share a Till. Set who can view, send prompts or claim payments. Choose how far back to search and whether to allow split payments.
+3. As **System Manager**, create **Weft Payment Access** for the user (**Actor**), company and account. Select the POS Profile in **Profile** for checkout. Leave **Profile** blank for ordinary Sales Invoices. Multiple users can share a Till. Set who can view, send prompts or claim payments. Choose how far back to search (**Lookback minutes**) and whether to allow split payments.
 4. Mark server accounts as **Integration**. They can submit requests. Only named **Individual** users with approval access, the right workflow role and access to linked records can decide them. [Set up approvals](../engineering/posting.md#adopt-a-posting-workflow).
 
 Use HTTPS. Desk uses the signed-in session and Frappe’s built-in request protection. On a server, use a dedicated user and `Authorization: token key:secret`. For browser or mobile apps, use Frappe OAuth or a trusted backend. Keep server secrets out of client code. Rotate keys in User settings. Revoke old tokens and sessions, disable unused grants and verify that access stops.
