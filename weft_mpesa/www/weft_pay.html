@@ -1,11 +1,12 @@
 {% extends "templates/web.html" %}
 {% block favicon %}
 <link rel="icon" type="image/png" sizes="64x64" href="/assets/weft_mpesa/images/weft-w-64.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/weft_mpesa/images/weft-w.svg">
 {% endblock %}
 {% block page_content %}
 <section class="card p-4 mx-auto my-5" style="max-width:28rem" id="weft-pay">
-  <img class="d-block mb-3" src="/assets/weft_mpesa/images/weft.png" alt="Weft"
-       style="width:16rem;max-width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:.5rem">
+  <img class="d-block mb-3" src="/assets/weft_mpesa/images/weft-w.svg" alt="Weft"
+       width="96" height="63">
   <h1 class="h3">{{ _("Pay with M-Pesa") }}</h1>
   <div data-summary></div>
   <p role="status" class="my-3" data-status>{{ _("Checking payment request…") }}</p>

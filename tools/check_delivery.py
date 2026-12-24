@@ -82,7 +82,7 @@ REVIEWED_ASSETS = {
     "weft_mpesa/public/images/weft-w-64.png": "f7eea327bdd50993098aa38975cf9c0c9f0215c3fbfa5e957d524d6f17f98b07",
     "weft_mpesa/public/images/weft-w.svg": "42ddd3266611037dae01ada3f6ff326ed59877bfc6d69a026034c024b584ffaa",
     "weft_mpesa/public/images/weft.png": "c86a2a55ff68e2af104e81016112939693c8e0fef1d7cd397aba490d38c78f9a",
-    "weft_mpesa/www/weft_pay.html": "0fd4dcf36d2ab25d834c6ff133997848d1f023522c221c8857fc32c2c89c16fa",
+    "weft_mpesa/www/weft_pay.html": "537ef950ae12c91f24000d404247d4ab35edbdfa2e5f76b4df5b2e1bbda10973",
 }
 
 

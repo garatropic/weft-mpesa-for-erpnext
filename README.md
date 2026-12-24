@@ -1,6 +1,6 @@
 # Weft M-Pesa for ERPNext
 
-<img align="right" src="weft_mpesa/public/images/weft.png" alt="Weft" width="200">
+<img align="right" src="weft_mpesa/public/images/weft-w.svg" alt="Weft" width="112">
 
 **Accounting-grade Safaricom M-Pesa for ERPNext.** Connect Paybills and Buy Goods Tills to native ERPNext ledgers—from POS counters and STK Push prompts to daily reconciliation, bank settlements, and finance approvals.
 
