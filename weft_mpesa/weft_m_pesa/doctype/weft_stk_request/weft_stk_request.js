@@ -1,3 +1,4 @@
+// Desk form controls for Weft STK Request: status guidance, manual status checks and source navigation.
 frappe.ui.form.on("Weft STK Request", {
 	refresh(frm) {
 		if (
@@ -36,13 +37,15 @@ frappe.ui.form.on("Weft STK Request", {
 		};
 		if (help[frm.doc.status])
 			frm.set_intro(help[frm.doc.status], frm.doc.status === "Pending" ? "blue" : "orange");
-		frm.add_custom_button(__("Open invoice"), () =>
-			frappe.set_route(
-				"Form",
-				frm.doc.pos_invoice ? "POS Invoice" : "Sales Invoice",
-				frm.doc.pos_invoice || frm.doc.invoice,
-			),
-		);
+		const [targetKind, targetName, targetLabel] = frm.doc.sales_order
+			? ["Sales Order", frm.doc.sales_order, __("Open Sales Order")]
+			: frm.doc.pos_invoice
+				? ["POS Invoice", frm.doc.pos_invoice, __("Open POS Invoice")]
+				: frm.doc.invoice
+					? ["Sales Invoice", frm.doc.invoice, __("Open invoice")]
+					: [null, null, null];
+		if (targetKind && targetName)
+			frm.add_custom_button(targetLabel, () => frappe.set_route("Form", targetKind, targetName));
 		if (frm.doc.transaction_id)
 			frm.add_custom_button(__("Find payment"), () =>
 				frappe.set_route("List", "Weft M-Pesa Transaction", {

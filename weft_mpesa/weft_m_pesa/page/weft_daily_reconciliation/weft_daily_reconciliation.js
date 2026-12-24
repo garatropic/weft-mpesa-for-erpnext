@@ -1,3 +1,4 @@
+// Daily Reconciliation Desk page: review statement vs verified receipts, cash pool and sign-off/settlement proposals.
 frappe.pages["weft-daily-reconciliation"].on_page_load = function (wrapper) {
 	const page = frappe.ui.make_app_page({
 		parent: wrapper,
@@ -20,7 +21,9 @@ frappe.pages["weft-daily-reconciliation"].on_page_load = function (wrapper) {
 			fieldtype: options ? "Link" : "Date",
 			options,
 			change: () => {
-				if (!initializing) refresh();
+				if (initializing) return;
+				if (fieldname === "company" && fields.account?.get_value()) fields.account.set_value("");
+				refresh();
 			},
 		});
 	}
@@ -112,7 +115,13 @@ frappe.pages["weft-daily-reconciliation"].on_page_load = function (wrapper) {
 			button(actions, __(item.kind) + " · " + __(item.status), () =>
 				frappe.set_route("Form", item.kind, item.name),
 			);
-		if (!data.items.length) return $("<p>").text(__("No activity for this date.")).appendTo(body);
+		if (!data.items.length) {
+			$("<p>").text(__("No activity for this date.")).appendTo(body);
+			button(body, "Open M-Pesa account", () =>
+				frappe.set_route("Form", "Weft M-Pesa Account", account),
+			);
+			return;
+		}
 		const issues = data.items.filter((r) => r.action);
 		if (issues.length) activity(issues, __("Needs review"), account);
 		activity(

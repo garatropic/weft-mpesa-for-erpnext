@@ -9,6 +9,9 @@
   "roles": [
     {
       "role": "Accounts Manager"
+    },
+    {
+      "role": "System Manager"
     }
   ],
   "shortcuts": [
@@ -43,5 +46,109 @@
       "link_to": "Weft Reversal"
     }
   ],
-  "content": "[{\"id\": \"daily\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Daily Reconciliation\", \"col\": 4}}, {\"id\": \"weft0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Finance Operations\", \"col\": 4}}, {\"id\": \"weft1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Postings\", \"col\": 4}}, {\"id\": \"weft2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Refunds\", \"col\": 4}}, {\"id\": \"weft3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Reallocations\", \"col\": 4}}, {\"id\": \"weft4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Reversals\", \"col\": 4}}]"
+  "links": [
+    {
+      "type": "Card Break",
+      "label": "Setup & Access"
+    },
+    {
+      "type": "Link",
+      "label": "Company Settings",
+      "link_type": "DocType",
+      "link_to": "Weft Company Settings"
+    },
+    {
+      "type": "Link",
+      "label": "M-Pesa Accounts",
+      "link_type": "DocType",
+      "link_to": "Weft M-Pesa Account"
+    },
+    {
+      "type": "Link",
+      "label": "Payment Access",
+      "link_type": "DocType",
+      "link_to": "Weft Payment Access"
+    },
+    {
+      "type": "Link",
+      "label": "Payment References",
+      "link_type": "DocType",
+      "link_to": "Weft Payment Reference"
+    },
+    {
+      "type": "Card Break",
+      "label": "Payments & Investigation"
+    },
+    {
+      "type": "Link",
+      "label": "M-Pesa Transactions",
+      "link_type": "DocType",
+      "link_to": "Weft M-Pesa Transaction"
+    },
+    {
+      "type": "Link",
+      "label": "Verified Receipts",
+      "link_type": "DocType",
+      "link_to": "Weft Verified Receipt"
+    },
+    {
+      "type": "Link",
+      "label": "STK Requests",
+      "link_type": "DocType",
+      "link_to": "Weft STK Request"
+    },
+    {
+      "type": "Link",
+      "label": "Checkout Claims",
+      "link_type": "DocType",
+      "link_to": "Weft Checkout Claim"
+    },
+    {
+      "type": "Link",
+      "label": "Receipt Events",
+      "link_type": "DocType",
+      "link_to": "Weft Receipt Event"
+    },
+    {
+      "type": "Link",
+      "label": "Transaction Checks",
+      "link_type": "DocType",
+      "link_to": "Weft Transaction Check"
+    },
+    {
+      "type": "Card Break",
+      "label": "Daily Reconciliation & Finance"
+    },
+    {
+      "type": "Link",
+      "label": "Reconciliation Runs",
+      "link_type": "DocType",
+      "link_to": "Weft Reconciliation"
+    },
+    {
+      "type": "Link",
+      "label": "Daily Reviews",
+      "link_type": "DocType",
+      "link_to": "Weft Daily Review"
+    },
+    {
+      "type": "Link",
+      "label": "Settlements",
+      "link_type": "DocType",
+      "link_to": "Weft Settlement"
+    },
+    {
+      "type": "Link",
+      "label": "Fee Proposals",
+      "link_type": "DocType",
+      "link_to": "Weft Fee Proposal"
+    },
+    {
+      "type": "Link",
+      "label": "Opening Balances",
+      "link_type": "DocType",
+      "link_to": "Weft Opening Balance"
+    }
+  ],
+  "content": "[{\"id\": \"daily\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Daily Reconciliation\", \"col\": 4}}, {\"id\": \"weft0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Finance Operations\", \"col\": 4}}, {\"id\": \"weft1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Postings\", \"col\": 4}}, {\"id\": \"weft2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Refunds\", \"col\": 4}}, {\"id\": \"weft3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Reallocations\", \"col\": 4}}, {\"id\": \"weft4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Reversals\", \"col\": 4}}, {\"id\": \"card_setup\", \"type\": \"card\", \"data\": {\"card_name\": \"Setup & Access\", \"col\": 4}}, {\"id\": \"card_payments\", \"type\": \"card\", \"data\": {\"card_name\": \"Payments & Investigation\", \"col\": 4}}, {\"id\": \"card_daily\", \"type\": \"card\", \"data\": {\"card_name\": \"Daily Reconciliation & Finance\", \"col\": 4}}]"
 }

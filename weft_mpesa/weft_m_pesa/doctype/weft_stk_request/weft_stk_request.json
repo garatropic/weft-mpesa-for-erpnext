@@ -123,7 +123,7 @@
     },
     {
       "fieldname": "pos_invoice",
-      "label": "Pos invoice",
+      "label": "POS Invoice",
       "fieldtype": "Link",
       "search_index": 1,
       "options": "POS Invoice",
@@ -172,31 +172,43 @@
       "fieldtype": "Link",
       "options": "Customer",
       "read_only": 1
+    },
+    {
+      "fieldname": "section_provider",
+      "label": "Provider tracking",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "section_links",
+      "label": "Linked documents",
+      "fieldtype": "Section Break"
     }
   ],
   "field_order": [
     "company",
     "account",
     "business_code",
-    "invoice",
     "status",
-    "diagnostic",
     "amount_kes",
     "reference",
+    "diagnostic",
+    "section_provider",
     "checkout",
     "merchant",
     "transaction_id",
-    "phone_key",
     "attempts",
     "next_check",
     "last_check",
     "check_result",
+    "phone_key",
+    "section_links",
+    "invoice",
     "pos_invoice",
+    "sales_order",
+    "order_customer",
     "receipt_key",
     "request_token",
     "intent_hash",
-    "sales_order",
-    "order_snapshot",
-    "order_customer"
+    "order_snapshot"
   ]
 }

@@ -8,128 +8,168 @@
       "label": "Company",
       "fieldtype": "Link",
       "search_index": 1,
-      "options": "Company"
+      "options": "Company",
+      "description": "Company this payment access grant applies to."
     },
     {
       "fieldname": "actor",
       "label": "Actor",
       "fieldtype": "Link",
       "search_index": 1,
-      "options": "User"
+      "options": "User",
+      "description": "ERPNext user or dedicated integration account receiving this grant."
     },
     {
       "fieldname": "account",
       "label": "Account",
       "fieldtype": "Link",
       "search_index": 1,
-      "options": "Weft M-Pesa Account"
+      "options": "Weft M-Pesa Account",
+      "description": "M-Pesa Paybill or Buy Goods Till this user may access."
+    },
+    {
+      "fieldname": "column_scope",
+      "fieldtype": "Column Break"
     },
     {
       "fieldname": "profile",
       "label": "Profile",
       "fieldtype": "Link",
       "search_index": 1,
-      "options": "POS Profile"
+      "options": "POS Profile",
+      "description": "Select a POS Profile for counter checkout. Leave blank for Sales Invoices, Sales Orders, finance or daily reconciliation."
     },
     {
       "fieldname": "branch",
       "label": "Branch",
-      "fieldtype": "Data"
+      "fieldtype": "Data",
+      "description": "Optional branch restriction. Must match the account branch for finance and daily grants."
     },
     {
       "fieldname": "identity_type",
       "label": "Identity type",
       "fieldtype": "Select",
-      "options": "Integration\nIndividual"
-    },
-    {
-      "fieldname": "can_view",
-      "label": "Can view",
-      "fieldtype": "Check"
-    },
-    {
-      "fieldname": "can_prompt",
-      "label": "Can prompt",
-      "fieldtype": "Check"
-    },
-    {
-      "fieldname": "can_claim",
-      "label": "Can claim",
-      "fieldtype": "Check"
-    },
-    {
-      "fieldname": "can_approve",
-      "label": "Can approve",
-      "fieldtype": "Check"
-    },
-    {
-      "fieldname": "lookback_minutes",
-      "label": "Lookback minutes",
-      "fieldtype": "Int",
-      "default": "30"
-    },
-    {
-      "fieldname": "allow_split",
-      "label": "Allow split",
-      "fieldtype": "Check",
-      "default": "1"
+      "options": "Integration\nIndividual",
+      "description": "Use Individual for named staff who can approve requests. Use Integration for server API accounts."
     },
     {
       "fieldname": "enabled",
       "label": "Enabled",
       "fieldtype": "Check",
-      "default": "1"
+      "default": "1",
+      "description": "Untick to revoke this grant immediately without deleting history."
     },
     {
-      "fieldname": "can_finance",
-      "label": "Submit and track finance requests",
+      "fieldname": "section_checkout",
+      "label": "Checkout & Prompts",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "can_view",
+      "label": "Can view",
       "fieldtype": "Check",
-      "options": ""
+      "description": "Allow viewing this account and checking payment or STK status."
     },
     {
-      "fieldname": "read_daily",
-      "label": "Read daily reconciliation",
-      "fieldtype": "Check"
+      "fieldname": "can_prompt",
+      "label": "Can prompt",
+      "fieldtype": "Check",
+      "description": "Allow sending STK Push prompts and querying delayed prompt status."
     },
     {
-      "fieldname": "submit_daily",
-      "label": "Submit settlements and fees",
-      "fieldtype": "Check"
+      "fieldname": "can_claim",
+      "label": "Can claim",
+      "fieldtype": "Check",
+      "description": "Allow searching, reserving and matching verified receipts at checkout."
+    },
+    {
+      "fieldname": "can_approve",
+      "label": "Can approve",
+      "fieldtype": "Check",
+      "description": "Allow deciding approval transitions (Individual identities only)."
+    },
+    {
+      "fieldname": "column_checkout",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "lookback_minutes",
+      "label": "Lookback minutes",
+      "fieldtype": "Int",
+      "default": "30",
+      "description": "How many minutes back checkout search can look for unclaimed verified receipts."
+    },
+    {
+      "fieldname": "allow_split",
+      "label": "Allow split",
+      "fieldtype": "Check",
+      "default": "1",
+      "description": "Allow partial M-Pesa payments combined with another tender on the same sale."
     },
     {
       "fieldname": "allow_invoice",
       "label": "Sales Invoice",
       "fieldtype": "Check",
       "default": "1",
-      "depends_on": "eval:!doc.profile"
+      "depends_on": "eval:!doc.profile",
+      "description": "Permit STK prompts and receipt lookups on submitted Sales Invoices."
     },
     {
       "fieldname": "allow_order",
       "label": "Sales Order",
       "fieldtype": "Check",
       "default": "0",
-      "depends_on": "eval:!doc.profile"
+      "depends_on": "eval:!doc.profile",
+      "description": "Explicitly permit STK deposit prompts and history on submitted Sales Orders."
+    },
+    {
+      "fieldname": "section_finance",
+      "label": "Finance & Daily Reconciliation",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "can_finance",
+      "label": "Submit and track finance requests",
+      "fieldtype": "Check",
+      "options": "",
+      "description": "Allow an Integration identity to propose matches, reallocations, refunds or reversals and read its own status."
+    },
+    {
+      "fieldname": "read_daily",
+      "label": "Read daily reconciliation",
+      "fieldtype": "Check",
+      "description": "Allow reading account-wide daily reconciliation summaries, discrepancies and candidates."
+    },
+    {
+      "fieldname": "submit_daily",
+      "label": "Submit settlements and fees",
+      "fieldtype": "Check",
+      "description": "Allow proposing bank settlements and M-Pesa fee entries for staff review in Desk."
     }
   ],
   "field_order": [
     "company",
     "actor",
     "account",
+    "column_scope",
     "profile",
     "branch",
     "identity_type",
+    "enabled",
+    "section_checkout",
     "can_view",
     "can_prompt",
     "can_claim",
     "can_approve",
+    "column_checkout",
     "lookback_minutes",
     "allow_split",
-    "enabled",
+    "allow_invoice",
+    "allow_order",
+    "section_finance",
     "can_finance",
     "read_daily",
-    "submit_daily",
-    "allow_invoice",
-    "allow_order"
+    "submit_daily"
   ],
   "permissions": [
     {
