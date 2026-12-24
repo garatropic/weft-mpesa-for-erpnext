@@ -2,6 +2,8 @@
 
 Weft is a Frappe app for self-hosted ERPNext v15 and v16. Contributions can include clearer instructions, reproducible bug reports, tests or code.
 
+Contribute only material you have the right to share under [AGPL-3.0-only](../LICENSE). Identify third-party material and preserve its license and notices.
+
 ## Start with an issue
 
 1. Find an [open issue](https://github.com/garatropic/weft-mpesa-for-erpnext/issues) in the relevant [milestone](https://github.com/garatropic/weft-mpesa-for-erpnext/milestones). Check its prerequisites and open blockers.

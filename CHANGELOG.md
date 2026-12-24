@@ -1,5 +1,9 @@
 # Weft M-Pesa release notes
 
+## Unreleased
+
+Weft now uses [AGPL-3.0-only](LICENSE). The existing `v1.0.0-beta.1` and `v1.0.0-beta.2` tags remain GPLv3-only. Third-party components keep their own licenses.
+
 ## v1.0.0-beta.2
 
 This prerelease supports self-hosted Frappe and ERPNext v15 and v16. Bench reports `1.0.0b2`. The payment API remains v1.

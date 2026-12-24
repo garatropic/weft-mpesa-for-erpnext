@@ -57,4 +57,10 @@ Confirm that `erpnext` and `weft_mpesa 1.0.0b2` appear in the list.
 
 ---
 
-[All guides](docs/README.md) · [Release notes](CHANGELOG.md) · [API guide](docs/api/README.md) · [Security](SECURITY.md) · [License](LICENSE) · [Garatropic](https://garatropic.com)
+## License
+
+Weft on `main` uses [AGPL-3.0-only](LICENSE). The published Beta 1 and Beta 2 releases retain their original GPLv3-only licenses.
+
+If you modify this version and let people use it over a network, you must prominently offer those users free access to the corresponding source for the version they use. See the [hosting and distribution guide](docs/engineering/delivery.md#hosting-a-modified-version).
+
+[All guides](docs/README.md) · [Release notes](CHANGELOG.md) · [API guide](docs/api/README.md) · [Security](SECURITY.md) · [Garatropic](https://garatropic.com)

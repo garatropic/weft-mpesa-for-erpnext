@@ -12,6 +12,8 @@ from zipfile import ZipFile
 
 from packaging.requirements import Requirement
 
+APP_LICENSE = "AGPL-3.0-only"
+
 LICENSES = {
     "bytegigs-daraja": "Apache-2.0",
     "httpx": "BSD-3-Clause",
@@ -100,7 +102,7 @@ def asset_inventory(archive, revision):
             raise SystemExit(f"Review new asset type and license for {name}")
         assets[name] = dict(
             revision=revision,
-            license="GPL-3.0-only",
+            license=APP_LICENSE,
             notice="LICENSE",
             sha256=checksum,
         )
@@ -173,7 +175,7 @@ def main():
             (out / Path(path).name).write_bytes(archive.read(path))
 
     project = tomllib.loads((out / "pyproject.toml").read_text())["project"]
-    if project["license"] != "GPL-3.0-only":
+    if project["license"] != APP_LICENSE:
         raise SystemExit("Review the changed application license")
     packages = inventory(out, project["dependencies"].copy())
     manifest = dict(

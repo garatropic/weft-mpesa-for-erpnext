@@ -1,5 +1,6 @@
 """Offline checks for the source handoff verifier."""
 
+import tomllib
 import unittest
 from io import BytesIO
 from pathlib import Path
@@ -9,15 +10,24 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from tools.check_delivery import REVIEWED_ASSETS, asset_inventory, inventory
+from weft_mpesa.hooks import app_license
 
 
 class TestDelivery(unittest.TestCase):
+    def test_app_license_matches_package_and_frappe(self):
+        project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
+        self.assertEqual(project["license"], "AGPL-3.0-only")
+        self.assertEqual(app_license, project["license"])
+        self.assertIn(
+            "GNU AFFERO GENERAL PUBLIC LICENSE", Path("LICENSE").read_text().splitlines()[0]
+        )
+
     def test_unreviewed_assets_block_handoff(self):
         with ZipFile(BytesIO(), "w") as archive:
             archive.writestr("weft_mpesa/desk.js", "const demo = true;")
             entry = asset_inventory(archive, "example")["weft_mpesa/desk.js"]
             self.assertEqual(entry["revision"], "example")
-            self.assertEqual(entry["license"], "GPL-3.0-only")
+            self.assertEqual(entry["license"], "AGPL-3.0-only")
             archive.writestr("weft_mpesa/desk.woff", b"unreviewed")
             with self.assertRaises(SystemExit):
                 asset_inventory(archive, "example")

@@ -17,12 +17,18 @@ The tool compares the app files and license in the offline wheel and source arch
 
 1. Match the revision and each SHA-256 digest in the manifest to the delivery files. Check `source.zip` for the app, metadata, version, license, build instructions and Desk assets. Exclude credentials, private data and local plans.
 2. Extract the source in an empty directory. Run `python -m pip wheel --no-deps .`. Check for the app, JSON, JavaScript and license. Reproduce the build with the actual dependencies and run [both smoke tests](testing.md).
-3. Review licenses, upstream notices including Daraja’s NOTICE, local changes and any new fonts, artwork or copied code. Resolve missing provenance, GPL compatibility and source obligations before distribution. The tool cannot provide legal clearance.
+3. Review licenses, upstream notices including Daraja’s NOTICE, local changes and any new fonts, artwork or copied code. Resolve missing provenance, AGPLv3 compatibility and source obligations before distribution. The tool cannot provide legal clearance.
 4. Record the reviewer, revision, recipient build ID, date, build tools, versions, results and resolved questions outside Git. Include matching source, instructions, license, manifest and reviewed notices. Publish the reviewed v1 tag and source before production deployment.
+
+## Hosting a modified version
+
+If you modify Weft and users interact with that version remotely, [AGPLv3 section 13](../../LICENSE) requires a prominent offer of free access to its corresponding source. For example, put a **Source code** link on both the customer payment page and the staff interface. Test access as each user. Supply the exact deployed changes and required build and installation scripts. Keep site secrets and customer records out of the archive.
+
+ERPNext v15 and v16 use GPLv3. Section 13 of [GPLv3](https://spdx.org/licenses/GPL-3.0-only.html) and AGPLv3 permits combining the two. Each part keeps its license. The network requirement applies to the combination, so include the corresponding source of GPLv3 code incorporated into it. An app-only archive may be insufficient. Frappe uses MIT. Preserve its notices when distributing it.
 
 ## Reference inventory
 
-The app and its authored Desk JavaScript are GPL-3.0-only. There are no separate vendored fonts or images in this revision. The following Python 3.12 development resolution is illustrative. Use the generated manifest for the actual delivery.
+The app and its authored Desk JavaScript are AGPL-3.0-only. There are no separate vendored fonts or images in this revision. The following Python 3.12 development resolution is illustrative. Use the generated manifest for the actual delivery.
 
 | Package | Version | Declared license | Files to check |
 | --- | --- | --- | --- |

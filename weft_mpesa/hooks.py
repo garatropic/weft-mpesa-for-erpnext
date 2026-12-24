@@ -2,7 +2,7 @@ app_name = "weft_mpesa"
 app_title = "Weft M-Pesa"
 app_publisher = "Garatropic"
 app_description = "M-Pesa payments and reconciliation for ERPNext"
-app_license = "GPL-3.0-only"
+app_license = "AGPL-3.0-only"
 
 required_apps = ["erpnext"]
 
