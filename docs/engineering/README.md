@@ -18,7 +18,7 @@ Enforce authorization and company scope on the server. Give whitelisted methods 
 
 ## Local development
 
-Use a fresh site on a Bench with matching Frappe and ERPNext major versions. Keep workspace-local benches under `.local/`. Pass the site name explicitly to app, migration, and test commands. Follow the [README](../../README.md) to install or run the smoke tests. For local Desk development, run `bench start` in the Bench directory. Open your test site on port 8000. Press Ctrl+C to stop. Docker Compose is the disposable test runner. It uses the pinned ERPNext and database images in [v15.env](../../tests/smoke/v15.env) and [v16.env](../../tests/smoke/v16.env), with Redis for Frappe's cache and queues. The test network has no external access or published ports.
+Use a fresh site on a Bench with matching Frappe and ERPNext major versions. Keep workspace-local benches under `.local/`. Pass the site name explicitly to app, migration, and test commands. Follow the [installation guide](../../README.md#installation) or [run the smoke tests](testing.md). For local Desk development, run `bench start` in the Bench directory. Open your test site on port 8000. Press Ctrl+C to stop. Docker Compose is the disposable test runner. It uses the pinned ERPNext and database images in [v15.env](../../tests/smoke/v15.env) and [v16.env](../../tests/smoke/v16.env), with Redis for Frappe's cache and queues. The test network has no external access or published ports.
 
 ## Testing and review
 
@@ -62,7 +62,7 @@ Run `node --test tests/order_prompt.test.cjs` to check the Desk retry behavior w
 
 The disposable smoke runner finishes with a committed two-worker race, a replay query count check and an offline HTTP test of generated callback routes. Keep that step on the disposable smoke site. The ordinary app tests roll back their own changes.
 
-The two [smoke commands](../../README.md#try-it-without-safaricom-credentials) create isolated Compose projects. Each run installs and migrates a disposable site, initializes ERPNext with synthetic data and runs the app suite. A failing exit, failure summary or empty run fails the check. The exit trap removes only that project's containers and volumes. If interrupted before cleanup, use the exact project name from the run log with the corresponding environment file.
+The two [smoke commands](testing.md) create isolated Compose projects. Each run installs and migrates a disposable site, initializes ERPNext with synthetic data and runs the app suite. A failing exit, failure summary or empty run fails the check. The exit trap removes only that project's containers and volumes. If interrupted before cleanup, use the exact project name from the run log with the corresponding environment file.
 
 ```sh
 docker compose -p "$SMOKE_PROJECT" --env-file tests/smoke/v15.env -f tests/smoke/compose.yaml down --volumes --remove-orphans

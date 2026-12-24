@@ -16,7 +16,7 @@ The tool compares the app files and license in the offline wheel and source arch
 ## Before sending the build
 
 1. Match the revision and each SHA-256 digest in the manifest to the delivery files. Check `source.zip` for the app, metadata, version, license, build instructions and Desk assets. Exclude credentials, private data and local plans.
-2. Extract the source in an empty directory. Run `python -m pip wheel --no-deps .`. Check for the app, JSON, JavaScript and license. Reproduce the build with the actual dependencies and run [both smoke tests](../../README.md#try-it-without-safaricom-credentials).
+2. Extract the source in an empty directory. Run `python -m pip wheel --no-deps .`. Check for the app, JSON, JavaScript and license. Reproduce the build with the actual dependencies and run [both smoke tests](testing.md).
 3. Review licenses, upstream notices including Daraja’s NOTICE, local changes and any new fonts, artwork or copied code. Resolve missing provenance, GPL compatibility and source obligations before distribution. The tool cannot provide legal clearance.
 4. Record the reviewer, revision, recipient build ID, date, build tools, versions, results and resolved questions outside Git. Include matching source, instructions, license, manifest and reviewed notices. Publish the reviewed v1 tag and source before production deployment.
 

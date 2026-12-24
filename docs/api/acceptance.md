@@ -1,6 +1,6 @@
 # Shared payments acceptance checklist
 
-Run the [v15 and v16 checks](../../README.md#try-it-without-safaricom-credentials) on disposable sites with invented data. Then repeat the tasks below as the cashier, reviewer or administrator who will use them. Record what passed and what still needs a test.
+Run the [v15 and v16 checks](../engineering/testing.md) on disposable sites with invented data. Then repeat the tasks below as the cashier, reviewer or administrator who will use them. Record what passed and what still needs a test.
 
 | Journey | Automated tests | Operator checks |
 | --- | --- | --- |

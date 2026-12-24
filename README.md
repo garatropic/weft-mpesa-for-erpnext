@@ -2,80 +2,47 @@
 
 <img align="right" src="weft_mpesa/public/images/weft-w.svg" alt="Weft" width="112">
 
-**Accounting-grade Safaricom M-Pesa for ERPNext.** Connect Paybills and Buy Goods Tills to native ERPNext ledgers—from POS counters and STK Push prompts to daily reconciliation, bank settlements, and finance approvals.
+Accept M-Pesa payments through a Safaricom Paybill or Buy Goods Till and see which sales and invoices they cover in ERPNext. Cashiers can check a receipt at the counter, sales teams can send a payment link, and finance teams can match the day’s payments to an M-Pesa statement.
 
-Built by [Garatropic](https://garatropic.com) · Self-hosted ERPNext **v15 & v16** · Python **>= 3.11** · Kenyan shillings (KES) · [GPL-3.0-only](LICENSE)
+Weft supports Kenyan shillings (KES) on self-hosted ERPNext **v15 and v16**.
 
-> **Beta 2.** New sites and upgrades default to sandbox. [Payment links, reports and production setup](docs/engineering/v1.md) require separate configuration. Provider and finance acceptance are still outstanding.
-
-[Why Weft?](#why-weft) · [Capabilities](#what-it-covers-in-erpnext) · [Configurable Rules](#configurable-payment-rules) · [API & Extensions](#integrate-with-your-checkout-or-companion-app) · [Try It](#try-it-in-minutes-without-safaricom-credentials) · [Install](#installation) · [Guides](docs/README.md)
-
-## Why Weft?
-
-Most M-Pesa integrations trust a single webhook, double-post on retries, or leave finance teams reconciling spreadsheets by hand. Weft is built for real accounting teams and the developers who support them:
-
-- **No unverified posting** — Every payment moves through three distinct stages: **Reported → Independently Verified → Posted**. A callback, STK acknowledgment, or CSV import alone never marks an invoice paid.
-- **100% native ERPNext accounting** — Creates standard ERPNext **Payment Entries**, POS payment rows, Internal Transfers, and Journal Entries. No shadow ledger; works seamlessly with ERPNext Bank Reconciliation and Payment Reconciliation.
-- **Safe under concurrency and retries** — Idempotency keys, database locks, and reservation ownership stop two POS counters from claiming the same receipt and ensure duplicate callbacks produce one ledger outcome.
-- **Built for both counters and finance** — Cashiers claim verified receipts at POS; sales teams trigger STK Push from Sales Invoices and Sales Orders; finance closes the day in **Daily Reconciliation** and **Finance Operations**.
-- **Configurable, not hardcoded** — Control partial payments, customer credit vs. FIFO, overpayments, and single/maker-checker/multi-stage approvals per company or per M-Pesa account.
-- **API-first and extensible** — Power your own web or mobile checkout with the same idempotent v1 HTTP API that drives ERPNext POS, or extend posting with companion app hooks.
+> **Beta 2 is for evaluation.** Use sample data on a separate test site. New installations and upgrades default to sandbox. Live collections and outbound refunds require [separate setup and approval](docs/engineering/v1.md#review-production-capabilities-separately). Provider validation and finance sign-off are still pending.
 
 ## What it covers in ERPNext
 
-| Area | What Weft does |
+| I want to… | Where to start |
 | --- | --- |
-| **Point of Sale (POS)** | Cashiers search, reserve, and apply verified M-Pesa receipts to native POS payment rows. Two counters cannot claim the same receipt. |
-| **STK Push** | Staff send phone payment prompts from a Sales Invoice, [Sales Order](docs/product/order-advances.md), or POS draft and query delayed status. |
-| **Native posting** | Creates native ERPNext **Payment Entries** (after verification or after approval) and links them back to the verified receipt. |
-| **Reconciliation** | Imports M-Pesa CSV statements or syncs Daraja Pull Transactions, flags missing or conflicting receipts, and feeds [Daily Reconciliation](docs/engineering/reconciliation.md#review-a-day). |
-| **Settlements & fees** | Posts approved M-Pesa-to-bank transfers (Internal Transfer Payment Entry) and M-Pesa fee Journal Entries, and tracks [bank allocations](docs/product/settlements.md). |
-| **Finance operations** | Links manual entries, previews and applies invoice reallocations, and tracks [refunds and external reversals](docs/product/refunds.md) in [Finance Operations](docs/product/finance-operations.md). |
+| Take payment at the counter | Choose **M-Pesa** on the draft sale. Enter the customer’s receipt code and choose **Use payment**, or choose **Send STK Push** to send a prompt to their phone. [Checkout guide](docs/engineering/posting.md#take-a-payment-at-checkout) |
+| Collect a deposit | Share a private link from a **Payment Request** for an invoice, or [take an advance on a Sales Order](docs/product/order-advances.md). [Payment link guide](docs/engineering/v1.md#collect-an-invoice-deposit) |
+| Find a missing payment | Open **Weft M-Pesa Account → Transactions** and search for the receipt code. If the customer received a prompt but has no receipt, [check the request](docs/engineering/posting.md#check-an-unanswered-stk-request) before asking them to pay again. |
+| Close the day | Compare receipts with the statement in [Daily Reconciliation](docs/engineering/reconciliation.md#review-a-day). Review unmatched payments, then [record bank transfers and fees](docs/product/settlements.md). |
+| Correct a payment | Use [Finance Operations](docs/product/finance-operations.md) to review where the money went, preview a correction or [handle a refund](docs/product/refunds.md). |
+| Review several Paybills or Tills | Open **M-Pesa Operations** to find unresolved payments. Use **M-Pesa Analytics** to [review reports by account or branch](docs/engineering/v1.md#review-multiple-accounts). |
 
-## Configurable payment rules
+## Has the customer paid?
 
-Configure rules per company in **Weft Company Settings** and override them per **Weft M-Pesa Account**:
+A customer receives a link for a **KES 6,000 deposit** on a **KES 10,000 invoice**. Your company allows partial payments, so they pay **KES 2,000**. They don’t need a payment plan.
 
-| Setting | Options (default first) |
+| Payment status | What you’ll see |
 | --- | --- |
-| **Channels** | C2B (`Enabled` / `Disabled`), STK Push (`Enabled` / `Disabled`) |
-| **Partial payments** | `Accept` or `Reject` — no payment plan is required |
-| **Customer references** | `Disabled`, `Credit`, or `FIFO` (`Posting date` / `Due date`) |
-| **Overpayments** | `Credit` or `Reject` |
-| **New payment on a settled invoice** | `Reject` or `Advance` |
-| **Posting** | `After verification` or `Review first` |
-| **Approval workflow** | `Maker-checker`, `Single approver`, `Multi-stage`, or `Custom workflow` |
+| **Reported** | Weft has received a payment report. The invoice still shows KES 10,000 outstanding. Wait for verification. |
+| **Verified** | Independent evidence confirms the KES 2,000 payment. The customer can pay up to KES 4,000 more through the link while the first payment awaits posting. |
+| **Posted** | ERPNext has recorded the KES 2,000 payment. The invoice now shows KES 8,000 outstanding. |
 
-For worked examples of invoice vs. customer references (such as a KES 6,000 partial payment against a KES 10,000 invoice), see [payment allocation](docs/product/payment-allocation.md).
+When the full deposit posts, ERPNext marks the **Payment Request** as paid. The customer still owes **KES 4,000** on the invoice. Your company decides whether the same link can collect that balance. [See how payment rules work](docs/product/payment-allocation.md).
 
-## Integrate with your checkout or companion app
+## Try Weft with your team
 
-- **HTTP API v1** — Call `/api/method/weft_mpesa.api.v1.*` with Frappe token auth (`Authorization: token key:secret`) or a Desk session. Scope each user or integration with **Weft Payment Access** and pass an `idempotency_key` (or `key`) on every POST for safe retries. Explore the [API guide](docs/api/README.md), [OpenAPI spec](docs/api/openapi.json), and [Postman collection](docs/api/weft.postman_collection.json), or test calls directly in Desk via **Weft Company Settings → Developer → API explorer**.
-- **Companion app hooks** — Attach `weft_payment_rules` hooks to narrow posting dimensions (Cost Center / Project) or plug in customer confirmation delivery adapters. See [extensions and confirmations](docs/api/extensions.md).
-- **Daraja requirements** — Check which Safaricom services a Paybill or Buy Goods Till needs in the [Daraja account matrix](docs/product/daraja-accounts.md).
-
-## Try it in minutes without Safaricom credentials
-
-From the repository root, run the 116 offline policy and Daraja adapter tests in under a second:
-
-```sh
-python tests/unit.py
-```
-
-To spin up a disposable ERPNext site, run migrations, execute the full app suite, and tear down cleanly (requires Docker Compose), choose your ERPNext version:
-
-```sh
-bash tests/smoke/run.sh v15
-bash tests/smoke/run.sh v16
-```
-
-To run the six Playwright Desk journeys or inspect CI coverage, see the [local test guide](docs/engineering/testing.md).
+1. Ask your ERPNext administrator to [install Weft](#installation) on a test site, [save a test account](docs/product/paybill-setup.md#1-prepare-the-company) and [give your team access](docs/api/README.md#setup).
+2. As an **Accounts Manager**, [import a sample statement](docs/engineering/reconciliation.md#try-a-statement-import) without Safaricom credentials. Look for receipt `SAMPLE001` in **Transactions**. It should show **Reported**, with no change to the ledger.
+3. Import the same file again. Weft should skip both rows. When you’re ready to try phone prompts, [connect a sandbox Paybill or Till](docs/product/paybill-setup.md).
 
 ## Installation
 
-Choose a tag from [GitHub Releases](https://github.com/garatropic/weft-mpesa-for-erpnext/releases). **If the beta is not listed yet**, use the disposable test runners above.
+<details>
+<summary>For ERPNext administrators — install Beta 2 on a test site</summary>
 
-Start in a Bench with matching Frappe and ERPNext major versions. Replace `weft.localhost` with your test site. For an existing installation, follow the [upgrade and recovery guide](docs/engineering/operations.md).
+Use matching Frappe and ERPNext versions on a self-hosted Bench. Replace `weft.localhost` with your test site. If Weft is already installed, follow the [upgrade and recovery guide](docs/engineering/operations.md).
 
 ```sh
 bench get-app --branch v1.0.0-beta.2 https://github.com/garatropic/weft-mpesa-for-erpnext.git
@@ -84,12 +51,10 @@ bench --site weft.localhost migrate
 bench --site weft.localhost list-apps
 ```
 
-Confirm `erpnext` and `weft_mpesa 1.0.0b2` appear in the output. For local development, run `bench start` and open your site on port 8000. Next, [import a sample statement](docs/engineering/reconciliation.md#try-a-statement-import) or [connect a Safaricom sandbox account](docs/product/paybill-setup.md).
+Confirm that `erpnext` and `weft_mpesa 1.0.0b2` appear in the list.
 
-## Contributing
-
-Issues and pull requests are welcome. Start with an [open issue](https://github.com/garatropic/weft-mpesa-for-erpnext/issues) or read the [contributing guide](docs/CONTRIBUTING.md) for local checks and pull request guidelines.
+</details>
 
 ---
 
-[Garatropic](https://garatropic.com) · [All guides](docs/README.md) · [DocTypes](docs/doctypes.md) · [Engineering handbook](docs/engineering/README.md) · [Release notes](CHANGELOG.md) · [Security](SECURITY.md) · [Release scope](docs/product/PRD.md#release-scope)
+[All guides](docs/README.md) · [Release notes](CHANGELOG.md) · [API guide](docs/api/README.md) · [Security](SECURITY.md) · [License](LICENSE) · [Garatropic](https://garatropic.com)
