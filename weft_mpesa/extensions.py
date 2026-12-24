@@ -3,8 +3,7 @@
 import frappe
 
 from .configuration import authorized
-
-DIMENSIONS = {"cost_center": "Cost Center", "project": "Project"}
+from .policies.dimensions import DIMENSIONS, valid_dimensions
 
 
 def dimensions(company, customer, receipt, invoice):
@@ -16,11 +15,9 @@ def dimensions(company, customer, receipt, invoice):
             )
         except Exception:
             return None
-        if not isinstance(values, dict) or not values.keys() <= DIMENSIONS.keys():
+        if not valid_dimensions(values, result):
             return None
         for field, name in values.items():
-            if not isinstance(name, str) or not name or result.get(field, name) != name:
-                return None
             try:
                 record = authorized(DIMENSIONS[field], name, lock=True)
             except (frappe.DoesNotExistError, frappe.PermissionError):

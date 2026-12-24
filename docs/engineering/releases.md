@@ -27,7 +27,7 @@ For a new release, replace `--dry-run` with `--prepare` to update the version on
 
 ## Verify the candidate
 
-1. Run the [foundation and Bench checks](README.md#testing-and-review) on the exact revision. Run `python -m unittest discover -s tests`. Verify lint and both Bench jobs on GitHub. Check the new tag is unused locally and remotely.
+1. Run the [foundation and Bench checks](README.md#testing-and-review) on the exact revision. Run `python -m unittest discover -s tests`. Run `python tools/release.py --check-ci` from a clean checkout with GitHub CLI authenticated. It checks the current commit without creating a tag. Verify Lint, ERPNext v15, ERPNext v16, Desk v15 and Desk v16 on GitHub. Use the [test guide](testing.md) to reproduce failures. Check the new tag is unused locally and remotely.
 2. In a disposable clone, tag the candidate locally. Use the tagged source for fresh installations and [upgrades](operations.md) on v15 and v16. Compare receipt IDs, pending approvals, retries, mappings, credentials, custom workflows and opening balances. Replaying a receipt must leave one Payment Entry.
 3. For each test site, run the following with a new ignored output directory. Bench must be available on PATH.
 

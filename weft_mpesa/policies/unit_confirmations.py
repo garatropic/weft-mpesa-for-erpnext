@@ -28,3 +28,27 @@ class ConfirmationTests(TestCase):
         )
         self.assertEqual(check_delay({"sms": "Failed", "email": "Accepted"}, 5), 5)
         self.assertIsNone(check_delay({"sms": "Delivered", "email": "Disabled"}, 1))
+
+
+class DeliveryTests(TestCase):
+    def test_companion_action_does_not_enable_customer_contact(self):
+        self.assertEqual(initial_states(DEFAULTS, True), {"sms": "Disabled", "extension": "Queued"})
+
+    def test_enabled_channels_are_independent(self):
+        policy = dict(DEFAULTS, notifications_email="On", notifications_whatsapp="On")
+        self.assertEqual(
+            initial_states(policy, False),
+            {"sms": "Disabled", "email": "Queued", "whatsapp": "Queued"},
+        )
+
+    def test_missing_invoice_balance_cannot_imply_settlement(self):
+        with self.assertRaises(ValueError):
+            message("Sample", Decimal(150), "R1", "INV1", None, Decimal(0))
+
+    def test_unallocated_receipt_does_not_claim_invoice_payment(self):
+        text = message("Sample", Decimal("12.50"), "R1", None, None, Decimal("12.50"))
+        self.assertIn("Credit KES 12.50", text)
+        self.assertNotIn("Invoice", text)
+
+    def test_confirmed_failure_can_retry_before_limit(self):
+        self.assertEqual(next_status("Failed", 2), "Failed")

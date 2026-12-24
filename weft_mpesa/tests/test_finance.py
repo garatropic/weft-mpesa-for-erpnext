@@ -11,7 +11,7 @@ from weft_mpesa.daraja.evidence import Receipt
 from weft_mpesa.finance import accounting
 from weft_mpesa.receipts import verify_and_store
 
-from .fixtures import company, mode, paybill, sales_documents, settings
+from .fixtures import company, mode, paybill, sales_document, settings
 
 
 class TestFinance(unittest.TestCase):
@@ -21,7 +21,7 @@ class TestFinance(unittest.TestCase):
         self.company = company("FN")
         self.settings = settings(self.company, approval_policy="Single approver")
         self.bill = paybill(self.company, mode(self.company))
-        self.customer, self.invoice, _ = sales_documents(self.company)
+        self.customer, self.invoice = sales_document(self.company)
         self.invoice.submit()
         alias = frappe.get_doc(
             doctype="Weft Payment Reference",
@@ -38,27 +38,12 @@ class TestFinance(unittest.TestCase):
             "Payment Entry", frappe.db.get_value("Weft Posting", self.key, "entry")
         )
 
-    def test_advance(self):
-        self.assertEqual(accounting.credit(self.entry), 200)
-        accounting.pay(self.entry, self.bill, Decimal(120), "REF1", today())
-        self.assertEqual(accounting.credit(self.entry), 80)
-
     def test_return(self):
         note = make_sales_return(self.invoice.name)
         note.update_outstanding_for_self = 1
         note.insert().submit()
         accounting.pay(self.entry, self.bill, Decimal(125), "REF2", today(), note.name)
         self.assertEqual(note.reload().outstanding_amount, -375)
-
-    def test_reallocation(self):
-        accounting.reallocate(self.entry, {self.invoice.name: Decimal(350)})
-        self.assertEqual(self.invoice.reload().outstanding_amount, 150)
-        self.assertEqual(accounting.credit(self.entry), 350)
-
-    def test_reversal(self):
-        accounting.reallocate(self.entry, {})
-        accounting.pay(self.entry, self.bill, Decimal(700), "REV1", today())
-        self.assertEqual(self.invoice.reload().outstanding_amount, 500)
 
     def act(self, result, action, **data):
         from weft_mpesa.finance import service
@@ -115,6 +100,7 @@ class TestFinance(unittest.TestCase):
         )
         self.assertEqual(self.act(result, "Approve")["status"], "Completed")
         self.assertEqual(self.invoice.reload().outstanding_amount, 150)
+        self.assertEqual(accounting.credit(self.entry.reload()), 350)
 
     def test_reversal_review(self):
         from weft_mpesa.finance import service
@@ -159,14 +145,21 @@ class TestFinance(unittest.TestCase):
         proof = self.proof()
         frappe.db.set_value(self.settings.doctype, self.settings.name, "manual_verification", 1)
         checker = operator("checker", scope=self.company)
-        for amount, code in (("120", "RETURN1"), ("80", "RETURN2")):
+        self.assertEqual(accounting.credit(self.entry), 200)
+        for amount, code, remaining in (("120", "RETURN1", 80), ("80", "RETURN2", 0)):
             result = self.refund(proof, "request-" + code, amount)
             self.act(result, "Approve")
             frappe.set_user(checker.name)
             self.act(result, "Confirm recipient", number="254700000001", proof=proof)
             frappe.set_user("Administrator")
             self.act(result, "Start execution", recipient="254700000001")
-            self.act(result, "Report transfer", code=code, event_date=today())
+            reported = self.act(result, "Report transfer", code=code, event_date=today())
+            self.assertEqual(
+                str(
+                    frappe.db.get_value("Weft Refund Request", reported["request_id"], "event_date")
+                ),
+                today(),
+            )
             details = dict(
                 proof=proof,
                 original="FINPAY1",
@@ -183,7 +176,7 @@ class TestFinance(unittest.TestCase):
             frappe.set_user(checker.name)
             self.assertEqual(self.act(result, "Verify", **details)["status"], "Completed")
             frappe.set_user("Administrator")
-        self.assertEqual(self.entry.reload().unallocated_amount, 0)
+            self.assertEqual(accounting.credit(self.entry.reload()), remaining)
         cash = frappe.get_all(
             "GL Entry",
             filters=dict(
@@ -278,15 +271,6 @@ class TestFinance(unittest.TestCase):
         frappe.set_user(user.name)
         with self.assertRaises(frappe.PermissionError):
             finance.status("refund", result["request_id"])
-
-    def test_queue(self):
-        from weft_mpesa.finance import desk
-
-        self.assertEqual(desk.context("Payment Entry", self.entry.name)["receipt"], self.key)
-        self.assertEqual(len(desk.queue(dict(search="FINPAY1"))), 1)
-        self.assertEqual(len(desk.queue({})), 0)
-        self.refund(self.proof())
-        self.assertEqual(desk.queue({})[0]["kind"], "Weft Refund Request")
 
     def test_conflict(self):
         from weft_mpesa.finance import service
@@ -570,7 +554,11 @@ class TestFinance(unittest.TestCase):
                 return len(rows), queries.call_count
 
         proof = self.proof()
+        self.assertEqual(desk.context("Payment Entry", self.entry.name)["receipt"], self.key)
+        self.assertEqual(len(desk.queue(dict(search="FINPAY1"))), 1)
+        self.assertEqual(len(desk.queue({})), 0)
         self.refund(proof, "refund-small", "1")
+        self.assertEqual(desk.queue({})[0]["kind"], "Weft Refund Request")
         desk.queue(dict(company=self.company.name))
         count, small = measure()
         self.assertEqual(count, 1)

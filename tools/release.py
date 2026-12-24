@@ -93,9 +93,8 @@ def check_ci(remote, revision):
         and c["app"]["slug"] == "github-actions"
         and c["head_sha"] == revision
     }
-    if not {"ERPNext v15", "ERPNext v16", "Lint"} <= passed or any(
-        c["conclusion"] != "success" for c in checks
-    ):
+    required = {"ERPNext v15", "ERPNext v16", "Lint", "Desk v15", "Desk v16"}
+    if not required <= passed or any(c["conclusion"] != "success" for c in checks):
         raise SystemExit("Missing or failing checks on this commit")
 
 
@@ -173,12 +172,22 @@ def main():
     mode.add_argument("--dry-run", action="store_true", help="preview only (default)")
     mode.add_argument("--prepare", action="store_true")
     mode.add_argument("--verify", action="store_true")
+    mode.add_argument(
+        "--check-ci", action="store_true", help="Check this commit on GitHub without publishing"
+    )
     mode.add_argument("--publish-approved-sha")
     parser.add_argument("--site")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     if run("git", "status", "--porcelain"):
         parser.error("Use a clean checkout")
+    if args.check_ci:
+        if args.next or args.site or args.out:
+            parser.error("--check-ci checks only the current commit")
+        revision = run("git", "rev-parse", "HEAD")
+        check_ci(f"repos/{REPO}", revision)
+        print(f"CI passed for {revision}")
+        return
     current = Version(re.fullmatch(r'__version__ = "([^"]+)"\s*', SOURCE.read_text())[1])
     try:
         version = target(current, args.next) if args.next else current

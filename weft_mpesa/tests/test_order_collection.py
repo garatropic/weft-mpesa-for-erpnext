@@ -11,7 +11,7 @@ from weft_mpesa.controls import ACCESS
 from weft_mpesa.daraja.express import Prompt
 from weft_mpesa.order_balance import ORDER, REQUEST, remaining
 
-from .fixtures import company, mode, paybill, sales_documents, settings
+from .fixtures import company, mode, paybill, sales_document, settings
 
 
 class TestOrderCollection(unittest.TestCase):
@@ -64,7 +64,7 @@ class TestOrderCollection(unittest.TestCase):
         self.assertFalse(activation.active(bill, self.config))
 
     def prepare(self):
-        _, _, order = sales_documents(self.owner, "-ORDER")
+        _, order = sales_document(self.owner, "Sales Order", "-ORDER")
         order.items[0].qty = 5
         order.items[0].rate = 100
         order.items[0].price_list_rate = 100
@@ -249,24 +249,6 @@ class TestOrderCollection(unittest.TestCase):
                 activation_tests.run(self.bill.name, version, "simulation")
         self.assertIn("simulation", activation.summary(self.bill.reload(), self.config)["missing"])
 
-    def test_order_advance(self):
-        self.prepare()
-        posting.process(self.receipt)
-        posting.process(self.receipt)
-        self.assertEqual(self.order.reload().advance_paid, 200)
-        self.assertEqual(remaining(self.order), 300)
-        self.assertEqual(stk.status(self.key)["status"], "Paid")
-        self.assertEqual(frappe.db.count("Payment Entry", dict(reference_no="ORDTEST11")), 1)
-        args = (ORDER, self.order.name, self.bill.name, self.receipt)
-        self.assertTrue(payments.get_receipt(*args).entry)
-        original = frappe.has_permission
-
-        def restricted(doctype, *args, **kwargs):
-            return doctype != "Payment Entry" and original(doctype, *args, **kwargs)
-
-        with patch.object(frappe, "has_permission", side_effect=restricted):
-            self.assertIsNone(payments.get_receipt(*args).entry)
-
     def test_cancelled(self):
         self.prepare()
         self.order.cancel()
@@ -302,6 +284,21 @@ class TestOrderCollection(unittest.TestCase):
 
         self.prepare()
         posting.process(self.receipt)
+        posting.process(self.receipt)
+        self.assertEqual(self.order.reload().advance_paid, 200)
+        self.assertEqual(remaining(self.order), 300)
+        self.assertEqual(stk.status(self.key)["status"], "Paid")
+        self.assertEqual(frappe.db.count("Payment Entry", dict(reference_no="ORDTEST11")), 1)
+        args = (ORDER, self.order.name, self.bill.name, self.receipt)
+        self.assertTrue(payments.get_receipt(*args).entry)
+        original = frappe.has_permission
+
+        def restricted(doctype, *args, **kwargs):
+            return doctype != "Payment Entry" and original(doctype, *args, **kwargs)
+
+        with patch.object(frappe, "has_permission", side_effect=restricted):
+            self.assertIsNone(payments.get_receipt(*args).entry)
+
         invoice = make_sales_invoice(self.order.name)
         invoice.set_advances()
         invoice.insert()

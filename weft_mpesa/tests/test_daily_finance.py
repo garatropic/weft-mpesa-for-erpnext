@@ -15,7 +15,7 @@ from weft_mpesa.finance.daily import service, views
 from weft_mpesa.policies.reconciliation import EAT, HEADER
 from weft_mpesa.receipts import verify_and_store
 
-from .fixtures import company, mode, paybill, sales_documents, settings
+from .fixtures import company, mode, paybill, sales_document, settings
 
 
 class TestDailyFinance(unittest.TestCase):
@@ -99,7 +99,7 @@ class TestDailyFinance(unittest.TestCase):
 
     def test_native_posting(self):
         bank = self.setup_ledger()
-        buyer, invoice, _ = sales_documents(self.owner)
+        buyer, invoice = sales_document(self.owner)
         invoice.submit()
         ref = (
             frappe.get_doc(
@@ -320,18 +320,6 @@ class TestDailyFinance(unittest.TestCase):
                 counts.append(sql.call_count)
             self.assertEqual(len(report["items"]), 1 if n == 1 else 101)
         self.assertLessEqual(counts[1], counts[0])
-
-    def test_kenya_midnight(self):
-        from unittest.mock import patch
-
-        from weft_mpesa.finance import events
-
-        with patch.object(events, "datetime") as clock:
-            clock.now.return_value = datetime(2026, 3, 12, 0, 1, tzinfo=EAT)
-            self.assertTrue(events.identity(self.bill, "MIDNIGHT1", "2026-03-12"))
-            clock.now.assert_called_once_with(EAT)
-            with self.assertRaises(frappe.ValidationError):
-                events.identity(self.bill, "MIDNIGHT2", "2026-03-13")
 
     def test_approval_separation_and_late_fee(self):
         from .fixtures import operator

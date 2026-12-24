@@ -7,8 +7,8 @@ import frappe
 from werkzeug.wrappers import Request
 
 from weft_mpesa import callbacks
-from weft_mpesa.daraja.test_transaction_status import sample
 from weft_mpesa.daraja.transaction_status import Acknowledgment
+from weft_mpesa.daraja.unit_transaction_status import sample
 from weft_mpesa.status_checks import CHECK, verify_transaction
 
 from .fixtures import company, mode, operator, paybill, settings

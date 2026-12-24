@@ -22,7 +22,7 @@ Use a fresh site on a Bench with matching Frappe and ERPNext major versions. Kee
 
 ## Testing and review
 
-Run both smoke environments for changes to package metadata, hooks, migrations, or version-sensitive Frappe integrations. [GitHub Actions](../../.github/workflows/bench-smoke.yml) runs both commands on pushes and pull requests unless every changed file is Markdown or under `docs/`. Mixed changes still run both checks. To test a docs-only revision, choose **Run workflow** in GitHub Actions. The checks install and migrate the app on clean synthetic sites.
+Start with the [local test guide](testing.md). Run both smoke environments for changes to package metadata, hooks, migrations or version-sensitive Frappe integrations. [GitHub Actions](../../.github/workflows/bench-smoke.yml) checks pull requests and main. The browser suite covers v16 on pull requests and both versions on main and manual runs.
 
 Add focused Frappe tests for safe retries, permissions, accounting results, and failure recovery. Use `bench --site <test-site> run-tests --app weft_mpesa` for the app suite on a disposable test site. Keep real provider calls out of automated tests. For a changed Desk flow, verify it as the affected user on a supported version. [Frappe testing](https://docs.frappe.io/framework/user/en/testing)
 
@@ -36,7 +36,7 @@ See the [isolated pilot restore checklist](restore.md) for baseline capture and 
 
 Keep client backups, files, site configuration, and keys in restricted local storage outside the app package. Use ignored `.local/` for workspace-local runtime data. Restore into separate disposable environments with outbound access blocked and scheduler, email, and live payment calls disabled. Use a separate synthetic site for provider sandbox calls. Use synthetic fixtures in Git and CI, and sanitize any test evidence shared outside the restore environment.
 
-Develop in the private repository. The first production target is self-hosted Bench. Before sending a covered build to a client, check the applicable license terms and matching source delivery. Audit repository history, discussion, artifacts, and logs before making it public. Publish the reviewed v1 source and tag before production deployment.
+The first production target is self-hosted Bench. Before sending a covered build to a client, check the applicable license terms and matching source delivery. Audit changes, release artifacts and logs before sharing them. Publish the reviewed v1 source and tag before production deployment.
 
 ## Foundation checks
 
@@ -47,7 +47,7 @@ python -m pip install -e . ruff==0.17.8 mypy==2.5.0 pip-audit==2.10.1
 ruff format --check weft_mpesa
 ruff check weft_mpesa
 mypy
-python -m unittest weft_mpesa.policies.test_confirmations weft_mpesa.policies.test_checkout weft_mpesa.policies.test_allocation weft_mpesa.policies.test_references weft_mpesa.daraja.test_client weft_mpesa.daraja.test_callbacks weft_mpesa.daraja.test_callback_urls weft_mpesa.daraja.test_transaction_status weft_mpesa.daraja.test_pull weft_mpesa.daraja.test_express
+python tests/unit.py
 pip-audit
 git clone https://github.com/frappe/semgrep-rules.git .local/semgrep-rules
 git -C .local/semgrep-rules checkout 81a6e3d47a328249e8ddf04c586e493dd5553002

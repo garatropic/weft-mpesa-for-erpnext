@@ -12,7 +12,7 @@ from weft_mpesa import callbacks
 from weft_mpesa.daraja.evidence import Receipt, Verdict
 from weft_mpesa.receipts import verify_c2b_notice
 
-from .fixtures import company, mode, paybill, sales_documents, settings
+from .fixtures import company, mode, paybill, sales_document, settings
 
 INBOX = "Weft Sandbox Notice"
 
@@ -77,7 +77,7 @@ class TestSandboxCallbacks(unittest.TestCase):
         self.assertFalse(frappe.db.exists(INBOX, dict(transaction_id=self.data["TransID"])))
 
     def test_validation(self):
-        buyer, invoice, _ = sales_documents(self.owner)
+        buyer, invoice = sales_document(self.owner)
         invoice.submit()
         ref = frappe.get_doc(
             dict(
@@ -112,7 +112,7 @@ class TestSandboxCallbacks(unittest.TestCase):
 
     def test_foreign_company_reference_cannot_authorize_validation(self):
         other = company("D")
-        buyer, invoice, _ = sales_documents(other)
+        buyer, invoice = sales_document(other)
         invoice.submit()
         ref = frappe.get_doc(
             dict(

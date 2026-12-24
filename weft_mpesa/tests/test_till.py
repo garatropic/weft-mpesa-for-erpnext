@@ -13,7 +13,7 @@ from weft_mpesa.policies.reconciliation import HEADER
 from weft_mpesa.reconciliation import RUN, import_statement
 from weft_mpesa.routing import credentials_for, preview
 
-from .fixtures import company, mode, paybill, sales_documents, settings
+from .fixtures import company, mode, paybill, sales_document, settings
 
 
 class TestTill(unittest.TestCase):
@@ -55,7 +55,7 @@ class TestTill(unittest.TestCase):
     )
     @patch("weft_mpesa.stk_service.request_prompt", return_value=Prompt("Pending", "CHK1", "MID1"))
     def test_invoice(self, provider, *_):
-        _, invoice, _order = sales_documents(self.owner)
+        _, invoice = sales_document(self.owner)
         invoice.submit()
         args = (invoice.name, self.till.name, "0700000000", 1)
         with patch.object(frappe.db, "commit"):
@@ -76,7 +76,7 @@ class TestTill(unittest.TestCase):
         return_value={"stk": "https://erp.example.org/stk"},
     )
     def test_early_callback(self, *_):
-        _, invoice, _order = sales_documents(self.owner)
+        _, invoice = sales_document(self.owner)
         invoice.submit()
 
         def provider(*args):
@@ -102,7 +102,7 @@ class TestTill(unittest.TestCase):
 
         from weft_mpesa import stk_recovery
 
-        _, invoice, _ = sales_documents(self.owner)
+        _, invoice = sales_document(self.owner)
         invoice.submit()
         with (
             patch.object(frappe.db, "commit"),
@@ -153,7 +153,7 @@ class TestTill(unittest.TestCase):
     def test_cancellation_then_uncertain_prompt(self, *_):
         from weft_mpesa import stk_recovery
 
-        _, invoice, _ = sales_documents(self.owner)
+        _, invoice = sales_document(self.owner)
         invoice.submit()
         args = (invoice.name, self.till.name, "0700000000", 10)
         with (

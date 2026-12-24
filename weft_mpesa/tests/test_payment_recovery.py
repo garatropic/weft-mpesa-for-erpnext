@@ -12,7 +12,7 @@ from weft_mpesa.daraja.callbacks import Notice
 from weft_mpesa.payment_replay import REPLAY, identity, once
 from weft_mpesa.transactions import Payment, record
 
-from .fixtures import company, mode, operator, paybill, sales_documents, settings
+from .fixtures import company, mode, operator, paybill, sales_document, settings
 
 
 class TestPaymentRecovery(unittest.TestCase):
@@ -21,7 +21,7 @@ class TestPaymentRecovery(unittest.TestCase):
         owner = company("JR")
         self.settings = settings(owner)
         self.bill = paybill(owner, mode(owner))
-        _, self.sale, _ = sales_documents(owner)
+        _, self.sale = sales_document(owner)
         self.sale.submit()
         self.alias = frappe.get_doc(
             doctype="Weft Payment Reference",

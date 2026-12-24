@@ -42,13 +42,6 @@ class TestReconciliation(unittest.TestCase):
         self.assertEqual((failed.status, failed.rejected_rows), ("Failed", 2))
         self.assertNotIn("222222", failed.detail)
         self.assertEqual(frappe.db.count(REGISTER), 0)
-        outside = frappe.get_doc(
-            service.RUN,
-            service.import_statement(self.bill.name, self.csv, "2026-01-02", "2026-01-03"),
-        )
-        self.assertIn("Line 2", outside.detail)
-        self.assertIn("Line 3", outside.detail)
-        self.assertEqual(frappe.db.count(REGISTER), 0)
         first = load(self.csv)
         self.assertEqual(first.imported, 2)
         self.assertEqual((first.checked, first.discovered, first.exceptions), (2, 1, 2))

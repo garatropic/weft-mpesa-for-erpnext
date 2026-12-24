@@ -7,13 +7,12 @@ from frappe import _
 from frappe.utils import now
 
 from .configuration import COMPANY, authorized
+from .policies.workflow import CHECK as CHECK
+from .policies.workflow import DENIED, DONE, START, required_stages, valid_steps
+from .policies.workflow import ROLE as ROLE
+from .policies.workflow import template as _template
 
 POSTING = "Weft Posting"
-START = "Weft Proposed"
-CHECK = "Weft Pending Approval"
-DONE = "Weft Approved"
-DENIED = "Weft Declined"
-ROLE = "Accounts Manager"
 
 
 def has_active_workflow():
@@ -28,24 +27,6 @@ def _admin(name):
     if settings.posting_template or has_active_workflow():
         frappe.throw(_("Review the existing workflow before adopting another template."))
     return settings
-
-
-def _template(independent):
-    stage = CHECK if independent else START
-    return (
-        [dict(state=START, action="Request approval", next_state=CHECK, allowed=ROLE)]
-        if independent
-        else []
-    ) + [
-        dict(
-            state=stage,
-            action=action,
-            next_state=target,
-            allowed=ROLE,
-            allow_self_approval=int(not independent),
-        )
-        for action, target in [("Approve", DONE), ("Decline", DENIED)]
-    ]
 
 
 @frappe.whitelist(methods=["POST"])
@@ -123,7 +104,7 @@ def template_snapshot(name, doctype, mode):
     ]
     # Ambiguous transitions or an unreachable terminal stage would strand a receipt
     # with permanently pinned rules. Reject them before creating an approval.
-    if not _valid_steps(steps):
+    if not valid_steps(steps):
         frappe.throw(
             _(
                 "Check that each workflow stage can reach approval or decline and each action has one destination."
@@ -131,47 +112,11 @@ def template_snapshot(name, doctype, mode):
         )
     if mode in ("Maker-checker", "Multi-stage"):
         # An adopted template may strengthen the company rule, never shorten it.
-        if not _required_stages(steps, 3 if mode == "Multi-stage" else 2):
+        if not required_stages(steps, 3 if mode == "Multi-stage" else 2):
             frappe.throw(_("Add the required independent approval stages first."))
         for step in steps:
             step["allow_self_approval"] = 0
     return json.dumps(dict(template=workflow.name, version=str(workflow.modified), steps=steps))
-
-
-def _required_stages(steps, minimum):
-    """Check the shortest approval path, including shortcuts in a branching template."""
-    current = {START}
-    for depth in range(minimum - 1):
-        current = {step["next_state"] for step in steps if step["state"] in current}
-        if DONE in current or (depth == 0 and DENIED in current):
-            return False
-    return True
-
-
-def _valid_steps(steps):
-    states = {START}
-    destinations = {}
-    independent = any(not step.get("allow_self_approval", 1) for step in steps)
-    for step in steps:
-        origin, target = step["state"], step["next_state"]
-        key = (origin, step["action"])
-        if (
-            origin in (DONE, DENIED)
-            or target == START
-            or (independent and origin == START and target in (DONE, DENIED))
-            or destinations.setdefault(key, target) != target
-        ):
-            return False
-        states.update((origin, target))
-    reachable = {START}
-    terminal = {DONE, DENIED}
-    for _pass in states:
-        for (origin, _action), target in destinations.items():
-            if origin in reachable:
-                reachable.add(target)
-            if target in terminal:
-                terminal.add(origin)
-    return DONE in reachable and states <= reachable and states <= terminal
 
 
 def available(doc):

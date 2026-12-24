@@ -11,7 +11,7 @@ import frappe
 from weft_mpesa import posting, posting_workflow
 from weft_mpesa.daraja.evidence import Receipt, Verdict
 from weft_mpesa.receipts import EVENT, RECEIPT, store_in_worker, verify_and_store
-from weft_mpesa.tests.fixtures import company, mode, paybill, sales_documents, settings
+from weft_mpesa.tests.fixtures import company, mode, paybill, sales_document, settings
 
 SITE = "weft-smoke.localhost"
 CLAIM = Receipt("sandbox", "RACE1", "121212", Decimal("500.00"), "")
@@ -58,7 +58,7 @@ def post(args):
 
 
 def race_posting(owner):
-    customer, invoice, _ = sales_documents(owner)
+    customer, invoice = sales_document(owner)
     invoice.submit()
     alias = frappe.get_doc(
         doctype="Weft Payment Reference",
@@ -257,7 +257,7 @@ def race_order_prompts():
         consumer_secret="sample",
         callback_base_url="https://erp.example.org",
     )
-    _, _, order = sales_documents(owner, "-RACE")
+    _, order = sales_document(owner, "Sales Order", "-RACE")
     order.submit()
     frappe.get_doc(
         dict(
