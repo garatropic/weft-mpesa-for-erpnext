@@ -10,7 +10,7 @@ from weft_mpesa.configuration import BILL, COMPANY
 from weft_mpesa.policies.reconciliation import HEADER
 from weft_mpesa.routing import credentials_for
 
-from .fixtures import company, mode, operator, paybill, sales_documents, settings
+from .fixtures import company, mode, operator, paybill, sales_document, settings
 
 HISTORY = (
     "Weft Receipt Event",
@@ -53,7 +53,7 @@ class TestPermissions(unittest.TestCase):
         owner, other = company("PM"), company("PO")
         settings(owner)
         account = paybill(owner, mode(owner), account_type="Till")
-        _, invoice, _ = sales_documents(owner)
+        _, invoice = sales_document(owner)
         invoice.submit()
         outsider = operator("pmother", scope=other)
         staff = operator("pmstaff", "Accounts User", scope=owner)

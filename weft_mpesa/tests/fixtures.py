@@ -23,9 +23,8 @@ def ledger(owner):
     )
 
 
-def sales_documents(owner, suffix=""):
-    """Use native documents so party and account defaults come from ERPNext."""
-    customer = frappe.get_doc(
+def buyer(suffix=""):
+    return frappe.get_doc(
         dict(
             doctype="Customer",
             customer_name="Weft Test Buyer" + suffix,
@@ -34,6 +33,11 @@ def sales_documents(owner, suffix=""):
             territory=frappe.db.get_value("Territory", {"is_group": 0}, "name"),
         )
     ).insert()
+
+
+def sales_document(owner, kind="Sales Invoice", suffix=""):
+    """Insert only the native document the scenario needs."""
+    customer = buyer(suffix)
     item = frappe.get_doc(
         dict(
             doctype="Item",
@@ -45,25 +49,22 @@ def sales_documents(owner, suffix=""):
         )
     ).insert()
 
-    def sale(kind):
-        return frappe.get_doc(
-            dict(
-                doctype=kind,
-                customer=customer.name,
-                company=owner.name,
-                currency="KES",
-                conversion_rate=1,
-                price_list_currency="KES",
-                plc_conversion_rate=1,
-                transaction_date=today(),
-                posting_date=today(),
-                due_date=add_days(today(), 7),
-                delivery_date=add_days(today(), 7),
-                items=[dict(item_code=item.name, qty=1, rate=500)],
-            )
-        ).insert()
-
-    return customer, sale("Sales Invoice"), sale("Sales Order")
+    return customer, frappe.get_doc(
+        dict(
+            doctype=kind,
+            customer=customer.name,
+            company=owner.name,
+            currency="KES",
+            conversion_rate=1,
+            price_list_currency="KES",
+            plc_conversion_rate=1,
+            transaction_date=today(),
+            posting_date=today(),
+            due_date=add_days(today(), 7),
+            delivery_date=add_days(today(), 7),
+            items=[dict(item_code=item.name, qty=1, rate=500)],
+        )
+    ).insert()
 
 
 def settings(owner, **changes):

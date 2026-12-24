@@ -2,7 +2,7 @@ import unittest
 from dataclasses import replace
 from decimal import Decimal
 
-from .references import Target, decide, valid_reference
+from .references import Target, decide, fits_prompt, invoice_reference, valid_reference
 from .settings import resolve
 
 INVOICE = Target("One", "INV1", "Buyer", "INV-1", Decimal("500"))
@@ -75,3 +75,22 @@ class TestReferences(unittest.TestCase):
             resolve(permissive, {"validation_mode": "Strict"})
         self.check("Reject", c2b="Disabled")
         self.check("Reject", max_kes=499)
+
+
+class TestChannelLimits(unittest.TestCase):
+    def test_prompt_limit(self):
+        self.assertTrue(fits_prompt("A" * 12))
+
+    def test_prompt_alias_needed(self):
+        self.assertFalse(fits_prompt("A" * 13))
+        self.assertTrue(invoice_reference("A" * 13))
+
+    def test_invoice_limit(self):
+        self.assertTrue(invoice_reference("A" * 20))
+
+    def test_long_invoice_needs_alias(self):
+        self.assertFalse(invoice_reference("A" * 21))
+
+    def test_reserved_names_cannot_be_invoice_references(self):
+        for prefix in ("cus", "WIV", "Wst"):
+            self.assertFalse(invoice_reference(prefix + "123"))

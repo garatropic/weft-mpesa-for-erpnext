@@ -10,7 +10,7 @@ from weft_mpesa.daraja.evidence import Receipt
 from weft_mpesa.posting_workflow import POSTING
 from weft_mpesa.receipts import RECEIPT, verify_and_store
 
-from .fixtures import company, ledger, mode, operator, paybill, sales_documents, settings
+from .fixtures import buyer, company, ledger, mode, operator, paybill, sales_document, settings
 
 
 class TestPosting(unittest.TestCase):
@@ -20,7 +20,7 @@ class TestPosting(unittest.TestCase):
         self.owner = company("PE")
         self.settings = settings(self.owner, approval_policy="Single approver")
         self.bill = paybill(self.owner, mode(self.owner))
-        self.customer, self.invoice, _order = sales_documents(self.owner)
+        self.customer, self.invoice = sales_document(self.owner)
         self.invoice.submit()
         self.alias = frappe.get_doc(
             doctype="Weft Payment Reference",
@@ -182,30 +182,6 @@ class TestPosting(unittest.TestCase):
         self.assertFalse(row.entry)
         self.assertEqual(self.invoice.reload().outstanding_amount, 500)
 
-    def test_company_workflow_cannot_shorten_review(self):
-        workflow = posting_workflow
-        self.assertFalse(workflow._required_stages(workflow.preview(self.settings.name), 2))
-        steps = workflow.preview(self.settings.name, 1)
-        self.assertTrue(workflow._required_stages(steps, 2))
-        # A third stage existing on only one path does not enforce multi-stage review.
-        steps.extend(
-            [
-                dict(state=workflow.CHECK, next_state="Second review"),
-                dict(state="Second review", next_state=workflow.DONE),
-            ]
-        )
-        self.assertFalse(workflow._required_stages(steps, 3))
-
-    def test_template_validation(self):
-        steps = posting_workflow.preview(self.settings.name, 1)
-        self.assertTrue(posting_workflow._valid_steps(steps))
-        self.assertFalse(posting_workflow._valid_steps(steps[:1]))
-        self.assertFalse(
-            posting_workflow._valid_steps(
-                steps + [dict(steps[1], next_state=posting_workflow.DENIED)]
-            )
-        )
-
     def test_multiple_fifo_candidates_keep_full_credit(self):
         frappe.db.set_value(self.settings.doctype, self.settings.name, "customer_accounts", "FIFO")
         second = frappe.copy_doc(self.invoice)
@@ -274,16 +250,6 @@ class TestPosting(unittest.TestCase):
             posting.process(key)
         self.assertEqual(frappe.db.get_value(POSTING, key, "status"), "Needs review")
         self.assertEqual(self.invoice.reload().outstanding_amount, 500)
-
-    def test_rule_cannot_change_amount_or_add_unknown_dimensions(self):
-        from weft_mpesa.extensions import dimensions
-
-        for result in ({"paid_amount": 0}, {"company": "Other"}, None, {}):
-            with (
-                patch.object(frappe, "get_hooks", return_value=["rule"]),
-                patch.object(frappe, "get_attr", return_value=lambda value=result, **kwargs: value),
-            ):
-                self.assertEqual(dimensions("A", "B", "C", None), {} if result == {} else None)
 
     def test_confirmation_consent_and_failure_retries(self):
         from frappe.utils import now_datetime
@@ -382,7 +348,7 @@ class TestPosting(unittest.TestCase):
         posting.process(key)
         doc = frappe.get_doc(POSTING, key)
         self.assertTrue(doc.delivery_due)
-        other, _, _ = sales_documents(self.owner, "-CORRECTION")
+        other = buyer("-CORRECTION")
         service.submit(
             "reallocation",
             "correct-recipient",

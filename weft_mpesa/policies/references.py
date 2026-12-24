@@ -7,6 +7,19 @@ from decimal import Decimal
 from typing import Literal
 
 CUSTOMER_PREFIX = "CUS"
+INVOICE_PREFIX = "WIV"
+STK_PREFIX = "WST"
+
+
+def invoice_reference(identifier: str) -> bool:
+    """Reserved prefixes belong to generated aliases, even when the name fits."""
+    return valid_reference(identifier, 20) and not identifier.upper().startswith(
+        (CUSTOMER_PREFIX, INVOICE_PREFIX, STK_PREFIX)
+    )
+
+
+def fits_prompt(reference: str) -> bool:
+    return valid_reference(reference, 12)
 
 
 @dataclass(frozen=True)

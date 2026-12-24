@@ -8,11 +8,15 @@ from frappe import _
 from frappe.model.document import Document
 
 from weft_mpesa.configuration import authorized
-from weft_mpesa.policies.references import CUSTOMER_PREFIX, valid_reference
+from weft_mpesa.policies.references import (
+    CUSTOMER_PREFIX,
+    INVOICE_PREFIX,
+    STK_PREFIX,
+    fits_prompt,
+    invoice_reference,
+)
 
 REFERENCE = "Weft Payment Reference"
-INVOICE_PREFIX = "WIV"
-STK_PREFIX = "WST"
 
 
 def alias(prefix):
@@ -33,21 +37,14 @@ class WeftPaymentReference(Document):
                 frappe.throw(_("Invoice does not match company and customer."))
             self.target_key = "I:" + self.invoice
             self.payment_reference = (
-                self.invoice
-                if valid_reference(self.invoice, 20)
-                and not self.invoice.upper().startswith(
-                    (CUSTOMER_PREFIX, INVOICE_PREFIX, STK_PREFIX)
-                )
-                else alias(INVOICE_PREFIX)
+                self.invoice if invoice_reference(self.invoice) else alias(INVOICE_PREFIX)
             )
         else:
             self.target_key = "C:" + self.customer
             self.payment_reference = alias(CUSTOMER_PREFIX)
 
         self.stk_reference = (
-            self.payment_reference
-            if valid_reference(self.payment_reference, 12)
-            else alias(STK_PREFIX)
+            self.payment_reference if fits_prompt(self.payment_reference) else alias(STK_PREFIX)
         )
 
     def on_trash(self):

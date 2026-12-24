@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 import frappe
 
-from .fixtures import company, ledger, sales_documents
+from .fixtures import company, ledger, sales_document
 
 
 def confirm(doc):
@@ -23,17 +23,6 @@ def confirm(doc):
 class TestSetup(unittest.TestCase):
     def setUp(self):
         self.addCleanup(frappe.db.rollback)
-
-    def test_native_fixtures(self):
-        first, second = company("A"), company("B")
-        self.assertTrue(ledger(first))
-        self.assertTrue(ledger(second))
-        self.assertNotEqual(ledger(first), ledger(second))
-        buyer, invoice, order = sales_documents(first)
-        for doc in (invoice, order):
-            self.assertEqual(doc.company, first.name)
-            self.assertEqual(doc.customer, buyer.name)
-            self.assertEqual(doc.grand_total, 500)
 
     def test_paybills(self):
         from .fixtures import mode, paybill, settings
@@ -159,7 +148,7 @@ class TestSetup(unittest.TestCase):
         settings(owner, customer_accounts="Credit")
         bill = paybill(owner, mode(owner), consumer_key="synthetic", consumer_secret="synthetic")
         self.assertEqual(credentials_for(bill.name).environment, "sandbox")
-        buyer, invoice, _ = sales_documents(owner)
+        buyer, invoice = sales_document(owner)
 
         def reserve(invoice_name=None):
             return frappe.get_doc(
@@ -210,25 +199,6 @@ class TestSetup(unittest.TestCase):
         confirm(config)
         bill.onload()
         self.assertIn("Validation mode: Strict", bill.effective_policy)
-
-    def test_channel_reference_limits(self):
-        from unittest.mock import patch
-
-        from weft_mpesa.weft_m_pesa.doctype.weft_payment_reference import (
-            weft_payment_reference as refs,
-        )
-
-        with patch.object(
-            refs, "authorized", return_value=frappe._dict(company="One", customer="Buyer")
-        ):
-            for size in (12, 13, 20, 21):
-                identifier = "A" * size
-                doc = frappe.new_doc("Weft Payment Reference")
-                doc.update(dict(company="One", customer="Buyer", invoice=identifier))
-                doc.validate()
-                self.assertEqual(doc.payment_reference == identifier, size <= 20)
-                self.assertEqual(doc.stk_reference == identifier, size <= 12)
-                self.assertLessEqual(len(doc.stk_reference), 12)
 
 
 class TestRegistration(unittest.TestCase):

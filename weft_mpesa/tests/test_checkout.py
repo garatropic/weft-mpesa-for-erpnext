@@ -5,7 +5,6 @@ from dataclasses import replace
 from decimal import Decimal
 
 import frappe
-from frappe.utils import now_datetime, today
 
 from weft_mpesa import checkout, checkout_search
 from weft_mpesa.controls import ACCESS, CLAIM
@@ -13,7 +12,8 @@ from weft_mpesa.daraja.evidence import Receipt
 from weft_mpesa.payment_scope import scope
 from weft_mpesa.receipts import verify_and_store
 
-from .fixtures import company, ledger, mode, paybill, sales_documents, settings
+from .checkout_fixture import checkout_sale
+from .fixtures import paybill
 
 
 class TestCheckout(unittest.TestCase):
@@ -26,83 +26,13 @@ class TestCheckout(unittest.TestCase):
             frappe.db.set_single_value("POS Settings", "invoice_type", kind)
         elif self._testMethodName == "test_sales_invoice_checkout":
             self.skipTest("Sales Invoice checkout requires ERPNext v16")
-        owner = company("PS")
-        settings(owner, paused=0)
-        payment = mode(owner)
-        self.bill = paybill(owner, payment, shared_account=1)
-        customer, invoice, _ = sales_documents(owner)
-        warehouse = frappe.db.get_value("Warehouse", dict(company=owner.name, is_group=0))
-        profile = frappe.get_doc(
-            dict(
-                doctype="POS Profile",
-                name="Weft checkout",
-                company=owner.name,
-                currency="KES",
-                cost_center=owner.cost_center,
-                warehouse=warehouse,
-                customer=customer.name,
-                selling_price_list=invoice.selling_price_list,
-                territory=customer.territory,
-                income_account=owner.default_income_account,
-                expense_account=owner.default_expense_account,
-                write_off_account=owner.write_off_account,
-                write_off_cost_center=owner.cost_center,
-                payments=[dict(mode_of_payment=payment.name, default=1)],
-            )
-        ).insert()
-        frappe.get_doc(
-            dict(
-                doctype="POS Opening Entry",
-                period_start_date=now_datetime(),
-                posting_date=today(),
-                user=frappe.session.user,
-                pos_profile=profile.name,
-                company=owner.name,
-                balance_details=[dict(mode_of_payment=payment.name, opening_amount=0)],
-            )
-        ).submit()
-        self.sale = frappe.get_doc(
-            dict(
-                doctype=kind,
-                is_created_using_pos=int(kind == "Sales Invoice"),
-                company=owner.name,
-                is_pos=1,
-                pos_profile=profile.name,
-                customer=customer.name,
-                currency="KES",
-                conversion_rate=1,
-                price_list_currency="KES",
-                plc_conversion_rate=1,
-                posting_date=today(),
-                due_date=today(),
-                selling_price_list=invoice.selling_price_list,
-                items=[dict(item_code=invoice.items[0].item_code, qty=1, rate=500)],
-                payments=[dict(mode_of_payment=payment.name, account=ledger(owner), amount=500)],
-            )
-        ).insert()
-        self.grant = frappe.get_doc(
-            dict(
-                doctype=ACCESS,
-                actor=frappe.session.user,
-                company=owner.name,
-                account=self.bill.name,
-                profile=profile.name,
-                can_view=1,
-                can_claim=1,
-                identity_type="Individual",
-            )
-        ).insert()
-        evidence = Receipt("sandbox", "TESTCODE12", self.bill.shortcode, Decimal("550"), "")
-        self.key = verify_and_store(evidence, lookup=lambda *_: replace(evidence)).receipt
+        self.bill, self.sale, self.grant, self.key = checkout_sale(kind)
 
     def context(self):
         return scope(self.sale.doctype, self.sale.name, self.bill.name, "can_claim", lock=True)
 
     def test_sales_invoice_checkout(self):
         self.assertEqual(self.sale.doctype, "Sales Invoice")
-        self._complete_sale()
-
-    def test_reservation_to_native_payment(self):
         self._complete_sale()
 
     def _complete_sale(self):

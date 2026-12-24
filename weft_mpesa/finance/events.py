@@ -8,7 +8,7 @@ from frappe.utils import getdate, now
 
 from ..configuration import authorized
 from ..payment_replay import digest
-from ..policies.reconciliation import EAT
+from ..policies.reconciliation import EAT, event_allowed
 from ..posting_workflow import DONE
 from . import accounting, refunds
 from .common import REFUND, REVERSAL, create, money, parse, require, save
@@ -20,7 +20,7 @@ def identity(bill, code, event_date):
         "Check the provider reference.",
     )
     require(
-        event_date and getdate(event_date) <= datetime.now(EAT).date(),
+        event_date and event_allowed(getdate(event_date), datetime.now(EAT)),
         "Check the transaction date.",
     )
     key = digest("external", bill.environment, bill.shortcode, code)

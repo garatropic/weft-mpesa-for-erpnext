@@ -13,6 +13,13 @@ HEADER = "shortcode,code,date,type,amount_kes,reference"
 LIMIT = 500
 
 
+def event_allowed(day: date, instant: datetime) -> bool:
+    """Portal activity may be reported through the current Kenyan calendar day."""
+    if instant.tzinfo is None:
+        raise ValueError("Expected a timezone-aware instant")
+    return day <= instant.astimezone(EAT).date()
+
+
 @dataclass(frozen=True, repr=False)
 class Activity:
     code: str

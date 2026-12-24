@@ -43,16 +43,33 @@ class TestRelease(unittest.TestCase):
                 publish(Version(version), "abc", approval, None)
         run.assert_not_called()
 
+    @patch("sys.argv", ["release.py", "--check-ci"])
+    @patch("tools.release.check_ci")
+    @patch("tools.release.run", side_effect=["", "abc"])
+    def test_check_ci_does_not_publish(self, run, check):
+        with patch("builtins.print"):
+            main()
+        check.assert_called_once_with("repos/garatropic/weft-mpesa-for-erpnext", "abc")
+        self.assertEqual(run.call_count, 2)
+
     @patch("tools.release.run")
     def test_exact_commit_checks(self, run):
         checks = [
             dict(name=name, head_sha="abc", app=dict(slug="github-actions"), conclusion="success")
-            for name in ("Lint", "ERPNext v15", "ERPNext v16")
+            for name in ("Lint", "ERPNext v15", "ERPNext v16", "Desk v16", "Desk v15")
         ]
         run.return_value = json.dumps([dict(check_runs=checks[:1]), dict(check_runs=checks[1:])])
         check_ci("repo", "abc")
         with self.assertRaises(SystemExit):
             check_ci("repo", "other")
+        run.return_value = json.dumps([dict(check_runs=checks[:-1])])
+        with self.assertRaises(SystemExit):
+            check_ci("repo", "abc")
+        checks[-1]["head_sha"] = "other"
+        run.return_value = json.dumps([dict(check_runs=checks)])
+        with self.assertRaises(SystemExit):
+            check_ci("repo", "abc")
+        checks[-1]["head_sha"] = "abc"
         checks[0]["conclusion"] = "failure"
         run.return_value = json.dumps([dict(check_runs=checks)])
         with self.assertRaises(SystemExit):

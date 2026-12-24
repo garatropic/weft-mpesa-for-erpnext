@@ -31,6 +31,8 @@ Start with a task the reader recognizes, such as “Find a missing payment.” U
 
 ## Check your work
 
+Start with `python tests/unit.py` after installing the development dependencies. The [test guide](engineering/testing.md) covers local discovery, browser setup and CI.
+
 | Change | What to verify |
 | --- | --- |
 | Documentation | Open links, check Desk labels and try changed examples with synthetic data. |
