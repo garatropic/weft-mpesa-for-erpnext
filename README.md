@@ -1,5 +1,7 @@
 # Weft M-Pesa for ERPNext
 
+<img align="right" src="weft_mpesa/public/images/weft.png" alt="Weft" width="200">
+
 **Accounting-grade Safaricom M-Pesa for ERPNext.** Connect Paybills and Buy Goods Tills to native ERPNext ledgers—from POS counters and STK Push prompts to daily reconciliation, bank settlements, and finance approvals.
 
 Built by [Garatropic](https://garatropic.com) · Self-hosted ERPNext **v15 & v16** · Python **>= 3.11** · Kenyan shillings (KES) · [GPL-3.0-only](LICENSE)
