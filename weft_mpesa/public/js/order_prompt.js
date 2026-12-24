@@ -32,7 +32,7 @@
 			dialog.set_value("amount",row.partial ? null : row.maximum);
 		}
 		const dialog = new frappe.ui.Dialog({
-			title: __("Request M-Pesa payment · Sandbox"),
+			title: __("Request M-Pesa payment · {0}", [accounts[0].environment]),
 			fields: [
 				{fieldname:"account",fieldtype:"Select",label:__("M-Pesa account"),reqd:1,
 					options:[{value:"",label:__("Choose an account")},...accounts.map(a => ({value:a.account,label:a.account_type+" · "+a.shortcode}))],
@@ -40,7 +40,7 @@
 				{fieldname:"balance",fieldtype:"HTML"},
 				{fieldname:"amount",fieldtype:"Int",label:__("Amount (KES)"),reqd:1},
 				{fieldname:"maximum",fieldtype:"Button",label:__("Use maximum amount"),click:() => dialog.set_value("amount",selected()?.maximum)},
-				{fieldname:"phone",fieldtype:"Data",label:__("Payer mobile number"),reqd:1,description:__("Use an authorized sandbox number. Never enter a PIN.")},
+				{fieldname:"phone",fieldtype:"Data",label:__("Payer mobile number"),reqd:1,description:__("Use an authorized number. Never enter a PIN.")},
 			],
 			primary_action_label: __("Send prompt"),
 			async primary_action(values) {

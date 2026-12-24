@@ -1,0 +1,16 @@
+{% extends "templates/web.html" %}
+{% block page_content %}
+<section class="card p-4 mx-auto my-5" style="max-width:28rem" id="weft-pay">
+  <h1 class="h3">{{ _("Pay with M-Pesa") }}</h1>
+  <div data-summary></div>
+  <p role="status" class="my-3" data-status>{{ _("Checking payment request…") }}</p>
+  <form hidden>
+    <label class="d-block">{{ _("Amount (KES)") }}<input class="form-control" required type="number" min="1" step="1" name="amount"></label>
+    <label class="d-block">{{ _("M-Pesa phone number") }}<input class="form-control" required type="tel" autocomplete="tel" name="phone"></label>
+    <p class="small">{{ _("Enter your PIN only on the M-Pesa prompt on your phone.") }}</p>
+    <button class="btn btn-primary btn-block" type="submit">{{ _("Send prompt") }}</button>
+  </form>
+  <button class="btn btn-default mt-2" data-refresh>{{ _("Check status") }}</button>
+</section>
+<script src="/assets/weft_mpesa/js/customer_payment.js" defer></script>
+{% endblock %}

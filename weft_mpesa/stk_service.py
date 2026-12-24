@@ -11,6 +11,8 @@ from frappe import _
 from frappe.utils import now_datetime
 from frappe.utils.password import get_encryption_key
 
+from weft_mpesa.environment import provisioned
+
 from . import activation
 from .configuration import BILL, authorized, effective
 from .daraja.callbacks import Notice
@@ -27,7 +29,7 @@ REQUEST = "Weft STK Request"
 def available(doc, bill, settings):
     if (
         bill.company != doc.company
-        or bill.environment != "Sandbox"
+        or not provisioned(bill)
         or (bill.branch and bill.branch != doc.get("branch"))
     ):
         return False
@@ -45,8 +47,10 @@ def available(doc, bill, settings):
     )
 
 
-def _payer(doc, phone, policy):
-    customer = authorized("Customer", doc.customer)
+def _payer(doc, phone, policy, link=None):
+    customer = (
+        frappe.get_doc("Customer", doc.customer) if link else authorized("Customer", doc.customer)
+    )
     if customer.disabled:
         frappe.throw(_("This customer is disabled."))
     try:
@@ -60,10 +64,12 @@ def _payer(doc, phone, policy):
     return number
 
 
-def _limits(doc, policy, number):
+def _limits(doc, policy, number, link=None):
     digest = hmac.digest(get_encryption_key().encode(), number.encode(), "sha256").hex()
     for field, value, setting in (
-        ("owner", frappe.session.user, "per_user_hour"),
+        ("payment_link", link, "per_user_hour")
+        if link
+        else ("owner", frappe.session.user, "per_user_hour"),
         ("phone_key", digest, "per_phone_hour"),
     ):
         filters = {
@@ -88,12 +94,14 @@ def _limits(doc, policy, number):
         for_update=True,
         limit=51,
     )
-    if doc.doctype == ORDER:
+    from .payment_scope import is_checkout
+
+    if not is_checkout(doc):
         if len(active) > 50:
-            frappe.throw(_("Review pending deposits."))
+            frappe.throw(_("Review pending payments."))
         active = [r for r in active if r.status != "Verified" or not r.receipt_key]
     if active:
-        from .payment_scope import claims, is_checkout
+        from .payment_scope import claims
 
         matched = (
             {r.receipt for r in claims(doc, True) if r.status in ("Matched", "Approved")}
@@ -108,7 +116,9 @@ def _limits(doc, policy, number):
     return digest
 
 
-def initiate(doc, bill, settings, phone, amount, token=None, signature=None):
+def initiate(
+    doc, bill, settings, phone, amount, token=None, signature=None, *, request=None, link=None
+):
     from . import stk_target
     from .routing import _account_credentials
 
@@ -121,13 +131,13 @@ def initiate(doc, bill, settings, phone, amount, token=None, signature=None):
             _("Check the saved STK credentials, callback URL, approvals and collection settings.")
         )
     callback = destinations(bill)["stk"]
-    balance = stk_target.balance(doc)
+    balance = stk_target.balance(doc, request=request)
     if not permits_prompt(
         amount, balance, int(policy["max_kes"]), policy["partial_payments"] == "Accept"
     ):
         frappe.throw(_("Check the outstanding balance and payment limits."))
-    number = _payer(doc, phone, policy)
-    digest = _limits(doc, policy, number)
+    number = _payer(doc, phone, policy, link)
+    digest = _limits(doc, policy, number, link)
     reference = stk_target.reference(doc, external=bool(token))
     credentials = _account_credentials(bill) if token else credentials_for(account)
     key = frappe.generate_hash(length=20)
@@ -140,6 +150,8 @@ def initiate(doc, bill, settings, phone, amount, token=None, signature=None):
         sales_order=doc.name if doc.doctype == ORDER else None,
         order_customer=doc.customer if doc.doctype == ORDER else None,
         order_snapshot=snapshot(doc) if doc.doctype == ORDER else None,
+        payment_link=link,
+        payment_request=request.name if request else None,
         request_token=token,
         intent_hash=signature,
         account=account,
@@ -198,6 +210,11 @@ def initiate(doc, bill, settings, phone, amount, token=None, signature=None):
                     code=row.result_code,
                 ),
             )
+    if link:
+        from .live import changed
+
+        changed(frappe.get_doc(REQUEST, key))
+        return key
     frappe.publish_realtime(
         "weft.stk.status_changed", dict(request_id=key), user=frappe.session.user, after_commit=True
     )
@@ -220,14 +237,29 @@ def correlate(bill, notice):
     if not key:
         return
     row = frappe.db.get_value(
-        REQUEST, key, ["amount_kes", "transaction_id", "status"], as_dict=True, for_update=True
+        REQUEST,
+        key,
+        [
+            "amount_kes",
+            "transaction_id",
+            "status",
+            "owner",
+            "invoice",
+            "sales_order",
+            "payment_request",
+        ],
+        as_dict=True,
+        for_update=True,
     )
     if notice.transaction:
-        proof = f"Sandbox-{bill.shortcode}-{notice.transaction.upper()}"
+        proof = f"{bill.environment}-{bill.shortcode}-{notice.transaction.upper()}"
         if frappe.db.exists("Weft Provider Evidence", proof):
             frappe.db.set_value("Weft Provider Evidence", proof, "needs_check", 1)
     if row.status in ("Verified", "Paid"):
         return
+    from .live import changed
+
+    changed(row)
     if notice.code != "0":
         if row.status == "Reported":
             frappe.db.set_value(REQUEST, key, dict(status="Conflict", next_check=None))

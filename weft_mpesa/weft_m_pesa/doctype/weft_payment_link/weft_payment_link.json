@@ -1,0 +1,71 @@
+{
+  "doctype": "DocType",
+  "module": "Weft M-Pesa",
+  "name": "Weft Payment Link",
+  "fields": [
+    {
+      "fieldname": "company",
+      "fieldtype": "Link",
+      "label": "Company",
+      "read_only": 1,
+      "options": "Company"
+    },
+    {
+      "fieldname": "account",
+      "fieldtype": "Link",
+      "label": "Account",
+      "read_only": 1,
+      "options": "Weft M-Pesa Account"
+    },
+    {
+      "fieldname": "invoice",
+      "fieldtype": "Link",
+      "label": "Invoice",
+      "read_only": 1,
+      "options": "Sales Invoice"
+    },
+    {
+      "fieldname": "payment_request",
+      "fieldtype": "Link",
+      "label": "Payment Request",
+      "read_only": 1,
+      "options": "Payment Request",
+      "search_index": 1
+    },
+    {
+      "fieldname": "expires",
+      "fieldtype": "Datetime",
+      "label": "Expires",
+      "read_only": 1
+    },
+    {
+      "fieldname": "revoked",
+      "fieldtype": "Check",
+      "label": "Revoked",
+      "read_only": 1
+    },
+    {
+      "fieldname": "delivery",
+      "fieldtype": "Small Text",
+      "label": "Delivery",
+      "read_only": 1
+    }
+  ],
+  "field_order": [
+    "company",
+    "account",
+    "invoice",
+    "payment_request",
+    "expires",
+    "revoked",
+    "delivery"
+  ],
+  "permissions": [
+    {
+      "role": "Accounts Manager",
+      "read": 1
+    }
+  ],
+  "allow_rename": 0,
+  "track_changes": 0
+}

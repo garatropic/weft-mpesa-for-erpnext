@@ -82,7 +82,13 @@ def _request(proof):
 
 def match(key: str):
     proof = authorized(PROOF, key)
-    authorized("Weft M-Pesa Account", proof.paybill, lock=True)
+    account = authorized("Weft M-Pesa Account", proof.paybill, lock=True)
+    if (
+        account.company != proof.company
+        or account.shortcode != proof.shortcode
+        or not key.startswith(account.environment + "-")
+    ):
+        raise frappe.PermissionError
     frappe.db.set_value(PROOF, key, "needs_check", 0)
     row = frappe.db.get_value(
         REGISTER,
@@ -103,7 +109,7 @@ def match(key: str):
         return
     reference = unescape(row.payment_reference or "")
     final = Receipt(
-        "sandbox",
+        account.environment.lower(),
         proof.transaction_id,
         proof.shortcode,
         Decimal(proof.amount_kes),
@@ -113,11 +119,11 @@ def match(key: str):
         Decimal(req.amount_kes) != final.amount
         or (final.reference and final.reference != req.reference)
     ):
-        flag_conflict("Sandbox", proof.shortcode, proof.transaction_id)
+        flag_conflict(account.environment, proof.shortcode, proof.transaction_id)
         frappe.db.set_value(REQUEST, req.name, "status", "Conflict")
         return
     claim = Receipt(
-        "sandbox",
+        account.environment.lower(),
         proof.transaction_id,
         proof.shortcode,
         Decimal(row.amount_kes),
@@ -135,9 +141,9 @@ def match(key: str):
                 next_check=None,
             ),
         )
-        frappe.publish_realtime(
-            "weft.stk.status_changed", dict(request_id=req.name), user=req.owner, after_commit=True
-        )
+        from .live import changed
+
+        changed(req)
 
 
 def wake_lookup(request):

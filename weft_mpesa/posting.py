@@ -192,14 +192,17 @@ def process(name: str, action: str = "", modified: str = ""):
             raise frappe.PermissionError
         if not action or not posting_workflow.transition(doc, action):
             return name
+    from .live import changed
+
     entry = posting_entry.submit(receipt, bill, allocation, dimensions)
     for request in frappe.get_all(
         "Weft STK Request",
         filters=dict(receipt_key=name, status="Verified"),
-        pluck="name",
+        fields=["name", "owner", "invoice", "sales_order", "payment_request"],
         limit_page_length=2,
     ):
-        frappe.db.set_value("Weft STK Request", request, "status", "Paid")
+        frappe.db.set_value("Weft STK Request", request.name, "status", "Paid")
+        changed(request)
     return _save(
         name,
         entry=entry,

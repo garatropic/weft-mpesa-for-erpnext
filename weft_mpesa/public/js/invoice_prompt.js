@@ -33,14 +33,14 @@ frappe.ui.form.on("Sales Invoice", {
 			frm.add_custom_button(__("STK · {0}", [__(latest.status)]), () =>
 				frappe.set_route("Form", "Weft STK Request", latest.name),
 			);
-			if (!["Rejected", "Failed", "Paid", "Cancelled"].includes(latest.status)) return;
+			if (!["Rejected", "Failed", "Paid", "Cancelled", "Verified"].includes(latest.status)) return;
 		}
-		if (!accounts?.length) return;
+		if (!accounts?.length || Number(message.available) < 1) return;
 		const preferred =
 			accounts.find((a) => a.name === message.default) || (accounts.length === 1 ? accounts[0] : null);
 		frm.add_custom_button(__("STK Push"), () => {
 			const dialog = new frappe.ui.Dialog({
-				title: __("Request M-Pesa payment · Sandbox"),
+				title: __("Request M-Pesa payment · {0}", [message.environment]),
 				fields: [
 					{
 						fieldname: "account",
@@ -57,7 +57,7 @@ frappe.ui.form.on("Sales Invoice", {
 						fieldname: "amount",
 						fieldtype: "Int",
 						label: __("Amount (KES)"),
-						default: Math.floor(doc.outstanding_amount),
+						default: Math.floor(Number(message.available)),
 						reqd: 1,
 					},
 					{
@@ -65,7 +65,7 @@ frappe.ui.form.on("Sales Invoice", {
 						fieldtype: "Data",
 						label: __("Payer mobile number"),
 						reqd: 1,
-						description: __("Use an authorized sandbox number. Never enter a PIN."),
+						description: __("Use an authorized number. Never enter a PIN."),
 					},
 				],
 				primary_action_label: __("Send prompt"),
@@ -74,7 +74,7 @@ frappe.ui.form.on("Sales Invoice", {
 				async primary_action(values) {
 					if (!accounts.some((a) => a.name === values.account))
 						return frappe.msgprint(__("Choose an M-Pesa account."));
-					if (values.amount <= 0 || values.amount > doc.outstanding_amount)
+					if (values.amount <= 0 || values.amount > Number(message.available))
 						return frappe.msgprint(__("Enter a positive amount within the outstanding balance."));
 					dialog.disable_primary_action();
 					try {
