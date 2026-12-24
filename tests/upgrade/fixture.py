@@ -15,7 +15,8 @@ STATE = Path("/tmp/upgrade.json")
 
 
 def seed():
-    assert weft_mpesa.__version__ == "0.0.1"
+    assert weft_mpesa.__version__ in ("0.0.1", "1.0.0b1")
+    Path("/tmp/base-version").write_text(weft_mpesa.__version__)
     case = TestPosting()
     case.setUp()
     case.bill.consumer_secret = "synthetic-only"
@@ -55,6 +56,6 @@ if __name__ == "__main__":
         if action == "seed":
             seed()
         else:
-            verify({"verify": "1.0.0b1", "rollback": "0.0.1"}[action])
+            verify({"verify": "1.0.0b1", "rollback": Path("/tmp/base-version").read_text()}[action])
     finally:
         frappe.destroy()

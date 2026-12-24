@@ -1,4 +1,4 @@
-// A green full run must exercise all six journeys, even if a spec is skipped or removed.
+// A green full run must exercise all eight journeys, even if a spec is skipped or removed.
 module.exports = class JourneyReporter {
 	onBegin(_config, suite) {
 		this.tests = suite.allTests();
@@ -9,8 +9,8 @@ module.exports = class JourneyReporter {
 		const passed = this.tests.filter(
 			(t) => t.expectedStatus === "passed" && t.outcome() === "expected",
 		);
-		if (passed.length !== this.tests.length || passed.length < 6) {
-			console.error(`Expected at least six journeys and no skips. Passed ${passed.length} of ${this.tests.length}.`);
+		if (passed.length !== this.tests.length || passed.length < 8) {
+			console.error(`Expected at least eight journeys and no skips. Passed ${passed.length} of ${this.tests.length}.`);
 			return { status: "failed" };
 		}
 	}

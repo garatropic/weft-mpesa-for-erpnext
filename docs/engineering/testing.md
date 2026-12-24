@@ -20,7 +20,7 @@ For a KES 6,000 payment against KES 10,000, a unit test checks the KES 4,000 rem
 - Use `weft_mpesa/tests/test_*.py` when the outcome depends on native records, permissions, transactions, locks, migration or actual SQL costs. Keep one representative workflow plus distinct failure cases where ERPNext changes the outcome.
 - Add a browser journey when form behavior or a handoff between users matters. Exercise rule variations in Python. Before replacing a site assertion, verify that the new test catches an incorrect result.
 
-## Run the six browser journeys
+## Run the eight browser journeys
 
 Install the pinned Playwright runner with npm. Repeat this step when the lockfile changes. The runner selects the Chromium image that matches the installed Playwright version.
 
@@ -40,6 +40,8 @@ To repeat just the invoice journey on a fresh site, use `bash tests/e2e/run.sh v
 | Sales Order | Apply a KES 200 deposit to a KES 500 invoice. KES 300 remains due. |
 | Reconciliation | Import a statement, supply separate evidence and import it again. The exception count falls from one to zero. |
 | Refund | A reviewer checks a KES 120 refund. Available credit falls from KES 200 to KES 80. |
+| Mobile payment link | A guest sees KES 300 available against a KES 500 invoice. |
+| Manager dashboards | Select a company and see its collection account and report navigation. |
 
 The tests use real Desk sessions and the app's HTTP methods. Some steps, including matching a POS receipt and reporting a transfer, call those methods from the browser. The primary session uses the synthetic site administrator. A separate Accounts Manager reviews changes. Bench tests cover restricted users. These checks do not verify every UI control, live transfers or provider access.
 
@@ -55,7 +57,7 @@ The first audit after the beta found 43 offline cases running inside Bench. All 
 | --- | --- |
 | Offline | Both packages must have tests. The runner rejects empty unit modules, Bench-style filenames, skips and Frappe imports. |
 | Bench | Check the test summary and the process exit code. Some v15 builds exit successfully after failures. The wrapper rejects missing, empty and failed summaries. Review skips separately. Only v15 should skip Sales Invoice checkout. Both versions exercise POS Invoice checkout. |
-| Desk | Run without filters for review. The full run requires at least six successful journeys and rejects skips and expected failures. Focused tests using `test.only` fail even in local runs. A filtered run is for diagnosis only. |
+| Desk | Run without filters for review. The full run requires at least eight successful journeys and rejects skips and expected failures. Focused tests using `test.only` fail even in local runs. A filtered run is for diagnosis only. |
 
 For changes to retries or locking, run the smoke suite and review the concurrent outcomes. Confirm that one receipt produces one posting. Compare the replay query counts at both fixture sizes to catch database work that grows with the number of receipts.
 

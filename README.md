@@ -4,7 +4,7 @@
 
 Built by [Garatropic](https://garatropic.com) · Self-hosted ERPNext **v15 & v16** · Python **>= 3.11** · Kenyan shillings (KES) · [GPL-3.0-only](LICENSE)
 
-> **Beta status:** Live collections and outbound refunds are disabled in `v1.0.0-beta.1`. Evaluate on a separate test site with sample data.
+> **V1 development build.** New sites and upgrades default to sandbox. [Payment links, reports and production setup](docs/engineering/v1.md) require separate configuration. Provider and finance acceptance are still outstanding.
 
 [Why Weft?](#why-weft) · [Capabilities](#what-it-covers-in-erpnext) · [Configurable Rules](#configurable-payment-rules) · [API & Extensions](#integrate-with-your-checkout-or-companion-app) · [Try It](#try-it-in-minutes-without-safaricom-credentials) · [Install](#installation) · [Guides](docs/README.md)
 
