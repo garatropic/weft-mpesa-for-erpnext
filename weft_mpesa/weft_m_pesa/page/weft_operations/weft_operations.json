@@ -1,0 +1,13 @@
+{
+  "doctype": "Page",
+  "module": "Weft M-Pesa",
+  "name": "weft-operations",
+  "page_name": "weft-operations",
+  "title": "M-Pesa Operations",
+  "standard": "Yes",
+  "roles": [
+    {
+      "role": "Accounts Manager"
+    }
+  ]
+}

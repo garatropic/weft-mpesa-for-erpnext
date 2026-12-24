@@ -1,0 +1,14 @@
+{
+  "doctype": "Report",
+  "module": "Weft M-Pesa",
+  "name": "Settlement Summary",
+  "report_name": "Settlement Summary",
+  "ref_doctype": "Weft M-Pesa Account",
+  "is_standard": "Yes",
+  "report_type": "Script Report",
+  "roles": [
+    {
+      "role": "Accounts Manager"
+    }
+  ]
+}

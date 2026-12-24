@@ -1,0 +1,84 @@
+{
+  "doctype": "DocType",
+  "module": "Weft M-Pesa",
+  "name": "Weft Report Schedule",
+  "fields": [
+    {
+      "fieldname": "company",
+      "fieldtype": "Link",
+      "label": "Company",
+      "options": "Company",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "account",
+      "fieldtype": "Link",
+      "label": "Account",
+      "options": "Weft M-Pesa Account"
+    },
+    {
+      "fieldname": "report",
+      "fieldtype": "Select",
+      "label": "Report",
+      "options": "M-Pesa Collections Summary\nCustomer Payment Summary\nSTK Push Performance\nUnallocated Payments\nSettlement Summary",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "recipient",
+      "fieldtype": "Link",
+      "label": "Recipient",
+      "options": "User",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "frequency",
+      "fieldtype": "Select",
+      "label": "Frequency",
+      "options": "Daily\nWeekly",
+      "reqd": 1
+    },
+    {
+      "fieldname": "attachment",
+      "fieldtype": "Select",
+      "label": "Attachment",
+      "options": "None\nXLSX\nCSV",
+      "default": "None"
+    },
+    {
+      "fieldname": "enabled",
+      "fieldtype": "Check",
+      "label": "Enabled",
+      "default": "0"
+    },
+    {
+      "fieldname": "last_sent",
+      "fieldtype": "Date",
+      "label": "Last Sent",
+      "read_only": 1,
+      "no_copy": 1
+    }
+  ],
+  "field_order": [
+    "company",
+    "account",
+    "report",
+    "recipient",
+    "frequency",
+    "attachment",
+    "enabled",
+    "last_sent"
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "create": 1,
+      "write": 1
+    }
+  ],
+  "allow_rename": 0,
+  "track_changes": 0
+}

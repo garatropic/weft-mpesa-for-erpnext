@@ -1,0 +1,14 @@
+{
+  "doctype": "Report",
+  "module": "Weft M-Pesa",
+  "name": "Customer Payment Summary",
+  "report_name": "Customer Payment Summary",
+  "ref_doctype": "Weft M-Pesa Account",
+  "is_standard": "Yes",
+  "report_type": "Script Report",
+  "roles": [
+    {
+      "role": "Accounts Manager"
+    }
+  ]
+}
