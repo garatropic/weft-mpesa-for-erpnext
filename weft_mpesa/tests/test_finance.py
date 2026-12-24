@@ -183,6 +183,12 @@ class TestFinance(unittest.TestCase):
                     self.act(result, action, recipient="254700000001")
             send.assert_called_once()
             self.assertEqual(accounting.credit(self.entry), 200)
+            from weft_mpesa.finance import events
+
+            frappe.set_user(checker.name)
+            self.act(result, "Report transfer", code="WALLET1", event_date=today())
+            with self.assertRaises(frappe.ValidationError):
+                events.identity(self.bill, "WALLET1", today(), funding=route["shortcode"])
 
     def test_portal(self):
         from .fixtures import operator

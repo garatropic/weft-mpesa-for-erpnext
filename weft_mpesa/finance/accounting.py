@@ -100,6 +100,13 @@ def pay(entry, bill, amount, code, date, credit_note=None, funding=None):
             ),
         )
     doc.insert()
+    if (
+        doc.paid_from != (funding or bill.collection_account)
+        or doc.paid_to != entry.paid_from
+        or money(doc.paid_amount) != amount
+        or money(doc.received_amount) != amount
+    ):
+        frappe.throw(frappe._("Check refund accounts and KES precision before posting."))
     doc.submit()
     if not credit_note:
         rec = reconciliation(entry)

@@ -1,6 +1,7 @@
 """Send approved refunds synchronously so no phone number enters a background queue."""
 
 import json
+import re
 import secrets
 from decimal import Decimal
 
@@ -16,9 +17,9 @@ from .common import policy, require, save
 
 def mapping(bill):
     routes = frappe.conf.get("weft_refund_routes") or {}
-    route = routes.get(bill.name)
+    route = routes.get(bill.name) if isinstance(routes, dict) else None
     if (
-        not route
+        not isinstance(route, dict)
         or route.get("environment") != bill.environment
         or route.get("company") != bill.company
     ):
@@ -46,8 +47,18 @@ def fingerprint(bill, settings):
 
 def reservation(ctx, alternate):
     route = mapping(ctx.bill)
-    if not route:
+    configured = frappe.conf.get("weft_refund_routes")
+    if not route and (
+        configured is None or (isinstance(configured, dict) and ctx.bill.name not in configured)
+    ):
         return {}
+    require(
+        isinstance(route.get("shortcode"), str)
+        and re.fullmatch(r"[0-9]{5,7}", route["shortcode"])
+        and isinstance(route.get("ledger"), str)
+        and route["ledger"].strip(),
+        "Check the configured refund route before requesting a refund.",
+    )
     return dict(
         funding_ledger=route.get("ledger"),
         funding_code=route.get("shortcode"),
@@ -99,7 +110,7 @@ def submit(ctx, doc, number, *, automatic):
         and not account.is_group,
         "Check the KES funding account.",
     )
-    value = Decimal(doc.amount_kes)
+    value = Decimal(str(doc.amount_kes))
     require(
         value > 0 and value == value.to_integral_value() and value <= int(route.get("max_kes", 0)),
         "Check the refund amount against the approved whole KES limit.",
