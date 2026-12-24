@@ -64,7 +64,7 @@ def reconciliation(entry):
     return rec
 
 
-def pay(entry, bill, amount, code, date, credit_note=None):
+def pay(entry, bill, amount, code, date, credit_note=None, funding=None):
     """Create and submit a native outgoing Payment Entry to settle a verified refund or reversal."""
     bill.validate_accounts()
     available = credit(entry, credit_note)
@@ -76,7 +76,7 @@ def pay(entry, bill, amount, code, date, credit_note=None):
         payment_type="Pay",
         party_type="Customer",
         party=entry.party,
-        paid_from=bill.collection_account,
+        paid_from=funding or bill.collection_account,
         paid_to=entry.paid_from,
         paid_from_account_currency="KES",
         paid_to_account_currency="KES",

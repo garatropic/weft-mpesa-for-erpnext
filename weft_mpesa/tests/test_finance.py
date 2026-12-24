@@ -139,6 +139,51 @@ class TestFinance(unittest.TestCase):
         self.assertEqual(self.act(result, "Approve")["status"], "Completed")
         self.assertEqual(self.invoice.reload().outstanding_amount, 500)
 
+    def test_automatic_refund_timeout_keeps_reservation(self):
+        from unittest.mock import patch
+
+        from weft_mpesa.finance import payout
+
+        from .fixtures import operator
+
+        proof = self.proof()
+        checker = operator("checker", scope=self.company)
+        frappe.db.set_value(
+            self.settings.doctype, self.settings.name, dict(auto_refund=1, manual_verification=1)
+        )
+        route = dict(
+            ledger=self.bill.collection_account,
+            shortcode="123456",
+            max_kes=200,
+            key="demo",
+            secret="demo",
+            initiator="demo",
+            credential="demo",
+            result_url="https://example.org/result",
+            timeout_url="https://example.org/timeout",
+        )
+        with (
+            patch.object(payout, "mapping", return_value=route),
+            patch.object(payout, "isolated", return_value=False),
+            patch.object(payout, "send", return_value="Unknown") as send,
+            patch.object(frappe.db, "commit"),
+        ):
+            result = self.refund(proof)
+            self.act(result, "Approve")
+            send.assert_not_called()
+            frappe.set_user(checker.name)
+            self.act(result, "Confirm recipient", number="254700000001", proof=proof)
+            frappe.set_user("Administrator")
+            doc = frappe.get_doc("Weft Refund Request", result["request_id"])
+            self.assertEqual(doc.transfer_state, "Unknown")
+            self.assertTrue(doc.reserved)
+            self.assertFalse(doc.outcome)
+            for action in ("Send Refund", "Start execution"):
+                with self.assertRaises(frappe.ValidationError):
+                    self.act(result, action, recipient="254700000001")
+            send.assert_called_once()
+            self.assertEqual(accounting.credit(self.entry), 200)
+
     def test_portal(self):
         from .fixtures import operator
 

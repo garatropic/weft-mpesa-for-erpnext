@@ -170,7 +170,8 @@ def verify(
         and code == doc.provider_code
         and parse(amount) == money(doc.amount_kes)
         and original == ctx.receipt.transaction_id
-        and shortcode == ctx.bill.shortcode
+        and shortcode
+        == (doc.get("funding_code") if doc.get("transfer_attempt") else ctx.bill.shortcode)
         and event_date
         and getdate(event_date) == getdate(doc.event_date)
     )
@@ -241,7 +242,13 @@ def settle(ctx, doc):
         clear(ctx, doc.name)
         accounting.reallocate(ctx.entry, {})
     outcome = accounting.pay(
-        ctx.entry, ctx.bill, amount, doc.provider_code, doc.event_date, doc.get("credit_note")
+        ctx.entry,
+        ctx.bill,
+        amount,
+        doc.provider_code,
+        doc.event_date,
+        doc.get("credit_note"),
+        funding=doc.get("funding_ledger") if doc.get("transfer_attempt") else None,
     )
     save(
         doc,

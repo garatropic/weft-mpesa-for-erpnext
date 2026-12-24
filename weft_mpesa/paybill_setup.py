@@ -6,6 +6,8 @@ import frappe
 from frappe import _
 from frappe.utils.password import get_encryption_key
 
+from weft_mpesa.environment import provisioned
+
 from .configuration import BILL, authorized, effective, settings_for
 from .daraja.callback_urls import callback_urls, public_origin, route_path
 from .daraja.client import check
@@ -30,7 +32,7 @@ def callback_origin(bill):
 
 def destinations(bill):
     """Build signed sandbox callback URLs for validation, confirmation and STK channels."""
-    if bill.environment != "Sandbox" or isolated():
+    if not provisioned(bill) or isolated():
         return {}
     legacy = callback_urls(bill.name, bill.environment, frappe.conf)
     origin = callback_origin(bill)
@@ -39,7 +41,11 @@ def destinations(bill):
     urls = {}
     for channel in ("validation", "confirmation", "stk"):
         pin = "weft_sandbox_stk" if channel == "stk" else "weft_sandbox_c2b"
-        if bill.name == frappe.conf.get(pin) and frappe.conf.get("weft_sandbox_callback_urls"):
+        if (
+            bill.environment == "Sandbox"
+            and bill.name == frappe.conf.get(pin)
+            and frappe.conf.get("weft_sandbox_callback_urls")
+        ):
             continue
         urls[channel] = origin + route_path(
             bill.name, channel, frappe.local.site, get_encryption_key()
@@ -61,7 +67,7 @@ def registration_state(bill, settings, policy, urls):
         f"{fingerprint}:{bill.revision}:{bill.modified}:{settings.revision}:{status}".encode()
     ).hexdigest()
     reason = ""
-    if bill.environment != "Sandbox" or isolated():
+    if not provisioned(bill) or isolated():
         reason = "offline"
     elif policy["c2b"] != "Enabled":
         reason = "disabled"
@@ -146,8 +152,8 @@ def validate_credentials(name: str, revision: int) -> str:
     bill = authorized(BILL, name)
     bill.check_permission("write")
     authorized("Company", bill.company)
-    if isolated() or bill.environment != "Sandbox":
-        frappe.throw(_("Credential checks require a connected sandbox site."))
+    if isolated() or not provisioned(bill):
+        frappe.throw(_("Credential checks require a connected, provisioned account."))
     if bill.revision != revision:
         frappe.throw(_("Reload the M-Pesa account before testing changed credentials."))
     if not bill.consumer_key or not bill.consumer_secret:

@@ -11,6 +11,8 @@ import frappe
 from frappe import _
 from frappe.utils import get_datetime, now_datetime
 
+from weft_mpesa.environment import provisioned, selected
+
 from .configuration import BILL, authorized, effective, settings_for
 from .daraja.pull import fetch
 from .paybill_setup import destinations, isolated
@@ -46,8 +48,8 @@ def _latest(bill, **filters):
 
 
 def _blocked(bill, settings):
-    if isolated() or bill.environment != "Sandbox":
-        return _("Provider sync is unavailable on isolated sites and in Production.")
+    if isolated() or not provisioned(bill):
+        return _("Provider sync is unavailable for this site or account.")
     if bill.pending_review or settings.pending_review:
         return _("Resolve pending settings reviews first.")
     if not bill.consumer_key or not bill.consumer_secret:
@@ -338,7 +340,7 @@ def _match(bill, rows, source, **period):
             row.reference,
             "Statement" if source == "Statement" else "Pull",
         )
-        if source in PULLS and row.confirmed and payment.environment == "Sandbox":
+        if source in PULLS and row.confirmed and payment.environment == selected():
             from .evidence_match import observe
 
             observe(payment)
@@ -520,7 +522,7 @@ def dispatch():
     if isolated():
         return
     for name in frappe.get_all(
-        BILL, filters={"auto_sync": 1, "environment": "Sandbox"}, pluck="name"
+        BILL, filters={"auto_sync": 1, "environment": selected()}, pluck="name"
     ):
         frappe.enqueue(
             "weft_mpesa.reconciliation.scheduled_sync",

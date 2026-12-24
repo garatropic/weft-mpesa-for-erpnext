@@ -174,11 +174,13 @@ def verify_c2b_notice(name: str, *, lookup: Lookup) -> Result:
     notice = authorized("Weft Sandbox Notice", name)
     if notice.channel != "C2B":
         raise ValueError("Expected a C2B notice")
-    bill = receiving_paybill("Sandbox", notice.shortcode)
+    bill = receiving_paybill(
+        authorized("Weft M-Pesa Account", notice.paybill).environment, notice.shortcode
+    )
     if not bill or (bill.name, bill.company) != (notice.paybill, notice.company):
         raise frappe.PermissionError
     claim = Receipt(
-        "sandbox",
+        bill.environment.lower(),
         notice.transaction_id,
         notice.shortcode,
         Decimal(notice.amount_kes),

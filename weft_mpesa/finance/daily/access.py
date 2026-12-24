@@ -5,6 +5,8 @@ from datetime import date
 
 import frappe
 
+from weft_mpesa.environment import provisioned
+
 from ...configuration import BILL, authorized, settings_for
 from ...controls import ACCESS
 from ..common import manager, require
@@ -24,7 +26,7 @@ class Scope:
 def scope(account, *, external=False, lock=False, submit=False):
     bill = authorized(BILL, account, lock=lock)
     authorized("Company", bill.company)
-    if bill.environment != "Sandbox":
+    if not provisioned(bill):
         raise frappe.PermissionError
     if external:
         filters = dict(

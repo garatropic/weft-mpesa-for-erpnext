@@ -5,6 +5,8 @@ import json
 import frappe
 from frappe import _
 
+from weft_mpesa.environment import provisioned
+
 from . import posting_workflow as workflow
 from .activation_config import checks, state, version
 from .configuration import BILL, authorized, settings_for
@@ -14,7 +16,7 @@ from .receipt_records import append_record
 
 def active(bill, settings):
     data = state(bill)
-    if bill.environment != "Sandbox" or not data.get("active"):
+    if not provisioned(bill) or not data.get("active"):
         return False
     tests = checks(bill, settings)
     return data["active"] == version(bill, settings, tests) and data.get("passed") == tests
@@ -53,8 +55,27 @@ def _actions(data, policy, key):
 
 
 def summary(bill, settings):
-    if bill.environment != "Sandbox":
-        return dict(message=_("Production activation is unavailable."))
+    if not provisioned(bill):
+        return dict(message=_("Account not provisioned for this site."))
+    if bill.environment == "Production":
+        from .finance.payout import fingerprint, mapping
+
+        data = state(bill)
+        route = mapping(bill)
+        refund = fingerprint(bill, settings)
+        key = version(bill, settings, checks(bill, settings))
+        return dict(
+            production=True,
+            refund=refund,
+            refund_active=bool(refund and data.get("refund_active") == refund),
+            refund_pending=bool(refund and data.get("refund_pending") == refund),
+            funding=[route.get("shortcode"), route.get("ledger"), route.get("max_kes")]
+            if refund
+            else [],
+            version=key,
+            active=active(bill, settings),
+            pending=bool(data.get("live_maker") and data.get("live_version") == key),
+        )
     data = state(bill)
     tests = checks(bill, settings)
     key = version(bill, settings, tests)
@@ -119,7 +140,7 @@ def save(bill, data, event, configuration, evidence=None):
     )
     frappe.db.set_value(BILL, bill.name, "activation_state", json.dumps(data))
     bill.add_comment(
-        "Comment", _("Sandbox activation · {0}").format(frappe.utils.escape_html(event))
+        "Comment", _("Account activation · {0}").format(frappe.utils.escape_html(event))
     )
 
 
@@ -148,3 +169,90 @@ def approve(name: str, expected: str, action: str) -> None:
         pending["reviewers"].append(frappe.session.user)
         data["pending"] = pending
     save(bill, data, action, expected)
+
+
+@frappe.whitelist(methods=["POST"])
+def production(name: str, expected: str, review: bool = False) -> None:
+    """Require separate setup and finance attestations tied to the current configuration."""
+    from .paybill_setup import isolated
+
+    bill = authorized(BILL, name, lock=True)
+    bill.check_permission("write")
+    authorized("Company", bill.company)
+    if (
+        not individual()
+        or "Accounts Manager" not in frappe.get_roles()
+        or bill.environment != "Production"
+        or not provisioned(bill)
+        or isolated()
+    ):
+        raise frappe.PermissionError
+    settings = settings_for(bill.company, bill.environment, lock=True)
+    tests = checks(bill, settings)
+    data = state(bill)
+    if (
+        not settings.paused
+        or settings.pending_review
+        or bill.pending_review
+        or expected != version(bill, settings, tests)
+        or len(tests) < 3
+        or not bill.consumer_key
+        or not bill.consumer_secret
+        or ("stk" in tests and not bill.passkey)
+        or (
+            "c2b" in tests
+            and (bill.registration_status != "Accepted" or not bill.external_validation)
+        )
+    ):
+        frappe.throw(_("Pause collections and confirm the current account setup first."))
+    bill.validate_accounts()
+    bill.validate_sharing()
+    if review:
+        if (
+            not data.get("live_maker")
+            or data["live_maker"] == frappe.session.user
+            or data.get("live_version") != expected
+        ):
+            raise frappe.PermissionError
+        data.update(active=expected, passed=tests)
+        del data["live_maker"]
+    else:
+        data.update(live_maker=frappe.session.user, live_version=expected)
+        data.pop("active", None)
+    save(bill, data, "Production approved" if review else "Production setup confirmed", expected)
+
+
+@frappe.whitelist(methods=["POST"])
+def refund_route(name: str, expected: str, review: bool = False) -> None:
+    """Review the production funding route independently of collection activation."""
+    from .finance.common import manager
+    from .finance.payout import fingerprint
+    from .paybill_setup import isolated
+
+    manager()
+    bill = authorized(BILL, name, lock=True)
+    bill.check_permission("write")
+    authorized("Company", bill.company)
+    settings = settings_for(bill.company, bill.environment, lock=True)
+    if (
+        bill.environment != "Production"
+        or isolated()
+        or not expected
+        or settings.pending_review
+        or bill.pending_review
+        or expected != fingerprint(bill, settings)
+    ):
+        raise frappe.PermissionError
+    data = state(bill)
+    if review:
+        if data.get("refund_pending") != expected or data.get("refund_maker") in (
+            None,
+            frappe.session.user,
+        ):
+            raise frappe.PermissionError
+        data.update(refund_active=expected)
+        data.pop("refund_pending")
+    else:
+        data.update(refund_pending=expected, refund_maker=frappe.session.user)
+        data.pop("refund_active", None)
+    save(bill, data, "Refund route approved" if review else "Refund route confirmed", expected)

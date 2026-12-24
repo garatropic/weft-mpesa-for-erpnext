@@ -26,6 +26,12 @@ _COMMON = (
 _FIELDS = {
     COMPANY: (
         *_COMMON,
+        "link_days",
+        "continue_payment",
+        "auto_refund",
+        "invite_email",
+        "invite_sms",
+        "invite_whatsapp",
         "manual_verification",
         "allow_exceptions",
         "settlement_gate",

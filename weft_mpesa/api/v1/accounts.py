@@ -6,6 +6,7 @@ from frappe.rate_limiter import rate_limit
 from weft_mpesa.activation_config import PREVIEW_FIELDS
 from weft_mpesa.configuration import BILL, COMPANY, authorized
 from weft_mpesa.controls import ACCESS
+from weft_mpesa.environment import selected
 from weft_mpesa.payment_scope import is_checkout, sale_document
 
 
@@ -39,7 +40,7 @@ def list_available(kind: str, sale: str) -> list:
         return []
     settings = frappe.db.get_value(
         COMPANY,
-        dict(company=doc.company, environment="Sandbox"),
+        dict(company=doc.company, environment=selected()),
         ["name", "confirmation_code", "reservation_minutes"],
         as_dict=True,
     )
@@ -47,7 +48,7 @@ def list_available(kind: str, sale: str) -> list:
         return []
     accounts = frappe.get_all(
         BILL,
-        filters=dict(company=doc.company, environment="Sandbox", name=["in", list(allowed)]),
+        filters=dict(company=doc.company, environment=selected(), name=["in", list(allowed)]),
         fields=PREVIEW_FIELDS
         if kind == "Sales Order"
         else ["name", "branch", "shortcode", "environment", "mode_of_payment"],

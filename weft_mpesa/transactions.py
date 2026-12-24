@@ -36,7 +36,7 @@ def from_notice(row):
     return Payment(
         row.company,
         row.paybill,
-        "Sandbox",
+        frappe.db.get_value("Weft M-Pesa Account", row.paybill, "environment"),
         row.shortcode,
         row.transaction_id,
         row.amount_kes,
@@ -74,7 +74,7 @@ def from_check(row):
     return Payment(
         row.company,
         row.paybill,
-        "Sandbox",
+        frappe.db.get_value("Weft M-Pesa Account", row.paybill, "environment"),
         row.shortcode,
         row.transaction_id,
         row.reported_amount,

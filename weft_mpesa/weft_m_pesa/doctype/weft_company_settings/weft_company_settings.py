@@ -9,6 +9,7 @@ from weft_mpesa.configuration import (
     authorized,
     effective,
 )
+from weft_mpesa.environment import selected
 from weft_mpesa.finance.common import validate_templates
 
 
@@ -23,7 +24,7 @@ class WeftCompanySettings(ApprovedSettings):
         old = self.get_doc_before_save()
         if (self.posting_template or "") != ((old.posting_template if old else None) or ""):
             raise frappe.PermissionError
-        if self.environment == "Production" and not self.paused:
+        if self.environment == "Production" and not self.paused and selected() != "Production":
             frappe.throw(_("Production collections are unavailable. Keep new requests paused."))
         if (
             not 1 <= int(self.reservation_minutes or 0) <= 120

@@ -8,6 +8,7 @@ from weft_mpesa import posting, posting_access, posting_workflow
 from weft_mpesa.checkout import notify
 from weft_mpesa.configuration import authorized
 from weft_mpesa.controls import ACCESS, CLAIM, individual
+from weft_mpesa.environment import provisioned
 from weft_mpesa.payment_replay import once
 
 
@@ -28,7 +29,7 @@ def _load(kind, name, lock=False):
         row.account if kind == CLAIM else authorized("Weft Verified Receipt", row.receipt).paybill
     )
     bill = authorized("Weft M-Pesa Account", account)
-    if bill.company != row.company or bill.environment != "Sandbox":
+    if bill.company != row.company or not provisioned(bill):
         raise frappe.PermissionError
     sale = None
     filters = dict(

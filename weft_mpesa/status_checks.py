@@ -11,6 +11,8 @@ from frappe import _
 from frappe.utils import get_datetime, now_datetime
 from frappe.utils.password import get_encryption_key
 
+from weft_mpesa.environment import provisioned
+
 from . import transactions
 from .configuration import BILL, authorized
 from .daraja.callback_urls import route_path
@@ -24,8 +26,8 @@ CHECK = "Weft Transaction Check"
 
 
 def unavailable(bill):
-    if bill.environment != "Sandbox" or isolated():
-        return _("Transaction checks require a connected sandbox site.")
+    if not provisioned(bill) or isolated():
+        return _("Transaction checks require a connected, provisioned account.")
     if not callback_origin(bill):
         return _("Configure a public HTTPS site or gateway in Advanced callback settings.")
     if not bill.consumer_key or not bill.consumer_secret:
@@ -137,7 +139,11 @@ def record_result(name: str, result: Response, *, timeout: bool) -> bool:
     if row.result_digest:
         if digest != row.result_digest and not timeout:
             frappe.db.set_value(CHECK, name, "status", "Conflict")
-            transactions.flag_conflict("Sandbox", row.shortcode, row.transaction_id)
+            transactions.flag_conflict(
+                frappe.db.get_value(BILL, row.paybill, "environment"),
+                row.shortcode,
+                row.transaction_id,
+            )
         return True
     if row.status != "Pending":
         return False

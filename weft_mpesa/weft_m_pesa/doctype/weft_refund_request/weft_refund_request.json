@@ -266,6 +266,36 @@
       "label": "Verification file",
       "options": "File",
       "read_only": 1
+    },
+    {
+      "fieldname": "funding_ledger",
+      "fieldtype": "Data",
+      "label": "Refund funding ledger",
+      "read_only": 1
+    },
+    {
+      "fieldname": "funding_code",
+      "fieldtype": "Data",
+      "label": "Refund shortcode",
+      "read_only": 1
+    },
+    {
+      "fieldname": "automatic",
+      "fieldtype": "Check",
+      "label": "Automatic submission approved by policy",
+      "read_only": 1
+    },
+    {
+      "fieldname": "transfer_attempt",
+      "fieldtype": "Data",
+      "label": "API attempt",
+      "read_only": 1
+    },
+    {
+      "fieldname": "transfer_state",
+      "fieldtype": "Data",
+      "label": "API acknowledgment",
+      "read_only": 1
     }
   ],
   "field_order": [
@@ -306,7 +336,12 @@
     "operator",
     "recipient_confirmed_by",
     "recipient_proof",
-    "verification_file"
+    "verification_file",
+    "funding_ledger",
+    "funding_code",
+    "automatic",
+    "transfer_attempt",
+    "transfer_state"
   ],
   "permissions": [
     {
