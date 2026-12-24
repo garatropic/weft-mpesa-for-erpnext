@@ -62,7 +62,7 @@ def check(
 ) -> Status:
     """Check connectivity or query an STK request once. Success still needs receipt evidence."""
     if (
-        credentials.environment not in ("sandbox", "production")
+        not credentials.enabled
         or not credentials.key
         or not credentials.secret
         or (

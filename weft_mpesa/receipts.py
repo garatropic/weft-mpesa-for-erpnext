@@ -39,8 +39,10 @@ def _facts(claim: Receipt):
 
 
 def _authorized_receiver(claim: Receipt):
+    from .environment import provisioned
+
     bill = receiving_paybill(claim.environment.title(), claim.shortcode)
-    if not bill:
+    if not bill or not provisioned(bill):
         raise frappe.PermissionError
     return bill
 

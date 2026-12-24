@@ -56,10 +56,10 @@ function render_daraja_setup(frm) {
 	const wrapper = frm.fields_dict.callback_urls?.$wrapper;
 	if (!wrapper) return;
 	wrapper.empty();
-	const sandbox = frm.doc.environment === "Sandbox";
-	const urls = sandbox && !frm.is_new() ? frm.doc.__onload?.callback_urls || {} : {};
-	if (!sandbox) {
-		$("<p class='text-warning'>").text(__("Production collection is unavailable in this release. Keep requests paused and leave live registrations unchanged.")).appendTo(wrapper);
+	const enabled = frm.doc.__onload?.provisioned;
+	const urls = enabled && !frm.is_new() ? frm.doc.__onload?.callback_urls || {} : {};
+	if (!frm.is_new() && !enabled) {
+		$("<p class='text-warning'>").text(__("This account is not provisioned for this site. Keep requests paused and ask the site administrator to check the environment and account grant.")).appendTo(wrapper);
 	} else if (frm.doc.__onload?.offline) {
 		$("<p>").text(__("This site is isolated. Callback delivery and registration are disabled.")).appendTo(wrapper);
 	} else if (frm.is_new()) {
@@ -75,8 +75,8 @@ function render_daraja_setup(frm) {
 	$("<summary class='font-weight-bold'>").text(__("Set up an M-Pesa account and switch environments")).appendTo(setup);
 	const list = $("<ol class='mt-2'>").appendTo(setup);
 	for (const step of [
-		__("As Accounts Manager, save Weft Company Settings for the KES company and Sandbox. Keep requests paused during setup."),
-		__("Select the same company and environment here. Enter the Safaricom test shortcode. Choose an active KES bank or cash account and a Mode of Payment mapped to it for this company."),
+		__("As Accounts Manager, save Weft Company Settings for the KES company and selected environment. Keep requests paused during setup."),
+		__("Select the same company and environment here. Enter the Safaricom shortcode for this environment. Choose an active KES bank or cash account and a Mode of Payment mapped to it for this company."),
 		frm.doc.account_type === "Till"
 			? __("Use the customer-facing Till number for Buy Goods. Confirm the C2B number and STK business shortcode with Safaricom. Direct Till payments go to finance for matching.")
 			: __("Use the Paybill number and matching STK passkey. Customers enter the invoice reference as the account number."),
@@ -106,7 +106,7 @@ function render_daraja_setup(frm) {
 
 function render_registration(frm, wrapper, urls) {
 	const state = frm.doc.__onload?.registration;
-	if (!state || frm.is_new() || frm.doc.environment !== "Sandbox") return;
+	if (!state || frm.is_new() || !frm.doc.__onload?.provisioned) return;
 	const status = $("<div class='mb-3' role='status'>").appendTo(wrapper);
 	const messages = {
 		Accepted: __("Registration confirmed. Verify delivery and external validation separately."),
@@ -183,7 +183,7 @@ function registrationDialog(frm, button, state, urls, uncertain) {
 		},
 	});
 	const content = dialog.fields_dict.summary.$wrapper;
-	$("<h5>").text(__("Sandbox · {0} {1}", [frm.doc.account_type, frm.doc.shortcode])).appendTo(content);
+	$("<h5>").text(__("{0} · {1} {2}", [frm.doc.environment, frm.doc.account_type, frm.doc.shortcode])).appendTo(content);
 	for (const [label, url] of [[__("Validation"), urls.validation], [__("Confirmation"), urls.confirmation]]) {
 		$("<strong>").css("overflow-wrap", "anywhere").text(label + " · " + new URL(url).host).appendTo(content);
 		$("<p>").css("overflow-wrap", "anywhere").text(url).appendTo(content);
@@ -221,19 +221,19 @@ function render_credential_check(frm) {
 	const button = $("<button type='button' class='btn btn-default btn-sm'>")
 		.text(__("Validate credentials")).appendTo(wrapper);
 	const result = $("<p class='mt-2 text-muted' role='status'>").appendTo(wrapper);
-	const disabled = frm.doc.environment !== "Sandbox" || frm.doc.__onload?.offline;
+	const disabled = !frm.doc.__onload?.provisioned || frm.doc.__onload?.offline;
 	const needsSave = frm.is_new() || !frm.doc.consumer_key || !frm.doc.consumer_secret;
 	const saveFirst = !disabled && !needsSave && frm.is_dirty();
 	if (saveFirst) button.text(__("Save and validate"));
 	button.prop("disabled", Boolean(disabled || needsSave));
 	if (disabled) {
-		result.text(__("Credential checks require a connected sandbox site."));
+		result.text(__("Credential checks require a connected, provisioned account."));
 	} else if (saveFirst) {
-		result.text(__("Saves this form, then checks the saved sandbox key and secret with Safaricom."));
+		result.text(__("Saves this form, then checks the saved key and secret with Safaricom."));
 	} else if (needsSave) {
-		result.text(__("Save your sandbox consumer key and secret before testing."));
+		result.text(__("Save your consumer key and secret before testing."));
 	} else {
-		result.text(__("Checks sandbox sign-in only. No URLs are registered or payments initiated."));
+		result.text(__("Checks provider sign-in only. No URLs are registered or payments initiated."));
 	}
 	const saved = frm.weft_check;
 	if (frm.is_dirty()) frm.weft_check = null;
@@ -260,12 +260,12 @@ async function checkSavedCredentials(frm) {
 		});
 		if (response.message === "authenticated") {
 			state.style = "text-success";
-			state.message = __("Sandbox sign-in succeeded. The shortcode, STK passkey and callbacks still need separate checks.");
+			state.message = __("Provider sign-in succeeded. The shortcode, STK passkey and callbacks still need separate checks.");
 		} else {
 			state.style = "text-danger";
 			state.message = response.message === "unauthorized"
-				? __("Safaricom rejected sign-in. Check the sandbox app’s consumer key and secret.")
-				: __("Could not verify sandbox sign-in. Check connectivity and try again.");
+				? __("Safaricom rejected sign-in. Check the Daraja app’s consumer key and secret.")
+				: __("Could not verify provider sign-in. Check connectivity and try again.");
 		}
 	} catch {
 		state.style = "text-danger";
@@ -284,7 +284,7 @@ function openStatusQuery(frm, verification = {}) {
 		return;
 	}
 	const dialog = new frappe.ui.Dialog({
-		title: __("Verify sandbox transaction"),
+		title: __("Verify transaction"),
 		fields: [
 			{fieldtype: "Data", fieldname: "transaction", default: verification.code, label: __("M-Pesa receipt number"), reqd: 1},
 			{fieldtype: "Data", fieldname: "amount", default: verification.amount, label: __("Expected amount (KES)"),

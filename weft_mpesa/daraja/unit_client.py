@@ -15,7 +15,14 @@ class TestProvider(unittest.TestCase):
             ("sandbox", "sandbox.safaricom.co.ke"),
             ("production", "api.safaricom.co.ke"),
         ):
-            creds = Credentials(env, "111111", "key", "test-secret", "test-pass")
+            creds = Credentials(
+                env,
+                "111111",
+                "key",
+                "test-secret",
+                "test-pass",
+                production_enabled=env == "production",
+            )
 
             def reply(request, host=host):
                 self.assertEqual(request.url.host, host)
@@ -27,6 +34,10 @@ class TestProvider(unittest.TestCase):
                 return httpx.Response(200, json={"ResultCode": "0", "CheckoutRequestID": "Test"})
 
             fake = httpx.MockTransport(reply)
+            if env == "production":
+                self.assertEqual(
+                    check(replace(creds, production_enabled=False), transport=fake), "invalid"
+                )
             self.assertEqual(check(creds, transport=fake), "authenticated")
             self.assertEqual(check(creds, checkout_id="Test", transport=fake), "reported_success")
             self.assertNotIn("test-secret", repr(creds))

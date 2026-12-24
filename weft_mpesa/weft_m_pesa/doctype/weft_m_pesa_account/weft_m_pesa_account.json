@@ -221,7 +221,7 @@
       "fieldname": "status_help",
       "fieldtype": "HTML",
       "print_hide": 1,
-      "options": "<p>Only needed for transaction status queries. In <a href=\"https://developer.safaricom.co.ke/\" target=\"_blank\" rel=\"noopener noreferrer\">Daraja</a>, open your sandbox app’s test credentials for Transaction Status. Ask Safaricom for access if this product is missing.</p><p>For a live account, your M-Pesa business administrator creates an API operator with transaction status permissions. Use the <a href=\"https://developer.safaricom.co.ke/apis/GettingStarted\" target=\"_blank\" rel=\"noopener noreferrer\">Daraja certificate instructions</a> for the matching environment. Live queries are disabled in this release.</p>"
+      "options": "<p>Only needed for transaction status queries. In <a href=\"https://developer.safaricom.co.ke/\" target=\"_blank\" rel=\"noopener noreferrer\">Daraja</a>, open your sandbox app’s test credentials for Transaction Status. Ask Safaricom for access if this product is missing.</p><p>For a live account, your M-Pesa business administrator creates an API operator with transaction status permissions. Use the <a href=\"https://developer.safaricom.co.ke/apis/GettingStarted\" target=\"_blank\" rel=\"noopener noreferrer\">Daraja certificate instructions</a> for the matching environment. Live queries require a provisioned account.</p>"
     },
     {
       "fieldname": "initiator",

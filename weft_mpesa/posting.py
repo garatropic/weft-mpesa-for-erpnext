@@ -8,6 +8,7 @@ import frappe
 from . import confirmations, extensions, posting_access, posting_entry, posting_workflow
 from .configuration import BILL, authorized, effective, settings_for
 from .controls import CLAIM, blocked
+from .environment import selected
 from .posting_target import proposal
 from .posting_workflow import POSTING, START
 from .receipt_records import append_record
@@ -22,7 +23,7 @@ def _scope(name, *, lock=True):
     # Match receipt verification lock order.
     if lock:
         receipt = authorized(RECEIPT, name, lock=True)
-    if (bill.company, bill.environment, bill.shortcode) != (
+    if bill.environment != selected() or (bill.company, bill.environment, bill.shortcode) != (
         receipt.company,
         receipt.environment,
         receipt.shortcode,

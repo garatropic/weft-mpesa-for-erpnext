@@ -152,3 +152,41 @@ class TestV1(unittest.TestCase):
             self.assertEqual(send.call_args.kwargs["recipients"], [user.email])
             self.assertTrue(send.call_args.kwargs["attachments"][0]["fcontent"])
             self.assertEqual(frappe.session.user, "Administrator")
+
+    def test_bulk_change_is_bound_to_preview(self):
+        args = dict(name=self.bill.name, action="change", field="max_kes", value="95000")
+        preview = operations.preview(**args)
+        with self.assertRaises(frappe.ValidationError):
+            operations.apply_action(**{**args, "value": "96000"}, version=preview["version"])
+        operations.apply_action(**args, version=preview["version"])
+        self.assertEqual(str(self.bill.reload().max_kes), "95000")
+        with self.assertRaises(frappe.ValidationError):
+            operations.apply_action(**args, version=preview["version"])
+
+    def test_cross_environment_receipt_cannot_reach_lookup(self):
+        claim = Receipt("sandbox", "EXAMPLE1", self.bill.shortcode, Decimal("100"), "Example")
+        with patch.dict(frappe.conf, weft_production_site=frappe.local.site):
+            with self.assertRaises(frappe.PermissionError):
+                verify_and_store(claim, lookup=lambda *_: self.fail("Unexpected provider call"))
+
+    def test_replacement_and_expiry(self):
+        from datetime import timedelta
+
+        from frappe.utils import now_datetime
+
+        req = self.request()
+        with (
+            patch.object(payment_links, "get_url", return_value="https://example.org"),
+            patch.object(payment_links.stk_service, "available", return_value=True),
+        ):
+            old = payment_links.manage(req.name, "replace", self.bill.name).split("#")[1]
+            new = payment_links.manage(req.name, "replace", self.bill.name, 1).split("#")[1]
+            self.assertNotEqual(old, new)
+            with self.assertRaises(frappe.PermissionError):
+                payment_links._context(old)
+            self.assertEqual(payment_links.manage(req.name, "copy").split("#")[1], new)
+            with patch.object(
+                payment_links, "now_datetime", return_value=now_datetime() + timedelta(days=2)
+            ):
+                with self.assertRaises(frappe.PermissionError):
+                    payment_links._context(new)
