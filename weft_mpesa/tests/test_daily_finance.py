@@ -371,9 +371,13 @@ class TestDailyFinance(unittest.TestCase):
         self.setup_ledger()
         self.load(("FEE20", "Fee", "-3", ""))
         name = self.propose("fees", codes=["FEE20"])
+        filters = dict(company=self.owner.name, account=self.account)
+        self.assertEqual(reporting.data(4, filters), [])
         journal = service.act("fees", name, 1, "Approve")
         frappe.get_doc("Journal Entry", journal).cancel()
         self.assertIn("warning", views.state("fees", name))
+        with self.assertRaises(frappe.ValidationError):
+            reporting.data(4, filters)
         with self.assertRaises(frappe.ValidationError):
             service.act("fees", name, 1, "Approve")
         self.assertEqual(frappe.get_doc(DAILY["fees"], name).entry, journal)

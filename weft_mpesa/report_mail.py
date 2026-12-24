@@ -9,6 +9,7 @@ from urllib.parse import quote, urlencode
 import frappe
 from frappe.utils import get_url
 
+from .paybill_setup import isolated
 from .policies.reconciliation import EAT
 from .reporting import REPORTS, execute
 
@@ -17,21 +18,31 @@ SCHEDULE = "Weft Report Schedule"
 
 def dispatch():
     today = datetime.now(EAT).date()
-    for row in frappe.get_all(
-        SCHEDULE,
-        filters={"enabled": 1},
-        fields=["name", "frequency", "last_sent"],
-        order_by="last_sent asc, name asc",
-        limit_page_length=500,
-    ):
-        if row.last_sent == today or (row.frequency == "Weekly" and today.weekday() != 0):
-            continue
-        frappe.enqueue(
-            "weft_mpesa.report_mail.deliver",
-            name=row.name,
-            job_id="report-" + row.name,
-            deduplicate=True,
+    if isolated():
+        return
+    filters = {
+        "enabled": 1,
+        "frequency": ["in", ["Daily", "Weekly"] if today.weekday() == 0 else ["Daily"]],
+    }
+    while True:
+        batch = frappe.get_all(
+            SCHEDULE,
+            filters=filters,
+            fields=["name", "last_sent"],
+            order_by="name asc",
+            limit_page_length=500,
         )
+        for row in batch:
+            if str(row.last_sent) != str(today):
+                frappe.enqueue(
+                    "weft_mpesa.report_mail.deliver",
+                    name=row.name,
+                    job_id="report-" + row.name,
+                    deduplicate=True,
+                )
+        if len(batch) < 500:
+            return
+        filters["name"] = [">", batch[-1].name]
 
 
 def _attachment(columns, records, kind):
@@ -59,6 +70,8 @@ def _attachment(columns, records, kind):
 
 def deliver(name):
     today = datetime.now(EAT).date()
+    if isolated():
+        return
     doc = frappe.get_doc(SCHEDULE, name, for_update=True)
     if (
         not doc.enabled

@@ -76,16 +76,24 @@ def _ledger(company, receipts):
     return {p.receipt: p for p in posts}, {r.name: r for r in entries}
 
 
+def unallocated(row):
+    return row["status"] != "POS settled" and (not row["entry"] or bool(row["credit"]))
+
+
 def receipts(index, where):
     records = rows("Weft Verified Receipt", where, "name creation paybill amount_kes")
     if not records:
         return []
     ids = [r.name for r in records]
     posts, entries = _ledger(where["company"], ids)
-    sources = rows(
-        "Weft M-Pesa Transaction",
-        dict(company=where["company"], paybill=where["paybill"], receipt=["in", ids]),
-        "receipt sources",
+    sources = (
+        rows(
+            "Weft M-Pesa Transaction",
+            dict(company=where["company"], paybill=where["paybill"], receipt=["in", ids]),
+            "receipt sources",
+        )
+        if index == 0
+        else []
     )
     channels = {r.receipt: r.sources for r in sources}
     today = datetime.now(EAT).date()
@@ -94,10 +102,6 @@ def receipts(index, where):
         post = posts.get(r.name) or frappe._dict()
         entry = entries.get(post.entry)
         if index == 1 and not entry:
-            continue
-        if index == 3 and (
-            (entry and not entry.unallocated_amount) or post.status == "POS settled"
-        ):
             continue
         day = kenya_day(r.creation)
         result.append(
@@ -115,14 +119,15 @@ def receipts(index, where):
                 age=(today - date.fromisoformat(day)).days,
             )
         )
-    return result
+    return [row for row in result if unallocated(row)] if index == 3 else result
 
 
 def deposits(company, transfers):
     """Read child amounts only for accessible submitted vouchers and matching bank accounts."""
     names = [r.entry for r in transfers if r.entry]
-    if not names:
+    if not transfers:
         return {}
+    require(bool(names), "Check the settlement vouchers.")
     entries = {
         r.name: r.paid_to
         for r in rows(
@@ -130,8 +135,7 @@ def deposits(company, transfers):
         )
     }
     valid = {r.entry for r in transfers if r.entry and entries.get(r.entry) == r.ledger}
-    if not valid:
-        return {}
+    require(len(valid) == len(transfers), "Check submitted settlement vouchers and bank accounts.")
     lines = frappe.db.get_values(
         "Bank Transaction Payments",
         dict(
@@ -181,9 +185,18 @@ def settlements(company, scope, first, last):
         transfer = label == "Transfer"
         records = rows(
             kind,
-            where,
+            dict(where, status="Posted"),
             "name account day status amount_kes entry" + (" ledger" if transfer else ""),
         )
+        if not transfer and records:
+            journals = rows(
+                "Journal Entry",
+                dict(
+                    company=company, docstatus=1, name=["in", [r.entry for r in records if r.entry]]
+                ),
+                "name",
+            )
+            require(len(journals) == len(records), "Check submitted fee vouchers.")
         totals = deposits(company, records) if transfer else {}
         for r in records:
             allocated = totals.get(r.entry, Decimal(0)) if transfer else None
@@ -202,11 +215,32 @@ def settlements(company, scope, first, last):
                 )
             )
     for kind in ("Weft Refund Request", "Weft Reversal"):
-        for r in rows(
+        adjustments = rows(
             kind,
-            dict(company=company, account=scope, event_date=where["day"], verification="Verified"),
+            dict(
+                company=company,
+                account=scope,
+                event_date=where["day"],
+                verification="Verified",
+                status="Completed",
+            ),
             "name account event_date status amount_kes outcome",
-        ):
+        )
+        if adjustments:
+            payments = rows(
+                "Payment Entry",
+                dict(
+                    company=company,
+                    docstatus=1,
+                    payment_type="Pay",
+                    name=["in", [r.outcome for r in adjustments if r.outcome]],
+                ),
+                "name",
+            )
+            require(
+                len(payments) == len(adjustments), "Check submitted refund and reversal vouchers."
+            )
+        for r in adjustments:
             result.append(
                 dict(
                     account=r.account,
@@ -223,14 +257,30 @@ def settlements(company, scope, first, last):
 
 
 def data(index, filters):
+    return _data(index, scope_for(filters))
+
+
+def scope_for(filters):
     company = filters.get("company")
-    require(company, "Select a company.")
+    require(isinstance(company, str) and company, "Select a company.")
+    require(
+        all(
+            filters.get(key) is None or isinstance(filters.get(key), str)
+            for key in ("account", "branch")
+        ),
+        "Select one account or branch.",
+    )
     permitted = accounts(company, filters.get("account"), filters.get("branch"), limit=501)
     require(len(permitted) <= 500, "Select a branch or account.")
-    if not permitted:
-        return []
     first, last, window = period(filters)
     branches = {r.name: r.branch for r in permitted}
+    return company, first, last, window, branches
+
+
+def _data(index, context):
+    company, first, last, window, branches = context
+    if not branches:
+        return []
     scope = ["in", list(branches)]
     if index == 2:
         result = [
@@ -321,8 +371,9 @@ def execute(index, filters):
 @frappe.whitelist(methods=["GET"])
 def analytics(company: str, from_date: str, to_date: str, account: str = "") -> dict:
     filters = dict(company=company, from_date=from_date, to_date=to_date, account=account)
-    collections = data(0, filters)
-    attempts = data(2, filters)
+    context = scope_for(filters)
+    collections = _data(0, context)
+    attempts = _data(2, context)
     days = defaultdict(Decimal)
     branches = defaultdict(Decimal)
     for row in collections:
@@ -334,5 +385,5 @@ def analytics(company: str, from_date: str, to_date: str, account: str = "") -> 
         branches=dict(branches),
         success=sum(r["status"] in ("Paid", "Verified") for r in attempts),
         attempts=len(attempts),
-        exceptions=len(data(3, filters)),
+        exceptions=sum(unallocated(r) for r in collections),
     )

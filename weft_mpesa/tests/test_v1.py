@@ -190,3 +190,103 @@ class TestV1(unittest.TestCase):
             ):
                 with self.assertRaises(frappe.PermissionError):
                     payment_links._context(new)
+
+    def test_link_replay_requires_same_payment(self):
+        req = self.request()
+        with (
+            patch.object(payment_links, "get_url", return_value="https://example.org"),
+            patch.object(payment_links.stk_service, "available", return_value=True),
+        ):
+            token = payment_links.manage(req.name, "replace", self.bill.name).split("#")[1]
+        name = token.split(".")[0]
+        attempt = "a" * 36
+        phone = "254700000001"
+        append_record(
+            "Weft STK Request",
+            frappe.generate_hash(length=20),
+            company=self.owner.name,
+            invoice=self.invoice.name,
+            account=self.bill.name,
+            payment_link=name,
+            payment_request=req.name,
+            status="Pending",
+            amount_kes="100",
+            reference="TEST",
+            request_token=payment_links.digest("link", name, attempt),
+            intent_hash=payment_links.digest(name, attempt, phone, 100),
+        )
+        frappe.set_user("Guest")
+        with patch.object(payment_links.stk_service, "initiate") as send:
+            self.assertTrue(payment_links._prompt(token, phone, 100, attempt))
+            for number, value in [(phone, 101), ("254700000002", 100)]:
+                with self.assertRaises(frappe.TimestampMismatchError):
+                    payment_links._prompt(token, number, value, attempt)
+            send.assert_not_called()
+
+    def test_schedule_dispatch_pages_and_isolation(self):
+        from weft_mpesa import report_mail
+
+        batch = [frappe._dict(name=f"schedule-{i:03}") for i in range(501)]
+        with (
+            patch.object(report_mail, "isolated", return_value=False) as isolated,
+            patch.object(frappe, "get_all", side_effect=[batch[:500], batch[500:]]) as query,
+            patch.object(frappe, "enqueue") as queue,
+        ):
+            report_mail.dispatch()
+            self.assertEqual(query.call_args.kwargs["filters"]["name"], [">", "schedule-499"])
+            self.assertEqual(queue.call_count, 501)
+            isolated.return_value = True
+            report_mail.dispatch()
+            self.assertEqual(queue.call_count, 501)
+
+    def test_analytics_reads_each_source_once(self):
+        from datetime import datetime
+
+        day = str(datetime.now(reporting.EAT).date())
+        counts = []
+        for size in (1, 50):
+            for n in range(size):
+                append_record(
+                    "Weft STK Request",
+                    frappe.generate_hash(length=20),
+                    company=self.owner.name,
+                    invoice=self.invoice.name,
+                    account=self.bill.name,
+                    status="Failed",
+                    amount_kes="100",
+                    reference=f"TEST{size}{n}",
+                )
+            reporting.analytics(self.owner.name, day, day)
+            with (
+                patch.object(frappe.db, "sql", wraps=frappe.db.sql) as sql,
+                patch.object(reporting, "accounts", wraps=reporting.accounts) as scope,
+                patch.object(reporting, "receipts", wraps=reporting.receipts) as receipts,
+            ):
+                result = reporting.analytics(self.owner.name, day, day)
+                counts.append(sql.call_count)
+            self.assertEqual(result["attempts"], 1 if size == 1 else 51)
+            scope.assert_called_once()
+            receipts.assert_called_once()
+        self.assertLessEqual(counts[1], counts[0])
+
+    def test_bulk_enrollment_binds_number(self):
+        args = dict(name=self.bill.name, action="enroll", number="254700000001")
+        with (
+            patch.object(operations.sync, "_blocked", return_value=""),
+            patch.object(
+                operations.setup,
+                "destinations",
+                return_value={"confirmation": "https://example.org/receive"},
+            ),
+            patch.object(operations.sync, "register_pull") as register,
+        ):
+            preview = operations.preview(**args)
+            self.assertFalse(preview["blocked"])
+            self.assertNotIn(args["number"], str(preview))
+            with self.assertRaises(frappe.ValidationError):
+                operations.apply_action(
+                    **{**args, "number": "254711110001"}, version=preview["version"]
+                )
+            register.assert_not_called()
+            operations.apply_action(**args, version=preview["version"])
+            register.assert_called_once()
