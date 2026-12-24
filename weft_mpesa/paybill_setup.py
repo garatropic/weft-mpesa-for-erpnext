@@ -14,10 +14,12 @@ from .routing import credentials_for
 
 
 def isolated():
+    """Return True when the site is in isolated/restored mode (scheduler paused and emails muted)."""
     return frappe.conf.get("pause_scheduler") and frappe.conf.get("mute_emails")
 
 
 def callback_origin(bill):
+    """Resolve the validated public HTTPS origin from account override or site URL."""
     base = bill.callback_base_url or frappe.utils.get_url(allow_header_override=False)
     if not bill.callback_base_url and base == f"http://{frappe.local.site}":
         # TLS may terminate upstream. Never derive the hostname from request headers.
@@ -27,6 +29,7 @@ def callback_origin(bill):
 
 
 def destinations(bill):
+    """Build signed sandbox callback URLs for validation, confirmation and STK channels."""
     if bill.environment != "Sandbox" or isolated():
         return {}
     legacy = callback_urls(bill.name, bill.environment, frappe.conf)
@@ -114,6 +117,7 @@ def reconcile_registration(name: str, revision: str, outcome: str) -> None:
 
 @frappe.whitelist(methods=["POST"])
 def register_urls(name: str, revision: str) -> str:
+    """Register the account's saved sandbox C2B validation and confirmation URLs with Daraja."""
     bill, state, urls = _locked_registration(name, revision)
     if state["status"] not in ("Pending", "Rejected", "Retry cleared"):
         frappe.throw(_("Resolve the existing registration before sending another request."))

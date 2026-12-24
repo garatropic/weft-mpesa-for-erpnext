@@ -15,6 +15,8 @@ from .responses import _unique_fields, response_guard
 
 @dataclass(frozen=True, repr=False)
 class Acknowledgment:
+    """Provider acknowledgment for an asynchronous Transaction Status query."""
+
     status: str
     conversation: str = ""
     originator: str = ""
@@ -30,6 +32,7 @@ def query(
     *,
     transport: httpx.BaseTransport | None = None,
 ) -> Acknowledgment:
+    """Submit a sandbox Daraja Transaction Status query for an M-Pesa receipt code."""
     if credentials.environment != "sandbox" or not initiator or not credential:
         return Acknowledgment("Unavailable")
     try:
@@ -102,6 +105,8 @@ def query(
 
 @dataclass(frozen=True, repr=False)
 class Response:
+    """Parsed Transaction Status callback payload from Daraja."""
+
     conversation: str
     originator: str
     code: str
@@ -114,6 +119,7 @@ class Response:
 
 
 def parse_result(raw: bytes) -> Response:
+    """Parse and validate a raw Daraja Transaction Status JSON callback body."""
     if not 0 < len(raw) <= MAX_BODY:
         raise ValueError("Invalid body size")
     body = json.loads(

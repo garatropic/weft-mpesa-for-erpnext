@@ -58,6 +58,7 @@ def _blocked(bill, settings):
 
 
 def summary(bill, settings):
+    """Return latest sync run, Pull registration status and scheduler state for Desk."""
     latest = _latest(bill, source=["in", [*PULLS, "Statement"]])
     success = _latest(bill, source=["in", PULLS], status="Completed")
     registration = _latest(bill, source="Registration")
@@ -416,6 +417,7 @@ def import_statement(name: str, content: str, start: str = "", end: str = "") ->
 
 @frappe.whitelist(methods=["POST"])
 def register_pull(name: str, number: str, revision: int) -> str:
+    """Enroll a sandbox M-Pesa shortcode for Daraja Pull Transactions using its nominated number."""
     bill, settings = _scope(name, True)
     url = destinations(bill).get("confirmation")
     if (
@@ -503,15 +505,18 @@ def _sync(name, scheduled):
 
 @frappe.whitelist(methods=["POST"])
 def sync_now(name: str) -> str:
+    """Trigger an immediate sandbox Pull Transactions sync for an M-Pesa account."""
     return _sync(name, False)
 
 
 def scheduled_sync(name):
+    """Background worker entrypoint for periodic Pull Transactions synchronization."""
     if not isolated():
         _sync(name, True)
 
 
 def dispatch():
+    """Scheduler hook enqueuing periodic Pull Transactions syncs for auto-sync sandbox accounts."""
     if isolated():
         return
     for name in frappe.get_all(

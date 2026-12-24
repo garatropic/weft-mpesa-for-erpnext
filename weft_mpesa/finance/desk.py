@@ -12,6 +12,7 @@ from .common import manager, policy, require, source
 
 
 def payload(value):
+    """Parse a JSON string or dict payload from Desk requests and require a mapping."""
     # Desk form posts serialize nested values, JSON requests already carry objects.
     if isinstance(value, str):
         value = json.loads(value)
@@ -21,18 +22,21 @@ def payload(value):
 
 @frappe.whitelist(methods=["POST"])
 def submit(operation: str, receipt: str, key: str, data: dict | str) -> dict:
+    """Create a finance request (matching, reallocation, refund or reversal) from Desk."""
     manager()
     return service.submit(operation, key, receipt, payload(data))
 
 
 @frappe.whitelist(methods=["POST"])
 def transition(operation: str, name: str, revision: str, action: str, data: dict | str) -> None:
+    """Apply an authorized Accounts Manager action to a finance request in Desk."""
     manager()
     service.act(operation, name, revision, action, payload(data))
 
 
 @frappe.whitelist(methods=["POST"])
 def state(operation: str, name: str) -> dict:
+    """Return current status, revision and permitted Desk actions for a finance request."""
     manager()
     return service.status(operation, name)
 
@@ -41,6 +45,7 @@ def state(operation: str, name: str) -> dict:
 def preview_policy(
     settings: str, operation: str, mode: str, template_name: str, default: str
 ) -> dict:
+    """Preview the resolved approval workflow steps for a company settings operation."""
     manager()
     require(operation in WORKFLOWS, "Select an operation.")
     company = authorized(COMPANY, settings)
@@ -56,6 +61,7 @@ def preview_policy(
 
 @frappe.whitelist(methods=["POST"])
 def template(settings: str, operation: str, mode: str = "Maker-checker") -> str:
+    """Create an inactive native Frappe Workflow template for a finance operation."""
     manager()
     require(operation in WORKFLOWS, "Select an operation.")
     company = authorized(COMPANY, settings)
@@ -80,6 +86,7 @@ def template(settings: str, operation: str, mode: str = "Maker-checker") -> str:
 
 @frappe.whitelist(methods=["POST"])
 def context(kind: str, name: str) -> dict:
+    """Load Desk finance action context (candidate entries, allocations, refund options) for a payment."""
     manager()
     require(kind in ("Payment Entry", "Weft Posting", "Weft Verified Receipt"), "Select a payment.")
     doc = authorized(kind, name)
@@ -137,16 +144,19 @@ def context(kind: str, name: str) -> dict:
 
 @frappe.whitelist(methods=["POST"])
 def preview(receipt: str, targets: dict | str) -> str:
+    """Preview projected invoice and customer credit balances before submitting a reallocation."""
     return reallocation.preview(source(receipt), payload(targets))
 
 
 @frappe.whitelist(methods=["POST"])
 def balance(receipt: str, credit_note: str = "") -> str:
+    """Return currently available refundable KES credit for a receipt or linked credit note."""
     return str(refunds.limits(source(receipt), credit_note)[0])
 
 
 @frappe.whitelist(methods=["POST"])
 def queue(filters: dict | str, offsets: dict | str | None = None) -> list:
+    """Return a merged, paginated queue of pending or searched finance and daily work for Desk."""
     manager()
     offsets = payload(offsets) if offsets else {}
     require(

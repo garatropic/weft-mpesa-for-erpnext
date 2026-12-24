@@ -1,3 +1,5 @@
+"""Initiate and monitor sandbox M-Pesa STK Push requests for checkout, invoices and orders."""
+
 import frappe
 from frappe.rate_limiter import rate_limit
 
@@ -11,6 +13,10 @@ from weft_mpesa.payment_scope import is_checkout, scope
 def request(
     kind: str, sale: str, account: str, phone: str, amount: int, idempotency_key: str
 ) -> dict:
+    """Send a sandbox STK Push prompt once per idempotency_key and return its request_id.
+
+    Rejects conflicting retries and deadlocks without replaying provider I/O.
+    """
     try:
         return _request(kind, sale, account, phone, amount, idempotency_key)
     except frappe.QueryDeadlockError:
@@ -68,6 +74,7 @@ def _context(request_id, capability, lock=False):
 @frappe.whitelist(methods=["GET"])
 @rate_limit(limit=120, seconds=60)
 def status(request_id: str) -> dict:
+    """Return current status, amount, last check and linked order posting summary for a prompt."""
     row, _ctx = _context(request_id, "can_view")
     extra = {}
     if row.sales_order:
@@ -89,6 +96,7 @@ def status(request_id: str) -> dict:
 @frappe.whitelist(methods=["POST"])
 @rate_limit(limit=20, seconds=60)
 def check_status(request_id: str, idempotency_key: str) -> dict:
+    """Query Safaricom for the current status of an unresolved STK Push request."""
     row, ctx = _context(request_id, "can_prompt", True)
     return once(
         idempotency_key,
@@ -107,6 +115,7 @@ def _visible(kind, names):
 
 
 def posting_details(rows, order, company):
+    """Map verified receipt keys to visible Weft Posting and Payment Entry summaries for an order."""
     receipts = [row.receipt_key for row in rows if row.receipt_key]
     if not receipts:
         return {}

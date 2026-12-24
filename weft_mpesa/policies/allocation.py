@@ -12,6 +12,8 @@ MAX_KES = 999_999_999_999_999
 
 @dataclass(frozen=True)
 class Scope:
+    """Company, customer, M-Pesa account and currency boundary for allocation."""
+
     company: str
     customer: str
     account: str
@@ -20,6 +22,8 @@ class Scope:
 
 @dataclass(frozen=True)
 class Invoice:
+    """Point-in-time snapshot of a candidate Sales Invoice for allocation."""
+
     name: str
     scope: Scope
     outstanding: Decimal
@@ -32,6 +36,8 @@ class Invoice:
 
 @dataclass(frozen=True)
 class Plan:
+    """Pure allocation decision specifying invoice application, credit or review hold."""
+
     unallocated: Decimal
     invoice: str | None = None
     applied: Decimal = Decimal(0)

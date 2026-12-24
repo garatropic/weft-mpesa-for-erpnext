@@ -6,6 +6,7 @@ DIMENSIONS = {"cost_center": "Cost Center", "project": "Project"}
 
 
 def valid_dimensions(values: object, existing: dict[str, str]) -> TypeGuard[dict[str, str]]:
+    """Return True if extension dimensions are non-empty allowed keys matching existing values."""
     return (
         isinstance(values, dict)
         and values.keys() <= DIMENSIONS.keys()

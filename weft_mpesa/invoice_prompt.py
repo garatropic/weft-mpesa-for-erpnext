@@ -26,6 +26,7 @@ def _invoice(name, lock=False):
 
 @frappe.whitelist(methods=["POST"])
 def options(invoice: str) -> dict:
+    """Return eligible sandbox M-Pesa accounts and the latest STK request for a Sales Invoice."""
     if stk_service.isolated():
         return {}
     doc = _invoice(invoice)
@@ -54,6 +55,7 @@ def options(invoice: str) -> dict:
 
 @frappe.whitelist(methods=["POST"])
 def send(invoice: str, account: str, phone: str, amount: int) -> str:
+    """Initiate a sandbox STK Push prompt from Desk for a submitted outstanding Sales Invoice."""
     if stk_service.isolated():
         frappe.throw(_("Provider requests are disabled on this site."))
     doc = _invoice(invoice, True)

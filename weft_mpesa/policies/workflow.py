@@ -8,6 +8,7 @@ ROLE = "Accounts Manager"
 
 
 def template(independent: bool) -> list[dict]:
+    """Generate default Weft approval workflow transitions for single or maker-checker mode."""
     stage = CHECK if independent else START
     return (
         [dict(state=START, action="Request approval", next_state=CHECK, allowed=ROLE)]
@@ -36,6 +37,7 @@ def required_stages(steps: list[dict], minimum: int) -> bool:
 
 
 def valid_steps(steps: list[dict]) -> bool:
+    """Verify workflow transitions are acyclic from start, deterministic and reach terminal states."""
     states = {START}
     destinations: dict[tuple[str, str], str] = {}
     independent = any(not step.get("allow_self_approval", 1) for step in steps)

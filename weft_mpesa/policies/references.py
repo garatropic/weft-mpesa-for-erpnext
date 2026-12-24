@@ -19,11 +19,14 @@ def invoice_reference(identifier: str) -> bool:
 
 
 def fits_prompt(reference: str) -> bool:
+    """Return True if an alphanumeric reference fits within the 12-character STK limit."""
     return valid_reference(reference, 12)
 
 
 @dataclass(frozen=True)
 class Target:
+    """Normalized customer or Sales Invoice candidate for pre-payment validation."""
+
     company: str
     reference: str
     customer: str
@@ -37,6 +40,8 @@ class Target:
 
 @dataclass(frozen=True)
 class Decision:
+    """Pure pre-payment validation result (Accept action or categorized Rejection)."""
+
     reference: str
     action: str
     target: Target | None = None
@@ -44,6 +49,7 @@ class Decision:
 
 
 def valid_reference(reference: str, limit: int) -> bool:
+    """Return True for non-empty ASCII alphanumeric references up to `limit` characters."""
     return (
         isinstance(reference, str)
         and 0 < len(reference) <= limit
@@ -53,6 +59,7 @@ def valid_reference(reference: str, limit: int) -> bool:
 
 
 def valid_amount(value: Decimal, cap: int) -> bool:
+    """Return True for finite positive KES Decimals with at most 2 decimals up to `cap`."""
     return (
         isinstance(value, Decimal)
         and value.is_finite()

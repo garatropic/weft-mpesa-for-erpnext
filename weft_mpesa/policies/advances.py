@@ -16,6 +16,8 @@ def _check(value: Decimal) -> None:
 
 @dataclass(frozen=True)
 class Balance:
+    """Immutable KES advance capacity breakdown for a Sales Order."""
+
     unbilled: Decimal
     posted: Decimal
     reserved: Decimal
@@ -26,10 +28,12 @@ class Balance:
 
     @property
     def available(self) -> Decimal:
+        """Remaining KES capacity available for new advances, floored at zero."""
         return max(Decimal(0), self.unbilled - self.posted - self.reserved)
 
 
 def split(received: Decimal, available: Decimal) -> tuple[Decimal, Decimal]:
+    """Split a verified deposit into (applied_to_order, excess_customer_credit)."""
     _check(received)
     _check(available)
     applied = min(received, available)
@@ -48,6 +52,7 @@ def permits_prompt(amount: int, balance: Decimal, cap: int, partial: bool) -> bo
 def eligible_order(
     submitted: bool, currency: str, returned: bool, status: str, billed: Decimal
 ) -> bool:
+    """Return True when a Sales Order is open, unreturned, in KES and under 100% billed."""
     return (
         submitted
         and currency == "KES"

@@ -13,10 +13,12 @@ SI = "Sales Invoice"
 
 
 def money(value):
+    """Convert a numeric or string ledger value to an exact Decimal."""
     return Decimal(str(value or 0))
 
 
 def credit(entry, credit_note=None):
+    """Return available unallocated KES credit on a Payment Entry or submitted credit note."""
     if not credit_note:
         return money(entry.unallocated_amount)
     kind, name = SI, credit_note
@@ -63,6 +65,7 @@ def reconciliation(entry):
 
 
 def pay(entry, bill, amount, code, date, credit_note=None):
+    """Create and submit a native outgoing Payment Entry to settle a verified refund or reversal."""
     bill.validate_accounts()
     available = credit(entry, credit_note)
     if not 0 < amount <= available:
@@ -131,6 +134,7 @@ def pay(entry, bill, amount, code, date, credit_note=None):
 
 
 def allocations(entry):
+    """Extract current Sales Invoice allocations from a submitted Payment Entry."""
     result = {}
     for row in entry.references:
         if row.reference_doctype == PE and row.allocated_amount > 0:
@@ -144,6 +148,7 @@ def allocations(entry):
 
 
 def reallocate(entry, targets):
+    """Unreconcile changed invoices and apply approved target allocations via native ERPNext tools."""
     entry.check_permission("write")
     previous = allocations(entry)
     changed = {

@@ -14,6 +14,7 @@ from .common import REALLOC, REFUND, REVERSAL, Source, access, decide, require, 
 
 
 def locate(account, original, external):
+    """Locate and lock a posted source receipt by account and original transaction code."""
     bill = authorized(BILL, account, lock=True)
     access(bill, external)
     rows = frappe.db.get_values(
@@ -31,6 +32,7 @@ def locate(account, original, external):
 
 
 def submit(op, key, receipt, data, external=False):
+    """Validate and idempotently submit a finance operation, returning its current status."""
     require(op in FINANCE and isinstance(data, dict), "Choose a finance operation.")
     require(
         all(
@@ -78,6 +80,7 @@ def submit(op, key, receipt, data, external=False):
 
 
 def status(op, name, external=False):
+    """Return scoped status, revision, outcome and permitted actions for a finance request."""
     require(op in FINANCE, "Choose a finance operation.")
     doc = authorized(FINANCE[op], name)
     if op == "matching":
@@ -117,6 +120,7 @@ def status(op, name, external=False):
 
 
 def next_action(doc):
+    """Return a short human-readable next step label for a finance request row."""
     if doc.get("conflict") and doc.get("resolution") and doc.status == "Awaiting approval":
         return "Review resolution"
     if doc.get("conflict") or doc.get("verification") == "Conflict":
@@ -248,6 +252,7 @@ def release(ctx, doc):
 
 
 def act(op, name, revision, action, data):
+    """Execute a revision-checked staff decision, verification or accounting retry on a request."""
     require(op in FINANCE, "Choose a finance operation.")
     require(
         isinstance(data, dict) and all(isinstance(value, str) for value in data.values()),

@@ -1,3 +1,4 @@
+// Desk Sales Order deposit STK Push dialog, idempotent retry guard and latest-20 prompt history.
 (() => {
 	const call = async (method, args, type = "GET") => (await frappe.call({
 		method: "weft_mpesa.api.v1." + method, args, type, freeze: type === "POST",

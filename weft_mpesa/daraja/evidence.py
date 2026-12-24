@@ -10,6 +10,8 @@ from .client import Environment
 
 
 class Verdict(Enum):
+    """Outcome of comparing a reported payment claim against independent provider evidence."""
+
     INCONCLUSIVE = "inconclusive"
     CONFLICT = "conflict"
     VERIFIED = "verified"
@@ -17,6 +19,8 @@ class Verdict(Enum):
 
 @dataclass(frozen=True, repr=False)
 class Receipt:
+    """Validated, scoped M-Pesa receipt identity and amount for evidence comparison."""
+
     environment: Environment
     transaction: str
     shortcode: str

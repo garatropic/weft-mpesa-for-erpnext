@@ -1,3 +1,5 @@
+"""List sandbox M-Pesa collection accounts permitted for a checkout, invoice or order."""
+
 import frappe
 from frappe.rate_limiter import rate_limit
 
@@ -10,6 +12,11 @@ from weft_mpesa.payment_scope import is_checkout, sale_document
 @frappe.whitelist(methods=["GET"])
 @rate_limit(limit=60, seconds=60)
 def list_available(kind: str, sale: str) -> list:
+    """Return permitted sandbox M-Pesa accounts and capabilities for a sale.
+
+    Enforces company, branch, POS Profile (for checkout) and grant scope for the
+    active user. For Sales Orders, includes available advance balances and caps.
+    """
     doc = sale_document(kind, sale)
     filters = dict(
         company=doc.company,

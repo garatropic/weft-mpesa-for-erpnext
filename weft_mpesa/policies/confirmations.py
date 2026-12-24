@@ -8,6 +8,7 @@ PENDING = ("Queued", "Accepted", "Unknown", "Failed")
 
 
 def initial_states(policy: Mapping[str, object], companion: bool) -> dict[str, str]:
+    """Build initial per-channel delivery states from company notification settings."""
     jobs = {key: "Queued" for key in CHANNELS if policy["notifications_" + key] == "On"}
     jobs.setdefault("sms", "Disabled")
     if companion:
@@ -25,6 +26,7 @@ def check_delay(states: Mapping[str, str], checks: int) -> int | None:
 
 
 def next_status(result: str, attempt: int) -> str:
+    """Promote repeated channel failures to 'Retries exhausted' at the third attempt."""
     if result == "Failed" and attempt >= 3:
         return "Retries exhausted"
     return result
@@ -38,6 +40,7 @@ def message(
     remaining: Decimal | None,
     credit: Decimal,
 ) -> str:
+    """Format a plain-text payment confirmation summary for customer delivery channels."""
     body = f"{company} received KES {amount:,.2f}. Ref {reference}."
     if invoice:
         if remaining is None:

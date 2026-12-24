@@ -13,6 +13,7 @@ from .access import rows
 
 
 def banks(bill):
+    """Return the deduplicated list of configured settlement bank ledgers for an account."""
     return list(
         dict.fromkeys(
             v.strip()
@@ -88,6 +89,7 @@ def balance(ctx, before=None):
 
 
 def transfer(bill, doc):
+    """Create and submit an ERPNext Internal Transfer Payment Entry for an approved settlement."""
     destination(bill, doc.ledger)
     value = float(doc.amount_kes)
     entry = frappe.new_doc("Payment Entry")
@@ -118,6 +120,7 @@ def transfer(bill, doc):
 
 
 def charge(bill, doc):
+    """Create and submit an ERPNext Journal Entry debiting expense for an approved fee proposal."""
     expense(bill, doc.ledger, doc.cost_center)
     value = float(doc.amount_kes)
     journal = frappe.new_doc("Journal Entry")
@@ -146,6 +149,7 @@ def charge(bill, doc):
 
 
 def progress(ctx, doc):
+    """Compute bank deposit allocation progress for a posted settlement Payment Entry."""
     entry = authorized("Payment Entry", doc.entry)
     require(
         entry.company == ctx.bill.company and entry.docstatus == 1 and entry.paid_to == doc.ledger,

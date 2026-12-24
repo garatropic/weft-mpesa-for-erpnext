@@ -10,6 +10,7 @@ _ROUTE = re.compile(
 
 
 def callback_urls(name: str, environment: str, config: Mapping[str, object]) -> dict[str, str]:
+    """Return validated HTTPS proxy callback URLs mapped to a sandbox account in site config."""
     secret = config.get("weft_sandbox_ingress")
     routes = config.get("weft_sandbox_callback_urls")
     if (
@@ -41,6 +42,7 @@ def callback_urls(name: str, environment: str, config: Mapping[str, object]) -> 
 
 
 def public_origin(value: object) -> str:
+    """Validate and normalize a public HTTPS origin, rejecting local/private TLDs and paths."""
     if not isinstance(value, str):
         return ""
     origin = value.removesuffix("/").lower()
@@ -56,6 +58,7 @@ def public_origin(value: object) -> str:
 
 
 def route_path(name: str, channel: str, site: str, key: str) -> str:
+    """Build an HMAC-signed callback route path scoped to site, account name and channel."""
     # Distinct capabilities per site, receiver and channel. No credential in the URL.
     import hmac
 

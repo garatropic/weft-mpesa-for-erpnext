@@ -253,6 +253,7 @@ def _prepare_allocation(doc, bill, settings, policy, allocation, operation, dime
 
 @frappe.whitelist(methods=["POST"])
 def prepare(receipt: str) -> str:
+    """Retry posting or prepare an allocation proposal for a verified receipt from Desk."""
     from .recovery import attempt_post
 
     return attempt_post(receipt)
@@ -260,6 +261,7 @@ def prepare(receipt: str) -> str:
 
 @frappe.whitelist(methods=["POST"])
 def actions(name: str) -> list:
+    """Return permitted workflow action labels for the active user on a Weft Posting."""
     doc = authorized(POSTING, name)
     authorized("Company", doc.company)
     return [step["action"] for step in posting_access.choices(doc)]
@@ -267,6 +269,7 @@ def actions(name: str) -> list:
 
 @frappe.whitelist(methods=["POST"])
 def decide(name: str, action: str, modified: str) -> str:
+    """Apply an approval or decline action on a Weft Posting guarded by its modified timestamp."""
     if not action:
         raise frappe.PermissionError
     return process(authorized(POSTING, name).receipt, action, modified)

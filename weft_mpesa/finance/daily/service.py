@@ -17,6 +17,7 @@ from .evidence import current
 
 
 def submit(account, op, day, key, revision, data, *, external=False):
+    """Idempotently create a daily review, opening balance, settlement or fee proposal."""
     require(op in DAILY and isinstance(data, dict), "Select a daily operation.")
     if external and op not in ("settlement", "fees"):
         raise frappe.PermissionError
@@ -61,6 +62,7 @@ def submit(account, op, day, key, revision, data, *, external=False):
 
 
 def load(op, name, lock=False):
+    """Load an authorized daily operation record and its parent M-Pesa account scope."""
     require(op in DAILY, "Select a daily operation.")
     doc = authorized(DAILY[op], name)
     ctx = scope(doc.account, lock=lock)
@@ -72,6 +74,7 @@ def load(op, name, lock=False):
 
 
 def actions(op, doc):
+    """Return the permitted workflow or recovery actions for the current user on a daily record."""
     if doc.status == "Awaiting approval" and doc.proposed_by == frappe.session.user:
         return [*[r["action"] for r in steps(doc)], "Withdraw proposal"]
     if op in ("settlement", "fees") and doc.status in ("Approved", "Accounting retry"):
@@ -80,6 +83,7 @@ def actions(op, doc):
 
 
 def post(ctx, op, doc, activity):
+    """Validate sign-off gates and pool balance, then post the native settlement or fee voucher."""
     proposals.validate(ctx, op, doc, activity)
     if json.loads(doc.policy_snapshot)["gate"] or ctx.settings.get(op + "_gate"):
         days = set(json.loads(doc.baseline)["days"])
@@ -134,6 +138,7 @@ def post(ctx, op, doc, activity):
 
 
 def act(op, name, revision, action):
+    """Apply a revision-checked staff transition to a daily review, opening, settlement or fee."""
     ctx, doc = load(op, name, lock=True)
     if doc.status == "Posted":
         require(ledger.consistent(ctx, doc, op), "Check the original accounting entry.")

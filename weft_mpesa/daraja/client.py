@@ -22,6 +22,8 @@ Status = Literal[
 
 @dataclass(frozen=True, repr=False)
 class Credentials:
+    """Scoped Daraja API credentials with repr disabled to prevent accidental secret logging."""
+
     environment: Environment
     shortcode: str
     key: str
@@ -32,6 +34,7 @@ class Credentials:
 
     @property
     def business_code(self) -> str:
+        """Return the initiating STK business shortcode (store number for Till, else Paybill)."""
         return self.stk_shortcode if self.account_type == "Till" else self.shortcode
 
 

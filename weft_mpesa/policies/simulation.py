@@ -10,6 +10,8 @@ from .references import Target, decide, decide_till
 
 @dataclass(frozen=True)
 class Preview:
+    """Synthetic allocation preview produced during sandbox activation checks."""
+
     action: str
     reference: str
     receipt: str
@@ -20,6 +22,7 @@ class Preview:
 
 
 def simulate(company: str, account_type: str, policy: Mapping[str, str | int]) -> list[Preview]:
+    """Run offline C2B and STK policy simulations against synthetic KES amounts."""
     cap = int(policy["max_kes"])
     amount = Decimal(min(2000, cap))
     zero = Decimal(0)

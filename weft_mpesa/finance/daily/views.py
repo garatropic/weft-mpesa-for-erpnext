@@ -13,6 +13,7 @@ from .evidence import current, summary
 
 
 def view(account, day, *, external=False):
+    """Build the daily reconciliation summary, cash pool breakdown, candidates and revision."""
     ctx = scope(account, external=external)
     day = day_key(day)
     activity = current(ctx)
@@ -88,6 +89,7 @@ def view(account, day, *, external=False):
 
 
 def status(account, operation, request_id):
+    """Return status for a settlement or fee proposal created by the calling external user."""
     require(operation in ("fees", "settlement"), "Select a settlement or fee proposal.")
     ctx = scope(account, external=True)
     result = frappe.db.get_value(
@@ -108,6 +110,7 @@ def status(account, operation, request_id):
 
 @frappe.whitelist(methods=["POST"])
 def day_view(account: str, day: str) -> dict:
+    """Desk endpoint returning the full daily reconciliation view for an account and Kenya date."""
     return view(account, day)
 
 
@@ -115,6 +118,7 @@ def day_view(account: str, day: str) -> dict:
 def submit(
     account: str, operation: str, day: str, key: str, revision: str, data: dict | str
 ) -> dict:
+    """Desk endpoint submitting a daily sign-off, opening balance, settlement or fee proposal."""
     from ..desk import payload
 
     return service.submit(account, operation, day, key, revision, payload(data))
@@ -122,6 +126,7 @@ def submit(
 
 @frappe.whitelist(methods=["POST"])
 def state(operation: str, name: str) -> dict:
+    """Desk endpoint returning permitted actions, auto-post flag and bank reconciliation progress."""
     ctx, doc = service.load(operation, name)
     result = dict(
         actions=service.actions(operation, doc),
@@ -143,4 +148,5 @@ def state(operation: str, name: str) -> dict:
 
 @frappe.whitelist(methods=["POST"])
 def transition(operation: str, name: str, revision: int, action: str) -> None:
+    """Desk endpoint applying an approval, withdrawal, posting or retry action on a daily record."""
     service.act(operation, name, revision, action)

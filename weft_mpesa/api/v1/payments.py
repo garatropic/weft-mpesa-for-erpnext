@@ -17,6 +17,7 @@ from weft_mpesa.payment_scope import is_checkout, scope
 def search(
     kind: str, sale: str, account: str, code: str = "", start: int = 0, limit: int = 20
 ) -> list:
+    """Search eligible verified receipts for an open checkout draft within lookback bounds."""
     ctx = scope(kind, sale, account)
     if not is_checkout(ctx.sale) or ctx.sale.docstatus:
         raise frappe.PermissionError
@@ -26,6 +27,7 @@ def search(
 @frappe.whitelist(methods=["GET"])
 @rate_limit(limit=120, seconds=60)
 def get_receipt(kind: str, sale: str, account: str, receipt: str) -> dict:
+    """Return checkout reservation summary or invoice/order posting status for one receipt."""
     ctx = scope(kind, sale, account)
     if not is_checkout(ctx.sale):
         row = frappe.db.get_value(
@@ -59,6 +61,7 @@ def get_receipt(kind: str, sale: str, account: str, receipt: str) -> dict:
 def reserve(
     kind: str, sale: str, account: str, receipt: str, code: str, idempotency_key: str
 ) -> dict:
+    """Temporarily reserve a verified receipt for a checkout draft after confirming its code."""
     ctx = scope(kind, sale, account, "can_claim", lock=True, replay=True)
     return once(
         idempotency_key,
@@ -72,6 +75,7 @@ def reserve(
 @frappe.whitelist(methods=["POST"])
 @rate_limit(limit=10, seconds=60)
 def alternative(kind: str, sale: str, account: str, request_id: str, idempotency_key: str) -> dict:
+    """Request an alternative payment fallback when an STK prompt remains unresolved."""
     ctx = scope(kind, sale, account, "can_claim", lock=True, replay=True)
     return once(
         idempotency_key,
@@ -98,6 +102,7 @@ def _change(action, kind, sale, account, reservation, generation, idempotency_ke
 def match(
     kind: str, sale: str, account: str, reservation: str, generation: str, idempotency_key: str
 ) -> dict:
+    """Match a held receipt reservation to the checkout draft or move it to approval."""
     return _change("match", kind, sale, account, reservation, generation, idempotency_key)
 
 
@@ -106,6 +111,7 @@ def match(
 def renew(
     kind: str, sale: str, account: str, reservation: str, generation: str, idempotency_key: str
 ) -> dict:
+    """Extend the expiry of an active checkout receipt reservation."""
     return _change("renew", kind, sale, account, reservation, generation, idempotency_key)
 
 
@@ -114,12 +120,14 @@ def renew(
 def release(
     kind: str, sale: str, account: str, reservation: str, generation: str, idempotency_key: str
 ) -> dict:
+    """Release a checkout receipt reservation so another sale can claim it."""
     return _change("release", kind, sale, account, reservation, generation, idempotency_key)
 
 
 @frappe.whitelist(methods=["GET"])
 @rate_limit(limit=120, seconds=60)
 def checkout_state(kind: str, sale: str, account: str) -> dict:
+    """Return active reservations, latest STK request and total applied amount for the tender."""
     from weft_mpesa.payment_scope import claims
 
     ctx = scope(kind, sale, account)

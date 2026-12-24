@@ -13,6 +13,8 @@ from .responses import response_guard
 
 @dataclass(frozen=True, repr=False)
 class Prompt:
+    """Result of a single STK Push initiation attempt (Pending, Rejected or Unconfirmed)."""
+
     status: str
     checkout: str = ""
     merchant: str = ""
@@ -28,6 +30,7 @@ def request_prompt(
     *,
     transport: httpx.BaseTransport | None = None,
 ) -> Prompt:
+    """Send one sandbox STK Push request and return bounded provider request IDs or diagnostics."""
     if (
         credentials.environment != "sandbox"
         or credentials.account_type not in ("Paybill", "Till")

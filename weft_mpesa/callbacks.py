@@ -22,6 +22,7 @@ def _reply(code: str, description: str, status: int = 200) -> Response:
 
 
 def protect_dispatch():
+    """Clear form_dict on callback paths so request bodies cannot override Frappe's cmd dispatch."""
     # Frappe checks form_dict.cmd before dispatching API paths. Never allow a
     # callback body to select a different method. parse() rejects the raw field.
     if frappe.request.path.startswith("/api/method/weft_mpesa.callbacks."):
@@ -118,6 +119,7 @@ def _receive(*, validation: bool = False, stk: bool = False) -> Response:
 # nosemgrep: guest-whitelisted-method
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 def validation() -> Response:
+    """Receive and evaluate a sandbox Daraja C2B external validation callback."""
     return _receive(validation=True)
 
 
@@ -125,6 +127,7 @@ def validation() -> Response:
 # nosemgrep: guest-whitelisted-method
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 def confirmation() -> Response:
+    """Receive and retain an unverified sandbox Daraja C2B confirmation callback."""
     return _receive()
 
 
@@ -132,6 +135,7 @@ def confirmation() -> Response:
 # nosemgrep: guest-whitelisted-method
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 def stk() -> Response:
+    """Receive and retain an unverified sandbox Daraja STK Push callback."""
     return _receive(stk=True)
 
 
@@ -166,6 +170,7 @@ def _status_callback(*, timeout: bool) -> Response:
 # nosemgrep: guest-whitelisted-method
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 def status_result() -> Response:
+    """Receive a sandbox Daraja Transaction Status query result callback."""
     return _status_callback(timeout=False)
 
 
@@ -173,4 +178,5 @@ def status_result() -> Response:
 # nosemgrep: guest-whitelisted-method
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 def status_timeout() -> Response:
+    """Receive a sandbox Daraja Transaction Status queue timeout callback."""
     return _status_callback(timeout=True)

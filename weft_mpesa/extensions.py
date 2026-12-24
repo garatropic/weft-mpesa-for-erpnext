@@ -7,6 +7,7 @@ from .policies.dimensions import DIMENSIONS, valid_dimensions
 
 
 def dimensions(company, customer, receipt, invoice):
+    """Evaluate `weft_payment_rules` hooks and return validated Cost Center / Project overrides, or None on conflict."""
     result = {}
     for path in frappe.get_hooks("weft_payment_rules", []):
         try:

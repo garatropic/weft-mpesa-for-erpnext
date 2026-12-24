@@ -1,3 +1,4 @@
+// Sandbox activation checklist panel on Weft M-Pesa Account (simulation, credentials, C2B, KES 1 STK and approvals).
 frappe.ui.form.on("Weft M-Pesa Account", {
 	refresh(frm) {
 		const state = frm.doc.__onload?.activation;

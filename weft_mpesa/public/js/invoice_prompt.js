@@ -1,3 +1,4 @@
+// Desk STK Push prompt and status check actions on submitted KES Sales Invoices (non-POS).
 frappe.ui.form.on("Sales Invoice", {
 	async refresh(frm) {
 		const doc = frm.doc;

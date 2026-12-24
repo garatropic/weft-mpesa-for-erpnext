@@ -61,6 +61,7 @@ def _load(kind, name, lock=False):
 @frappe.whitelist(methods=["GET"])
 @rate_limit(limit=60, seconds=60)
 def get(kind: str, name: str) -> dict:
+    """Return current approval status, revision, stage and permitted workflow actions."""
     row, access = _load(kind, name)
     allowed = _choices(row, access)
     actions = [s["action"] for s in allowed if posting_access.submission(s)]
@@ -109,10 +110,18 @@ def _act(kind, name, action, revision, key, submit):
 @frappe.whitelist(methods=["POST"])
 @rate_limit(limit=30, seconds=60)
 def submit(kind: str, name: str, action: str, revision: str, idempotency_key: str) -> dict:
+    """Submit a checkout claim or posting for review using a submission workflow action.
+
+    Requires the current document revision and a unique idempotency_key for safe retries.
+    """
     return _act(kind, name, action, revision, idempotency_key, True)
 
 
 @frappe.whitelist(methods=["POST"])
 @rate_limit(limit=30, seconds=60)
 def transition(kind: str, name: str, action: str, revision: str, idempotency_key: str) -> dict:
+    """Apply an approval decision as an authorized Individual reviewer.
+
+    Rejects Integration identities and stale revisions. Idempotent per idempotency_key.
+    """
     return _act(kind, name, action, revision, idempotency_key, False)

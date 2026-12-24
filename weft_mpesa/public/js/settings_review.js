@@ -1,3 +1,4 @@
+// Sensitive settings diff confirmation and pending maker-checker review dialogs for Company Settings and M-Pesa Account.
 (() => {
 	if (frappe.weft_settings_review) return;
 	frappe.weft_settings_review = true;

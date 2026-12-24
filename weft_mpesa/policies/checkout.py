@@ -5,6 +5,7 @@ from decimal import Decimal
 
 
 def split(received: Decimal, remaining: Decimal) -> tuple[Decimal, Decimal]:
+    """Split a verified receipt into (applied_to_sale, excess_held_for_finance)."""
     for value in (received, remaining):
         if (
             not isinstance(value, Decimal)
@@ -18,6 +19,7 @@ def split(received: Decimal, remaining: Decimal) -> tuple[Decimal, Decimal]:
 
 
 def confirmation(expected: str, supplied: str, *, partial: bool, matches: int) -> bool:
+    """Constant-time check of a cashier-supplied receipt code (full or unique last-four)."""
     if not supplied or not supplied.isascii() or not expected.isascii():
         return False
     token = supplied.strip().upper()
@@ -27,6 +29,7 @@ def confirmation(expected: str, supplied: str, *, partial: bool, matches: int) -
 
 
 def approval_mode(company: str, override: str | None) -> str:
+    """Resolve effective approval policy, preferring an explicit account override."""
     return override or company
 
 

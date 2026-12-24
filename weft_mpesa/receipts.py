@@ -20,6 +20,8 @@ EVENT = "Weft Receipt Event"
 
 @dataclass(frozen=True)
 class Result:
+    """Outcome of verifying and storing a receipt claim, with the receipt ID when stored."""
+
     verdict: Verdict
     receipt: str | None = None
 

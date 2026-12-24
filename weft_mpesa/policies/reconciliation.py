@@ -22,6 +22,8 @@ def event_allowed(day: date, instant: datetime) -> bool:
 
 @dataclass(frozen=True, repr=False)
 class Activity:
+    """Normalized M-Pesa statement or Pull Transactions row in Africa/Nairobi time."""
+
     code: str
     date: datetime
     kind: str
@@ -33,6 +35,7 @@ class Activity:
 def activity(
     code: str, date: str, kind: str, amount: str, reference: str, *, confirmed: bool = False
 ) -> Activity:
+    """Validate and normalize a single statement or provider activity record."""
     if not re.fullmatch(r"[A-Za-z0-9_.-]{1,120}", code) or not re.fullmatch(
         r"-?[0-9]{1,15}(?:\.[0-9]{1,2})?", amount
     ):
@@ -55,6 +58,7 @@ def activity(
 def parse_statement(
     content: str, shortcode: str, start: date | None = None, end: date | None = None
 ) -> list[Activity]:
+    """Parse a scoped UTF-8 statement CSV (up to 256 KB / 500 rows) into Activity items."""
     if len(content.encode()) > 256_000:
         raise ValueError("Split the file into smaller statements.")
     reader = csv.reader(io.StringIO(content.lstrip("\ufeff")), strict=True)
@@ -92,6 +96,7 @@ def parse_statement(
 
 
 def window(end: datetime, last: datetime | None) -> tuple[datetime, bool]:
+    """Compute the Pull Transactions start time (48h cap, 15m overlap) and gap flag."""
     floor = end - timedelta(hours=48)
     if not last or last.date() != end.date():
         return floor, bool(last and last < floor)
@@ -99,6 +104,7 @@ def window(end: datetime, last: datetime | None) -> tuple[datetime, bool]:
 
 
 def outcome(status: str, *, duplicate: bool, has_entry: bool, reference: str, created: bool) -> str:
+    """Map reconciliation row flags to the Desk display status."""
     if status == "Conflict":
         return "Conflict"
     if duplicate:

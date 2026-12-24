@@ -140,6 +140,7 @@ def fetch(
     url: str = "",
     transport: httpx.BaseTransport | None = None,
 ) -> list[Activity] | None:
+    """Register for or fetch sandbox Pull Transactions activity; returns None on provider failure."""
     if creds.environment != "sandbox":
         return None
     try:

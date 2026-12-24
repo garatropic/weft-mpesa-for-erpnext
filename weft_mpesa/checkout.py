@@ -18,6 +18,7 @@ from .receipts import RECEIPT
 
 
 def fingerprint(doc):
+    """Hash checkout sale scope, total and line items to detect draft mutations before submit."""
     return digest(
         doc.company,
         doc.customer,
@@ -45,6 +46,7 @@ def notify(actor):
 
 
 def summary(row):
+    """Build the client-facing reservation summary dictionary for a Weft Checkout Claim."""
     return dict(
         reservation=row.name,
         generation=row.generation,
@@ -67,6 +69,7 @@ def update(row, **changes):
 
 
 def validate_owner(ctx, row, generation):
+    """Verify the active user, sale, account, POS Profile and generation own the reservation."""
     if (row.actor, row.sale_type, row.sale, row.account, row.profile, row.generation) != (
         frappe.session.user,
         ctx.sale.doctype,
@@ -84,6 +87,7 @@ def check_rule(ctx, op):
 
 
 def reserve(ctx, receipt, code):
+    """Lock and temporarily reserve a verified receipt for an open checkout draft."""
     row = frappe.get_doc(RECEIPT, receipt, for_update=True)
     if (
         row.company != ctx.sale.company

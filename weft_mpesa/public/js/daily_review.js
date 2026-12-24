@@ -1,3 +1,4 @@
+// Desk form actions and reviewed-line evidence table for Weft Daily Review, Settlement, Fee Proposal and Opening Balance.
 (() => {
 	if (frappe.weft_daily_forms) return;
 	frappe.weft_daily_forms = true;

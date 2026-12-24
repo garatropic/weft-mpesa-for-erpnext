@@ -5,6 +5,7 @@ from decimal import Decimal
 
 
 def amount(value: object) -> Decimal:
+    """Parse and validate a positive KES decimal string with up to two decimal places."""
     if (
         not isinstance(value, str)
         or not re.fullmatch(r"[0-9]{1,12}(?:\.[0-9]{1,2})?", value)
@@ -15,6 +16,7 @@ def amount(value: object) -> Decimal:
 
 
 def available(received: Decimal, committed: Decimal, credit: Decimal, held: Decimal) -> Decimal:
+    """Compute refundable KES credit bounded by both receipt remainder and customer credit."""
     return max(Decimal(0), min(received - committed, credit - held))
 
 
@@ -24,6 +26,10 @@ def balances(
     outstanding: dict[str, Decimal],
     credit: Decimal,
 ) -> tuple[dict[str, Decimal], Decimal]:
+    """Project post-reallocation invoice balances and remaining customer credit.
+
+    Raises ValueError if allocations are unchanged or make any balance negative.
+    """
     remaining = credit + sum(before.values()) - sum(after.values())
     expected = {
         name: current + before.get(name, Decimal(0)) - after.get(name, Decimal(0))

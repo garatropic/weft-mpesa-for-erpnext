@@ -8,6 +8,8 @@ ZERO = Decimal("0.00")
 
 @dataclass(frozen=True)
 class Evidence:
+    """Combined statement, verified receipt, STK and ledger state for one transaction code."""
+
     statement: Decimal | None
     receipt: Decimal | None
     candidates: int = 0
@@ -18,6 +20,7 @@ class Evidence:
 
 
 def classify(row: Evidence) -> tuple[str, str]:
+    """Return (category, next_action) for a daily reconciliation row."""
     if row.conflicting_lines or row.candidates > 1:
         return "Ambiguous", "Investigate"
     if row.statement is not None and row.receipt is not None and row.statement != row.receipt:
@@ -37,6 +40,8 @@ def classify(row: Evidence) -> tuple[str, str]:
 
 @dataclass(frozen=True)
 class Pool:
+    """Cumulative M-Pesa cash pool components across days for settlement checks."""
+
     opening: Decimal
     collections: Decimal
     deductions: Decimal
@@ -45,10 +50,12 @@ class Pool:
 
     @property
     def remaining(self) -> Decimal:
+        """Net available KES remaining in the M-Pesa account pool."""
         return (
             self.opening + self.collections - self.deductions - self.transfers - self.other_debits
         )
 
     def permits(self, ledger: Decimal, unposted: Decimal) -> bool:
+        """Return True when the pool stays non-negative and reconciles with ledger minus unposted."""
         # The chosen transfer already reduces remaining. Never debit it twice.
         return self.remaining >= ZERO and ledger >= unposted and ledger - unposted == self.remaining

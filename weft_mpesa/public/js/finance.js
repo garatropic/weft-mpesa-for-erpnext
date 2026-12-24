@@ -1,3 +1,4 @@
+// Desk dialogs and approval actions for matching, reallocations, refunds, reversals and finance workflow templates.
 (() => {
 	if (frappe.weft_finance) return;
 	const types = {

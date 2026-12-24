@@ -12,6 +12,8 @@ from .responses import response_guard
 
 @dataclass(frozen=True)
 class Registration:
+    """Outcome of a single sandbox C2B URL registration call (Accepted, Rejected or Unknown)."""
+
     status: str
     code: str
 
@@ -47,6 +49,7 @@ def register(
     *,
     transport: httpx.BaseTransport | None = None,
 ) -> Registration:
+    """Register sandbox C2B validation and confirmation URLs with Daraja."""
     if credentials.environment != "sandbox" or timeout not in ("Cancelled", "Completed"):
         return Registration("Rejected", "Invalid settings")
     try:
