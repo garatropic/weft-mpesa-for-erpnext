@@ -4,7 +4,9 @@ import json
 
 import frappe
 
+from .configuration import authorized
 from .confirmations import _contact
+from .finance.common import manager
 from .paybill_setup import isolated
 from .payment_links import LINK, _url, resolve
 from .payment_replay import digest
@@ -13,7 +15,21 @@ from .payment_replay import digest
 def send(name, channel):
     if isolated() or channel not in ("email", "sms", "whatsapp"):
         return
-    link, invoice, req, _bill, settings = resolve(name, True)
+    manager()
+    link, invoice, req, bill, settings = resolve(name, True)
+    for doc in (link, invoice, req, bill, settings):
+        doc.check_permission("read")
+    authorized("Company", bill.company)
+    req.check_permission("write")
+    bill.check_permission("write")
+    if (
+        (not req.mute_email and req.payment_gateway)
+        or settings.pending_review
+        or bill.pending_review
+        or settings.paused
+        or invoice.outstanding_amount <= 0
+    ):
+        return
     states = json.loads(link.delivery or "{}")
     if not settings.get("invite_" + channel) or channel in states or req.status == "Paid":
         return
@@ -76,7 +92,7 @@ def submitted(doc, method=None):
 
 
 def issue(request, account):
-    from .configuration import authorized, settings_for
+    from .configuration import settings_for
     from .environment import selected
     from .payment_links import PR, manage
 

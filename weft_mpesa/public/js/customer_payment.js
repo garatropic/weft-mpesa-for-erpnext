@@ -47,15 +47,21 @@
 							: state
 								? __(state)
 								: __("Review the amount before you pay.");
-			if (!r.enabled) status.textContent = __("New prompts are currently paused.");
-			if (previous !== r.available) {
-				amount.value = Math.floor(Number(r.available));
-				previous = r.available;
+			if (!waiting && state !== "Verified" && state !== "Paid") {
+				if (!r.enabled) status.textContent = __("New prompts are currently paused.");
+				else if (Number(r.available) === 0)
+					status.textContent = __("No further payment is due on this link.");
+				else if (!r.maximum) status.textContent = __("Contact the business to pay this balance.");
 			}
-			amount.max = Math.floor(Number(r.available));
+			if (previous !== r.maximum) {
+				amount.value = r.maximum;
+				previous = r.maximum;
+			}
+			amount.max = r.maximum;
 			amount.readOnly = !r.partial;
 			form.hidden = waiting || !r.enabled || Number(amount.max) < 1;
-			if (state || !form.hidden) timer = setTimeout(check, 5000);
+			if (waiting || state === "Verified") timer = setTimeout(check, 5000);
+			else if (!form.hidden) timer = setTimeout(check, 30000);
 		} catch {
 			form.hidden = true;
 			status.textContent = __("Unable to check this link. Ask the business to confirm its status.");

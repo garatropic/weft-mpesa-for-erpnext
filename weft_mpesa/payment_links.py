@@ -13,9 +13,11 @@ from frappe.utils import get_datetime, get_url, now_datetime
 from . import stk_service
 from .configuration import BILL, COMPANY, authorized, effective, settings_for
 from .daraja.callback_urls import public_origin
+from .environment import provisioned
 from .finance.common import manager, require
 from .payment_replay import digest
 from .payment_scope import remaining
+from .policies.advances import permits_prompt
 from .receipt_records import append_record
 
 LINK = "Weft Payment Link"
@@ -24,7 +26,8 @@ PR = "Payment Request"
 
 def _check(req, invoice, bill):
     if not (
-        req.docstatus == invoice.docstatus == 1
+        provisioned(bill)
+        and req.docstatus == invoice.docstatus == 1
         and req.payment_request_type == "Inward"
         and req.reference_doctype == "Sales Invoice"
         and invoice.name == req.reference_name
@@ -65,8 +68,10 @@ def manage(request: str, action: str, account: str = "", days: int = 0) -> str:
     )
     if active:
         old = authorized(LINK, active, lock=True)
-        authorized(BILL, old.account)
+        old_bill = authorized(BILL, old.account)
         if action == "copy":
+            old_bill.check_permission("write")
+            _check(req, authorized("Sales Invoice", old.invoice), old_bill)
             require(
                 req.docstatus == 1 and get_datetime(old.expires) > now_datetime(),
                 "Replace the expired link.",
@@ -113,12 +118,41 @@ def manage(request: str, action: str, account: str = "", days: int = 0) -> str:
     return result
 
 
+def _invoice(name, lock):
+    # Public refreshes only need the header, never the invoice lines or taxes.
+    if lock:
+        return frappe.get_doc("Sales Invoice", name, for_update=True)
+    fields = [
+        "name",
+        "docstatus",
+        "company",
+        "customer",
+        "currency",
+        "is_return",
+        "is_pos",
+        "outstanding_amount",
+    ]
+    if frappe.get_meta("Sales Invoice").has_field("branch"):
+        fields.append("branch")
+    invoice = frappe.db.get_value("Sales Invoice", name, fields, as_dict=True)
+    if not invoice:
+        raise frappe.PermissionError
+    invoice.doctype = "Sales Invoice"
+    return invoice
+
+
 def resolve(name, lock=False):
+    # Take the parent lock before the link, matching replacement and revocation.
+    request = frappe.db.get_value(LINK, name, "payment_request")
+    if not request:
+        raise frappe.PermissionError
+    req = frappe.get_doc(PR, request, for_update=lock)
     link = frappe.get_doc(LINK, name, for_update=lock)
+    if link.payment_request != req.name:
+        raise frappe.PermissionError
     if link.revoked or get_datetime(link.expires) <= now_datetime():
         raise frappe.PermissionError
-    invoice = frappe.get_doc("Sales Invoice", link.invoice, for_update=lock)
-    req = frappe.get_doc(PR, link.payment_request, for_update=lock)
+    invoice = _invoice(link.invoice, lock)
     bill = frappe.get_doc(BILL, link.account, for_update=lock)
     _check(req, invoice, bill)
     if link.company != bill.company:
@@ -126,6 +160,8 @@ def resolve(name, lock=False):
     key = frappe.db.get_value(
         COMPANY, dict(company=bill.company, environment=bill.environment), "name"
     )
+    if not key:
+        raise frappe.PermissionError
     settings = frappe.get_doc(COMPANY, key, for_update=lock)
     return link, invoice, req, bill, settings
 
@@ -160,11 +196,16 @@ def status(token: str) -> dict:
         as_dict=True,
     )
     policy = effective(settings, bill)
+    balance = _balance(invoice, req, settings)
+    partial = policy["partial_payments"] == "Accept"
+    cap = int(policy["max_kes"])
+    maximum = min(int(balance), cap)
     return dict(
         balance=str(invoice.outstanding_amount),
         request_balance=str(req.outstanding_amount),
-        available=str(_balance(invoice, req, settings)),
-        partial=policy["partial_payments"] == "Accept",
+        available=str(balance),
+        maximum=maximum if permits_prompt(maximum, balance, cap, partial) else 0,
+        partial=partial,
         enabled=stk_service.available(invoice, bill, settings) and not stk_service.isolated(),
         environment=bill.environment,
         latest=rows[0] if rows else None,
@@ -176,10 +217,24 @@ def status(token: str) -> dict:
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=6, seconds=60)
 def prompt(token: str, phone: str, amount: int, attempt: str) -> bool:
+    return _prompt(token, phone, amount, attempt)
+
+
+def _prompt(token: str, phone: str, amount: int, attempt: str) -> bool:
     link, invoice, req, bill, settings = _context(token, True)
     require(bool(re.fullmatch("[a-f0-9-]{36}", attempt)), "Reload the payment page.")
     key = digest("link", link.name, attempt)
-    if frappe.db.exists(stk_service.REQUEST, {"request_token": key}):
+    signature = digest(link.name, attempt, phone, amount)
+    existing = frappe.db.get_value(
+        stk_service.REQUEST,
+        {"request_token": key},
+        ["payment_link", "intent_hash"],
+        as_dict=True,
+        for_update=True,
+    )
+    if existing:
+        if existing.payment_link != link.name or existing.intent_hash != signature:
+            raise frappe.TimestampMismatchError
         return True
     require(0 < amount <= _balance(invoice, req, settings, True), "Check the amount still due.")
     stk_service.initiate(
@@ -189,7 +244,7 @@ def prompt(token: str, phone: str, amount: int, attempt: str) -> bool:
         phone,
         amount,
         key,
-        digest(link.name, attempt, amount),
+        signature,
         request=None if req.status == "Paid" else req,
         link=link.name,
     )
