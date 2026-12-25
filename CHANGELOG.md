@@ -1,8 +1,23 @@
 # Weft M-Pesa release notes
 
-## Unreleased
+## v1.0.0-beta.3
 
-Weft now uses [AGPL-3.0-only](LICENSE). The existing `v1.0.0-beta.1` and `v1.0.0-beta.2` tags remain GPLv3-only. Third-party components keep their own licenses.
+**Weft is still experimental.** We’re still testing production use cases.
+
+This prerelease updates the license, branding and guides for self-hosted ERPNext v15 and v16. Payment behavior and the v1 API are unchanged.
+
+### What changed
+
+- The Weft W appears on the customer payment page, in the browser tab and in both READMEs.
+- The [user guide](docs/README.md) helps cashiers and finance teams take payments, find receipts and reconcile accounts.
+
+### License
+
+Weft now uses [AGPL-3.0-only](https://github.com/garatropic/weft-mpesa-for-erpnext/blob/v1.0.0-beta.3/LICENSE). The existing `v1.0.0-beta.1` and `v1.0.0-beta.2` tags remain GPLv3-only. Third-party components keep their own licenses. Review the [source requirements for modified hosted versions](docs/engineering/delivery.md#hosting-a-modified-version).
+
+### Install or upgrade
+
+[Install Beta 3](README.md#installation) or [back up and upgrade from Beta 2](docs/engineering/operations.md). Rebuild assets so the new logo appears. Confirm Bench reports `weft_mpesa 1.0.0b3`.
 
 ## v1.0.0-beta.2
 

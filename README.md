@@ -6,7 +6,7 @@ Accept M-Pesa payments through a Safaricom Paybill or Buy Goods Till and see whi
 
 Weft supports Kenyan shillings (KES) on self-hosted ERPNext **v15 and v16**.
 
-> **Beta 2 is for evaluation.** Use sample data on a separate test site. New installations and upgrades default to sandbox. Live collections and outbound refunds require [separate setup and approval](docs/engineering/v1.md#review-production-capabilities-separately). Provider validation and finance sign-off are still pending.
+> **Weft is still experimental.** We’re still testing production use cases.
 
 ## What it covers in ERPNext
 
@@ -40,18 +40,18 @@ When the full deposit posts, ERPNext marks the **Payment Request** as paid. The 
 ## Installation
 
 <details>
-<summary>For ERPNext administrators — install Beta 2 on a test site</summary>
+<summary>For ERPNext administrators — install Beta 3 on a test site</summary>
 
 Use matching Frappe and ERPNext versions on a self-hosted Bench. Replace `weft.localhost` with your test site. If Weft is already installed, follow the [upgrade and recovery guide](docs/engineering/operations.md).
 
 ```sh
-bench get-app --branch v1.0.0-beta.2 https://github.com/garatropic/weft-mpesa-for-erpnext.git
+bench get-app --branch v1.0.0-beta.3 https://github.com/garatropic/weft-mpesa-for-erpnext.git
 bench --site weft.localhost install-app weft_mpesa
 bench --site weft.localhost migrate
 bench --site weft.localhost list-apps
 ```
 
-Confirm that `erpnext` and `weft_mpesa 1.0.0b2` appear in the list.
+Confirm that `erpnext` and `weft_mpesa 1.0.0b3` appear in the list.
 
 </details>
 
@@ -59,7 +59,7 @@ Confirm that `erpnext` and `weft_mpesa 1.0.0b2` appear in the list.
 
 ## License
 
-Weft on `main` uses [AGPL-3.0-only](LICENSE). The published Beta 1 and Beta 2 releases retain their original GPLv3-only licenses.
+Starting with Beta 3, Weft uses [AGPL-3.0-only](LICENSE). The published Beta 1 and Beta 2 releases retain their original GPLv3-only licenses.
 
 If you modify this version and let people use it over a network, you must prominently offer those users free access to the corresponding source for the version they use. See the [hosting and distribution guide](docs/engineering/delivery.md#hosting-a-modified-version).
 

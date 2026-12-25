@@ -20,10 +20,10 @@ From the app root, preview the next beta. Without a mode flag the command is rea
 
 ```sh
 python tools/release.py
-python tools/release.py --dry-run --next 1.0.0-beta.2
+python tools/release.py --dry-run --next 1.0.0-beta.3
 ```
 
-For a new release, replace `--dry-run` with `--prepare` to update the version only. For a regular bump use `--next patch`, `--next minor` or `--next major`. Update the installation example, smoke expectations and [changelog](../../CHANGELOG.md). Use a heading like `## v1.0.0-beta.2`. Review and commit these changes together.
+For a new release, replace `--dry-run` with `--prepare` to update the version only. For a regular bump use `--next patch`, `--next minor` or `--next major`. Update the installation example, smoke expectations and [changelog](../../CHANGELOG.md). Use a heading like `## v1.0.0-beta.3`. Review and commit these changes together.
 
 ## Verify the candidate
 
@@ -43,11 +43,11 @@ Obtain the owner's explicit approval for the full commit SHA. In the private rep
 
 Check the resulting tag, downloaded hashes and clean installation on both versions. If interrupted, inspect GitHub for a tag, draft or partial upload before retrying. Stop on a mismatch. Never move a published tag. Record any correction in a new release.
 
-## Rehearse the first beta migration
+## Rehearse the Beta 2 upgrade
 
 This repository starts at the first beta. The earlier development revision is not part of its history. For a fresh installation, use the [smoke checks](testing.md).
 
-To rehearse an upgrade, use a separate checkout that already contains both revisions. Set `base` to the reviewed baseline commit. Confirm it reports `0.0.1` or `1.0.0b1` before running the Docker Compose checks.
+To rehearse an upgrade, use a separate checkout that already contains both revisions. Set `base` to the reviewed baseline commit. For Beta 2, set `base=v1.0.0-beta.2` and confirm it reports `1.0.0b2` before running the Docker Compose checks.
 
 ```sh
 : "${base:?Set base to the earlier development commit}"

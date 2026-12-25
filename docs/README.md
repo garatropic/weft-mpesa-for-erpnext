@@ -4,7 +4,7 @@
 
 Weft connects Safaricom M-Pesa (**Paybill** and **Buy Goods Till**) to native ERPNext accounting—covering POS checkout, STK Push, daily reconciliation, bank settlements, and finance approvals.
 
-> **Beta 2.** New sites and upgrades default to sandbox. [Payment links, reports and production setup](engineering/v1.md) require separate configuration. Provider and finance acceptance are still outstanding.
+> **Weft is still experimental.** We’re still testing production use cases.
 
 ## I’m evaluating Weft
 
